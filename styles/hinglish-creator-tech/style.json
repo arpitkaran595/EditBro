@@ -1,0 +1,59 @@
+{
+  "id": "hinglish-creator-tech",
+  "name": "Hinglish Creator & Tech Showcase",
+  "category": "short_form_creator",
+  "aspect_ratios": [
+    "9:16"
+  ],
+  "fps": 30,
+  "engine_preference": [
+    "ffmpeg",
+    "html_playwright",
+    "remotion"
+  ],
+  "pacing": {
+    "hook_window_sec": 2.0,
+    "avg_cut_interval_sec": 2.0,
+    "max_hold_sec": 2.8,
+    "pattern_interrupt_every_sec": 2.0
+  },
+  "palette": {
+    "background": "#EFF6FF",
+    "surface": "#FFFFFF",
+    "text": "#0F172A",
+    "accent": "#2563EB",
+    "accent_2": "#FACC15"
+  },
+  "typography": {
+    "title_font": "Montserrat Black",
+    "body_font": "Poppins SemiBold",
+    "accent_serif": "Playfair Display Italic",
+    "mono_font": "JetBrains Mono"
+  },
+  "captions": {
+    "preset": "hinglish_mix",
+    "font_size_px": 56,
+    "position": "center_lower",
+    "max_words_per_line": 4,
+    "all_caps_keywords": true
+  },
+  "color_grade": {
+    "look_id": "clean_natural",
+    "film_grain_pct": 0.0
+  },
+  "motion": {
+    "curve": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "zoom_punch": 1.12,
+    "signature": "Learned from Hinglish creator reference: expressive cursive/italic connector words + bold punchy keywords, circular B-roll sticker callouts, and 3D tilted website scroll cards over bright bokeh."
+  },
+  "audio": {
+    "target_lufs": -14.5,
+    "true_peak_dbtp": -1.5,
+    "music_duck_db": -19.0,
+    "sfx_profile": [
+      "pop_bubble",
+      "ui_click",
+      "whoosh_soft"
+    ]
+  }
+}

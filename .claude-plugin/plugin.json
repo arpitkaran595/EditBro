@@ -1,0 +1,14 @@
+{
+  "name": "editbro",
+  "version": "3.0.0",
+  "description": "EditBro by Arpit Ak — End-to-end open-source video editing, motion graphics, sound design, captions, reference style cloning, and agency showcase skill suite.",
+  "author": {
+    "name": "Arpit Ak",
+    "url": "https://arpitkaran595.github.io/arpit-portfolio/"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/arpitkaran595/EditBro",
+  "skills": [
+    "."
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "id": "zack-3d-explainer",
+  "name": "Zack D. Films 3D Cutaway Explainer",
+  "category": "3d_explainer",
+  "aspect_ratios": [
+    "9:16",
+    "16:9"
+  ],
+  "fps": 60,
+  "engine_preference": [
+    "blender",
+    "threejs",
+    "html_playwright"
+  ],
+  "pacing": {
+    "hook_window_sec": 2.5,
+    "avg_cut_interval_sec": 1.8,
+    "max_hold_sec": 2.5,
+    "pattern_interrupt_every_sec": 1.5
+  },
+  "palette": {
+    "background": "#0A0C10",
+    "surface": "#141B24",
+    "text": "#FFFFFF",
+    "accent": "#48CAE4",
+    "accent_2": "#EF4444"
+  },
+  "typography": {
+    "title_font": "Montserrat Black",
+    "body_font": "Inter Bold",
+    "accent_serif": "Inter Italic",
+    "mono_font": "JetBrains Mono"
+  },
+  "captions": {
+    "preset": "glass_capsule",
+    "font_size_px": 56,
+    "position": "bottom_safe",
+    "max_words_per_line": 3,
+    "all_caps_keywords": false
+  },
+  "color_grade": {
+    "look_id": "clean_natural",
+    "film_grain_pct": 0.0
+  },
+  "motion": {
+    "curve": "cubic-bezier(0.25, 1, 0.5, 1)",
+    "zoom_punch": 1.18,
+    "signature": "Zero preamble 0-3s hook, continuous macro push-in camera through 3D anatomical/mechanical cross-sections with diagnostic HUD tags."
+  },
+  "audio": {
+    "target_lufs": -14.5,
+    "true_peak_dbtp": -1.5,
+    "music_duck_db": -20.0,
+    "sfx_profile": [
+      "sub_impact",
+      "whoosh_whip",
+      "pop_bubble",
+      "ui_click"
+    ]
+  }
+}

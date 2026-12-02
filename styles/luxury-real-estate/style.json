@@ -1,0 +1,61 @@
+{
+  "id": "luxury-real-estate",
+  "name": "Luxury Real Estate Speed-Ramp Showcase",
+  "category": "commercial_realestate",
+  "aspect_ratios": [
+    "9:16",
+    "16:9"
+  ],
+  "fps": 60,
+  "engine_preference": [
+    "ffmpeg",
+    "html_playwright",
+    "remotion"
+  ],
+  "pacing": {
+    "hook_window_sec": 2.5,
+    "avg_cut_interval_sec": 2.2,
+    "max_hold_sec": 3.0,
+    "pattern_interrupt_every_sec": 2.0
+  },
+  "palette": {
+    "background": "#FBF6E8",
+    "surface": "#FFFFFF",
+    "text": "#18181B",
+    "accent": "#EAB308",
+    "accent_2": "#B45309"
+  },
+  "typography": {
+    "title_font": "Montserrat Black",
+    "body_font": "Inter Medium",
+    "accent_serif": "Playfair Display",
+    "mono_font": "JetBrains Mono"
+  },
+  "captions": {
+    "preset": "glass_capsule",
+    "font_size_px": 54,
+    "position": "center_lower",
+    "max_words_per_line": 4,
+    "all_caps_keywords": true
+  },
+  "color_grade": {
+    "look_id": "warm_tungsten",
+    "film_grain_pct": 0.5
+  },
+  "motion": {
+    "curve": "cubic-bezier(0.4, 0, 0.2, 1)",
+    "zoom_punch": 1.15,
+    "signature": "Fast-slow-fast speed ramps aligned to bass drops, depth-masked bold yellow titles behind presenter, pinned polaroids, and clean multi-window floorplan cards."
+  },
+  "audio": {
+    "target_lufs": -14.5,
+    "true_peak_dbtp": -1.5,
+    "music_duck_db": -16.0,
+    "sfx_profile": [
+      "whoosh_whip",
+      "sub_impact",
+      "shutter_snap",
+      "ui_chime"
+    ]
+  }
+}

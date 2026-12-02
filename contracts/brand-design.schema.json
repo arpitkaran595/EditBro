@@ -1,0 +1,63 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "EditBro Brand Design System",
+  "type": "object",
+  "required": ["brand_name", "colors", "typography", "captions", "audio", "pacing"],
+  "properties": {
+    "brand_name": { "type": "string" },
+    "language": { "type": "string", "default": "en" },
+    "colors": {
+      "type": "object",
+      "required": ["background", "surface", "text", "accent"],
+      "properties": {
+        "background": { "type": "string" },
+        "surface": { "type": "string" },
+        "text": { "type": "string" },
+        "accent": { "type": "string" },
+        "accent_2": { "type": "string" }
+      }
+    },
+    "typography": {
+      "type": "object",
+      "required": ["title_font", "body_font"],
+      "properties": {
+        "title_font": { "type": "string" },
+        "body_font": { "type": "string" },
+        "mono_font": { "type": "string" },
+        "accent_serif": { "type": "string" }
+      }
+    },
+    "captions": {
+      "type": "object",
+      "properties": {
+        "preset": { "type": "string" },
+        "font_size_px": { "type": "integer", "default": 58 },
+        "position": { "type": "string", "enum": ["bottom_safe", "lower_third", "center_lower", "top_safe"] },
+        "max_words_per_line": { "type": "integer", "default": 4 },
+        "all_caps_keywords": { "type": "boolean", "default": true }
+      }
+    },
+    "audio": {
+      "type": "object",
+      "properties": {
+        "target_lufs_social": { "type": "number", "default": -14.5 },
+        "target_lufs_youtube": { "type": "number", "default": -16.0 },
+        "true_peak_dbtp": { "type": "number", "default": -1.5 },
+        "music_duck_db": { "type": "number", "default": -18.0 },
+        "sfx_enabled": { "type": "boolean", "default": true }
+      }
+    },
+    "pacing": {
+      "type": "object",
+      "properties": {
+        "default_fps": { "type": "integer", "default": 30 },
+        "max_static_hold_sec": { "type": "number", "default": 2.5 },
+        "trim_silence_ms": { "type": "integer", "default": 350 }
+      }
+    },
+    "never_do": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

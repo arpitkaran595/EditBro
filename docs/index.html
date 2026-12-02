@@ -1,0 +1,2167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EditBro — Cut, caption, score, and package videos from your coding agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F7F4EE;
+      --surface: #FDFBF7;
+      --surface-raised: #EFE9DF;
+      --ink: #1F1B16;
+      --ink-secondary: #5E554A;
+      --ink-muted: #7B7266;
+      --hairline: rgba(31, 27, 22, 0.09);
+      --hairline-strong: rgba(31, 27, 22, 0.16);
+
+      --accent-ink: #8C5E14;
+      --accent-fill: #B5822A;
+
+      --dark-bg: #141210;
+      --monitor-bg: #161513;
+      --monitor-surface: #1E1C19;
+      --monitor-raised: #282521;
+      --monitor-ink: #EFE9DE;
+      --monitor-secondary: #ABA396;
+      --monitor-muted: #847D71;
+      --monitor-hairline: rgba(239, 233, 222, 0.11);
+      --monitor-accent: #D4A94E;
+
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-display: 'Newsreader', Georgia, serif;
+      --font-sans: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; overflow-x: clip; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Full-width studio shell eliminates idle side voids */
+    .shell {
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 clamp(16px, 3vw, 48px);
+    }
+
+    .band {
+      width: 100%;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .band-paper { background: var(--bg); }
+    .band-stone { background: var(--surface-raised); }
+    .band-dark {
+      background: var(--dark-bg);
+      color: var(--monitor-ink);
+      border-bottom-color: rgba(239, 233, 222, 0.10);
+    }
+
+    /* Architectural outer guide rails inside ultra-wide monitors */
+    .rails {
+      max-width: 1520px;
+      margin: 0 auto;
+      border-left: 1px solid var(--hairline);
+      border-right: 1px solid var(--hairline);
+    }
+
+    .band-dark .rails {
+      border-left-color: rgba(239, 233, 222, 0.08);
+      border-right-color: rgba(239, 233, 222, 0.08);
+    }
+
+    /* Prevent CSS Grid tracks from overflowing narrow viewports */
+    .hero-top > *, .hero-bench-grid > *, .theater-layout > *, .outputs-grid > *,
+    .styles-layout > *, .cmd-layout > *, .team-grid > *, .tracks > *, .track-row > *,
+    .sample-cards-grid > * {
+      min-width: 0;
+    }
+
+    /* Top Bar */
+    header {
+      background: var(--bg);
+      border-bottom: 1px solid var(--hairline);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    section[id] {
+      scroll-margin-top: 78px;
+    }
+
+    nav {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--ink);
+      color: var(--bg);
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-by {
+      font-size: 13px;
+      color: var(--ink-muted);
+      font-weight: 400;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-links a.nav-item {
+      color: var(--ink-secondary);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 140ms var(--ease);
+    }
+
+    .nav-links a.nav-item:hover { color: var(--ink); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease), transform 140ms var(--ease);
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-sm {
+      height: 36px;
+      padding: 0 14px;
+      font-size: 13px;
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: var(--surface);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    }
+
+    .btn-primary:hover { background: #312B24; }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--hairline-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-raised);
+      border-color: rgba(31, 27, 22, 0.28);
+    }
+
+    /* Hero Scene + Full-Width Studio Bench */
+    .hero-wrap {
+      padding: 40px 0 64px;
+    }
+
+    .hero-top {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 32px;
+      align-items: center;
+      margin-bottom: 40px;
+    }
+
+    .hero-copy h1 {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: clamp(40px, 4.4vw, 66px);
+      line-height: 1.03;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      margin-bottom: 20px;
+    }
+
+    .hero-copy p {
+      font-size: 17px;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+      max-width: 58ch;
+      margin-bottom: 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--hairline);
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .hero-meta strong {
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .hero-scene-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .hero-scene-visual {
+      width: 100%;
+      max-width: 640px;
+      aspect-ratio: 16 / 9;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-scene-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: right center;
+      display: block;
+      -webkit-mask-image: radial-gradient(ellipse 62% 72% at 70% 50%, #000 32%, transparent 82%);
+      mask-image: radial-gradient(ellipse 62% 72% at 70% 50%, #000 32%, transparent 82%);
+    }
+
+    .hero-scene-note {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 8px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Full-Width 3-Column Dark-Room Cut Bench */
+    .bench {
+      background: var(--monitor-bg);
+      border-radius: 16px;
+      padding: 16px;
+      color: var(--monitor-ink);
+      border: 1px solid rgba(31, 27, 22, 0.20);
+      box-shadow: 0 20px 44px rgba(31, 27, 22, 0.11);
+    }
+
+    .bench-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--monitor-surface);
+      border: 1px solid var(--monitor-hairline);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+
+    .bench-cmd {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--monitor-ink);
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .bench-cmd #install-cmd {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .bench-cmd .prompt { color: var(--monitor-accent); }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--monitor-raised);
+      border: 1px solid var(--monitor-hairline);
+      color: var(--monitor-ink);
+      border-radius: 6px;
+      height: 30px;
+      padding: 0 12px;
+      font-size: 12px;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 140ms var(--ease);
+    }
+
+    .copy-btn:hover { background: #332F2A; }
+
+    .hero-bench-grid {
+      display: grid;
+      grid-template-columns: 240px 1.3fr 320px;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .monitor-frame {
+      background: #0D0C0B;
+      border: 1px solid var(--monitor-hairline);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .monitor-frame video {
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      display: block;
+      object-fit: cover;
+      background: #000;
+    }
+
+    .monitor-footer {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 12px;
+      font-size: 11px;
+      color: var(--monitor-muted);
+      border-top: 1px solid var(--monitor-hairline);
+    }
+
+    .timeline-pane {
+      background: var(--monitor-surface);
+      border: 1px solid var(--monitor-hairline);
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .pane-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .pane-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--monitor-ink);
+    }
+
+    .timecode {
+      font-size: 12px;
+      color: var(--monitor-accent);
+      background: rgba(212, 169, 78, 0.10);
+      border: 1px solid rgba(212, 169, 78, 0.25);
+      border-radius: 6px;
+      padding: 3px 9px;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--monitor-bg);
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--monitor-hairline);
+    }
+
+    .mode-tab {
+      background: transparent;
+      border: none;
+      color: var(--monitor-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      height: 32px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .mode-tab.active {
+      background: var(--monitor-raised);
+      color: var(--monitor-ink);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .tracks {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .track-row {
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .track-label {
+      font-size: 11px;
+      color: var(--monitor-muted);
+    }
+
+    .track-lane {
+      background: var(--monitor-bg);
+      border: 1px solid var(--monitor-hairline);
+      border-radius: 6px;
+      height: 34px;
+      padding: 4px;
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .clip {
+      height: 100%;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      font-size: 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .clip-video {
+      background: #2C2924;
+      color: var(--monitor-ink);
+      border: 1px solid rgba(239, 233, 222, 0.14);
+    }
+
+    .clip-caption {
+      background: rgba(212, 169, 78, 0.18);
+      color: #F4DCA4;
+      border: 1px solid rgba(212, 169, 78, 0.35);
+    }
+
+    .clip-sfx {
+      background: #222625;
+      color: #B4CDC4;
+      border: 1px solid rgba(180, 205, 196, 0.20);
+    }
+
+    .telemetry-pane {
+      background: var(--monitor-surface);
+      border: 1px solid var(--monitor-hairline);
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .meter-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .meter-row {
+      background: var(--monitor-bg);
+      border: 1px solid var(--monitor-hairline);
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .meter-k {
+      font-size: 12px;
+      color: var(--monitor-muted);
+    }
+
+    .meter-v {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--monitor-ink);
+      white-space: nowrap;
+    }
+
+    /* Section chrome */
+    .sec-pad { padding: 72px 0; }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+
+    .section-head h2 {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: clamp(28px, 3vw, 40px);
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+    }
+
+    .section-head p {
+      max-width: 48ch;
+      font-size: 15px;
+      color: var(--ink-secondary);
+    }
+
+    .band-dark .section-head h2 { color: var(--monitor-ink); }
+    .band-dark .section-head p { color: var(--monitor-secondary); }
+
+    /* Dark-Room Category Screening Gallery */
+    .theater-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .dark-tab {
+      background: var(--monitor-surface);
+      border: 1px solid var(--monitor-hairline);
+      color: var(--monitor-secondary);
+      border-radius: 8px;
+      height: 36px;
+      padding: 0 14px;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+    }
+
+    .dark-tab.active {
+      background: var(--monitor-ink);
+      color: var(--dark-bg);
+      border-color: var(--monitor-ink);
+    }
+
+    .theater-layout {
+      display: grid;
+      grid-template-columns: 1.45fr 0.95fr;
+      gap: 24px;
+      align-items: stretch;
+      margin-bottom: 24px;
+    }
+
+    .cinema-stage {
+      background: var(--monitor-surface);
+      border: 1px solid var(--monitor-hairline);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .cinema-screen {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #090807;
+      border-radius: 10px;
+      border: 1px solid var(--monitor-hairline);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cinema-screen video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: #090807;
+    }
+
+    .cinema-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      padding: 0 4px;
+    }
+
+    .cinema-title-block h3 {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: 26px;
+      line-height: 1.15;
+      color: var(--monitor-ink);
+      margin-bottom: 6px;
+    }
+
+    .cinema-title-block p {
+      font-size: 14px;
+      color: var(--monitor-secondary);
+      max-width: 56ch;
+    }
+
+    .cinema-specs {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--monitor-accent);
+    }
+
+    .cinema-specs span {
+      background: var(--monitor-bg);
+      border: 1px solid var(--monitor-hairline);
+      border-radius: 6px;
+      padding: 6px 10px;
+    }
+
+    .queue-panel {
+      background: var(--monitor-surface);
+      border: 1px solid var(--monitor-hairline);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 540px;
+      overflow-y: auto;
+    }
+
+    .queue-row {
+      width: 100%;
+      text-align: left;
+      background: var(--monitor-bg);
+      border: 1px solid var(--monitor-hairline);
+      border-radius: 10px;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 14px;
+      align-items: center;
+      cursor: pointer;
+      color: var(--monitor-ink);
+      font-family: var(--font-sans);
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
+    }
+
+    .queue-row:hover {
+      background: var(--monitor-raised);
+    }
+
+    .queue-row.active {
+      background: var(--monitor-raised);
+      border-color: rgba(212, 169, 78, 0.55);
+    }
+
+    .queue-thumb {
+      width: 112px;
+      height: 64px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #0A0908;
+      display: block;
+    }
+
+    .queue-info-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--monitor-ink);
+      margin-bottom: 3px;
+    }
+
+    .queue-info-meta {
+      font-size: 12px;
+      color: var(--monitor-muted);
+    }
+
+    /* Filmstrip overview cards across categories */
+    .sample-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 14px;
+    }
+
+    .film-card {
+      background: var(--monitor-surface);
+      border: 1px solid var(--monitor-hairline);
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--monitor-ink);
+      font-family: var(--font-sans);
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
+    }
+
+    .film-card:hover, .film-card.active {
+      background: var(--monitor-raised);
+      border-color: rgba(212, 169, 78, 0.45);
+    }
+
+    .film-card-img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--monitor-hairline);
+      margin-bottom: 10px;
+      display: block;
+      background: #0B0A09;
+    }
+
+    .film-card-cat {
+      font-size: 12px;
+      color: var(--monitor-accent);
+      margin-bottom: 2px;
+    }
+
+    .film-card-name {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    /* Outputs & Scrollable Behance Box */
+    .outputs-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .specimen {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .specimen-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .specimen-head h3 {
+      font-size: 17px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .specimen-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .specimen p {
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .behance-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+    }
+
+    .behance-tabs, .behance-jumps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .mini-tab {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 6px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+    }
+
+    .mini-tab.active {
+      background: var(--ink);
+      color: var(--surface);
+      border-color: var(--ink);
+    }
+
+    .mini-tab:hover:not(.active) {
+      background: var(--surface-raised);
+      color: var(--ink);
+    }
+
+    .behance-scroll-viewport {
+      height: 620px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      border-radius: 10px;
+      border: 1px solid var(--hairline-strong);
+      background: #FAF3E8;
+      scroll-behavior: smooth;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent-fill) var(--surface-raised);
+    }
+
+    .behance-scroll-viewport::-webkit-scrollbar { width: 10px; }
+    .behance-scroll-viewport::-webkit-scrollbar-track { background: var(--surface-raised); }
+    .behance-scroll-viewport::-webkit-scrollbar-thumb {
+      background: rgba(140, 94, 20, 0.45);
+      border-radius: 6px;
+      border: 2px solid var(--surface-raised);
+    }
+
+    .behance-scroll-viewport img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .behance-status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .behance-status-bar a {
+      color: var(--accent-ink);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(140, 94, 20, 0.35);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .outputs-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .frame-box {
+      border-radius: 8px;
+      border: 1px solid var(--hairline);
+      overflow: hidden;
+      background: var(--surface-raised);
+    }
+
+    .frame-box img {
+      width: 100%;
+      display: block;
+    }
+
+    .safezone-img {
+      max-height: 290px;
+      object-fit: contain;
+      background: #141210;
+    }
+
+    /* Styles Inspector */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .filter-tab {
+      background: var(--surface);
+      border: 1px solid var(--hairline-strong);
+      color: var(--ink-secondary);
+      border-radius: 8px;
+      height: 36px;
+      padding: 0 14px;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+    }
+
+    .filter-tab.active {
+      background: var(--ink);
+      color: var(--surface);
+      border-color: var(--ink);
+    }
+
+    .styles-layout {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .style-list {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+    }
+
+    .style-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
+    }
+
+    .style-row:hover { background: var(--bg); }
+
+    .style-row.active {
+      background: var(--surface-raised);
+      border-color: var(--hairline-strong);
+      font-weight: 500;
+    }
+
+    .style-row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .swatches-mini {
+      display: inline-flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      border: 1px solid rgba(31, 27, 22, 0.16);
+    }
+
+    .style-row-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .style-row-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .style-inspector {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 24px;
+      position: sticky;
+      top: 84px;
+    }
+
+    .inspector-id {
+      font-size: 12px;
+      color: var(--accent-ink);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .inspector-title {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: 30px;
+      line-height: 1.15;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .inspector-desc {
+      font-size: 14px;
+      color: var(--ink-secondary);
+      margin-bottom: 20px;
+    }
+
+    .palette-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .swatch-card {
+      background: var(--bg);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 6px;
+    }
+
+    .swatch-block {
+      height: 36px;
+      border-radius: 4px;
+      border: 1px solid rgba(31, 27, 22, 0.10);
+      margin-bottom: 6px;
+    }
+
+    .swatch-hex {
+      font-size: 11px;
+      color: var(--ink-secondary);
+      display: block;
+      text-align: center;
+    }
+
+    .spec-rows {
+      border-top: 1px solid var(--hairline);
+      margin-bottom: 20px;
+    }
+
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 13px;
+    }
+
+    .spec-k { color: var(--ink-muted); }
+    .spec-v { color: var(--ink); font-weight: 500; }
+
+    .cli-snippet {
+      background: var(--monitor-bg);
+      color: var(--monitor-ink);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 12px;
+      line-height: 1.45;
+      white-space: normal;
+      word-break: break-word;
+    }
+
+    /* Commands + Stack Parity Split */
+    .cmd-layout {
+      display: grid;
+      grid-template-columns: 1.55fr 0.95fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .cmd-table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 14px;
+    }
+
+    th {
+      background: var(--surface-raised);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .cmd-keys {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .keycap {
+      display: inline-block;
+      background: var(--surface-raised);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 12px;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .script-path {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .parity-card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .parity-card h3 {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: 24px;
+      color: var(--ink);
+    }
+
+    .parity-card p {
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .parity-list {
+      border-top: 1px solid var(--hairline);
+    }
+
+    .parity-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 13px;
+    }
+
+    .parity-item:last-child { border-bottom: none; }
+    .parity-k { color: var(--ink-secondary); font-weight: 500; }
+    .parity-v { color: var(--ink-muted); font-size: 12px; }
+
+    /* Creators & Credits */
+    .team-grid {
+      display: grid;
+      grid-template-columns: 1.75fr 1fr;
+      gap: 24px;
+    }
+
+    .team-card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .team-role {
+      font-size: 12px;
+      color: var(--accent-ink);
+      font-weight: 500;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .team-card h3 {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: 28px;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .team-card p {
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .team-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Footer */
+    footer {
+      padding: 36px 0 48px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 24px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    footer a {
+      color: var(--ink-secondary);
+      text-decoration: none;
+      border-bottom: 1px solid var(--hairline-strong);
+    }
+
+    footer a:hover { color: var(--ink); }
+
+    button:focus-visible, a:focus-visible {
+      outline: 2px solid var(--accent-fill);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 1120px) {
+      .hero-bench-grid {
+        grid-template-columns: 240px 1fr;
+      }
+      .telemetry-pane {
+        grid-column: 1 / -1;
+      }
+      .meter-stack {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .sample-cards-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .style-list {
+        grid-template-columns: 1fr;
+      }
+      .cmd-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 920px) {
+      .hero-top, .hero-bench-grid, .theater-layout, .outputs-grid, .styles-layout, .team-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-scene-stage {
+        align-items: flex-start;
+      }
+      .monitor-frame {
+        max-width: 280px;
+        margin: 0 auto;
+      }
+      .section-head {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .style-inspector {
+        position: static;
+      }
+      .queue-panel {
+        max-height: none;
+      }
+      .sample-cards-grid {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .rails {
+        border-left: none;
+        border-right: none;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .shell { padding: 0 16px; }
+      .nav-links a.nav-item { display: none; }
+      .brand-by { display: none; }
+      .hero-wrap { padding: 26px 0 36px; }
+      .hero-top { gap: 18px; margin-bottom: 24px; }
+      .hero-actions { gap: 10px; }
+      .hero-actions .btn { flex: 1 1 auto; justify-content: center; }
+      .hero-scene-stage { align-items: stretch; }
+      .hero-scene-visual img {
+        object-position: center center;
+        -webkit-mask-image: radial-gradient(ellipse 76% 78% at 50% 50%, #000 36%, transparent 88%);
+        mask-image: radial-gradient(ellipse 76% 78% at 50% 50%, #000 36%, transparent 88%);
+      }
+      .hero-scene-note { font-size: 11px; gap: 6px; justify-content: center; }
+      .sec-pad { padding: 44px 0; }
+      .bench { padding: 10px; }
+      .bench-bar { padding: 8px 10px; gap: 8px; }
+      .bench-cmd { font-size: 12px; overflow-x: auto; }
+      .timeline-pane, .telemetry-pane { padding: 12px; }
+      .mode-tab { font-size: 11px; padding: 0 4px; }
+      .track-row { grid-template-columns: 58px 1fr; gap: 6px; }
+      .track-label { font-size: 10px; }
+      .meter-stack { grid-template-columns: 1fr; }
+      .sample-cards-grid { grid-template-columns: repeat(2, 1fr); }
+      .queue-row { grid-template-columns: 84px 1fr; gap: 10px; padding: 8px; }
+      .queue-thumb { width: 84px; height: 50px; }
+      .queue-info-title { font-size: 13px; line-height: 1.3; }
+      .queue-info-meta { font-size: 11px; line-height: 1.35; overflow-wrap: anywhere; }
+      .specimen { padding: 16px; }
+      .specimen-head { flex-wrap: wrap; gap: 8px; }
+      .behance-scroll-viewport { height: 400px; }
+      .behance-status-bar { font-size: 11px; gap: 6px; }
+      .palette-strip { grid-template-columns: repeat(2, 1fr); }
+      .team-card { padding: 18px; }
+      th, td { padding: 10px 12px; font-size: 13px; }
+      th:nth-child(3), td:nth-child(3) { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="shell">
+      <nav aria-label="Primary">
+        <a class="brand" href="#">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="6 4 20 12 6 20 6 4"></polygon>
+            </svg>
+          </span>
+          <span class="brand-name">EditBro</span>
+          <span class="brand-by">by Arpit Ak</span>
+        </a>
+        <div class="nav-links">
+          <a class="nav-item" href="#samples">Samples</a>
+          <a class="nav-item" href="#outputs">Behance</a>
+          <a class="nav-item" href="#styles">14 styles</a>
+          <a class="nav-item" href="#commands">Commands</a>
+          <a class="nav-item" href="#team">Credits</a>
+          <a href="EditBro_Overview.pdf" class="btn btn-secondary btn-sm">Overview PDF</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Band 1: Full-Width Hero Studio Scene & Cut Bench -->
+  <section class="band band-paper">
+    <div class="rails">
+      <div class="shell hero-wrap">
+        <div class="hero-top">
+          <div class="hero-copy">
+            <h1>Cut, caption, score, and package videos from your coding agent</h1>
+            <p>
+              EditBro v3.0 is a free-first, local-first skill suite running FFmpeg, Whisper, MediaPipe cutouts, Playwright Chromium, and collected project exporters on Windows, macOS, and Linux. Preview interactive drag-and-drop moodboards first, download straight in browser, or hand off self-contained After Effects / Premiere / DaVinci Resolve folders with zero offline links.
+            </p>
+            <div class="hero-actions">
+              <a href="EditBro_Overview.pdf" class="btn btn-primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Download guide PDF
+              </a>
+              <a href="https://github.com/arpitkaran595/EditBro" class="btn btn-secondary">
+                View repository
+              </a>
+            </div>
+            <div class="hero-meta">
+              <span><strong>MIT</strong> licensed</span>
+              <span><strong>14</strong> presets + custom cloner</span>
+              <span><strong>AE / Resolve</strong> editable export</span>
+            </div>
+          </div>
+
+          <div class="hero-scene-stage">
+            <div class="hero-scene-visual">
+              <img src="assets/hero-desk.jpg" alt="Matte black editing jog wheel with antique brass center dial next to warm paper color swatches" />
+            </div>
+            <div class="hero-scene-note mono">
+              <span>Free-first runtime</span>
+              <span>·</span>
+              <span>English, Hindi &amp; Hinglish</span>
+              <span>·</span>
+              <span>FFmpeg + faster-whisper</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Wide 3-Column Dark-Room Cut Bench -->
+        <div class="bench" aria-label="EditBro Cut Bench preview">
+          <div class="bench-bar">
+            <div class="bench-cmd mono">
+              <span class="prompt">$</span>
+              <span id="install-cmd">npx skills add arpitkaran595/EditBro</span>
+            </div>
+            <button type="button" class="copy-btn" onclick="copyInstall(this)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>Copy</span>
+            </button>
+          </div>
+
+          <div class="hero-bench-grid">
+            <div class="monitor-frame">
+              <video src="assets/sample-reel.mp4" controls muted playsinline loop poster="assets/sample-reel-poster.jpg"></video>
+              <div class="monitor-footer mono">
+                <span>720×1280</span>
+                <span>60 fps · H.264</span>
+              </div>
+            </div>
+
+            <div class="timeline-pane">
+              <div>
+                <div class="pane-head">
+                  <span class="pane-title">Cut and mix timeline</span>
+                  <span class="timecode mono" id="bench-tc">00:00:04:15</span>
+                </div>
+
+                <div class="mode-tabs" role="tablist" aria-label="Timeline mode preview">
+                  <button type="button" class="mode-tab active" onclick="setBenchMode('reel', this)">Reel edit</button>
+                  <button type="button" class="mode-tab" onclick="setBenchMode('doc', this)">Documentary</button>
+                  <button type="button" class="mode-tab" onclick="setBenchMode('brag', this)">Launch</button>
+                </div>
+              </div>
+
+              <div class="tracks" id="bench-tracks">
+                <div class="track-row">
+                  <span class="track-label mono">V1 · Cut</span>
+                  <div class="track-lane mono">
+                    <div class="clip clip-video" style="width: 54%;">silence_cut.py</div>
+                    <div class="clip clip-video" style="width: 44%;">zoom 1.12x</div>
+                  </div>
+                </div>
+                <div class="track-row">
+                  <span class="track-label mono">T1 · Caps</span>
+                  <div class="track-lane mono">
+                    <div class="clip clip-caption" style="width: 60%;">hormozi_pop</div>
+                    <div class="clip clip-caption" style="width: 38%;">safe box</div>
+                  </div>
+                </div>
+                <div class="track-row">
+                  <span class="track-label mono">A1 · SFX</span>
+                  <div class="track-lane mono">
+                    <div class="clip clip-sfx" style="width: 46%;">sub_impact</div>
+                    <div class="clip clip-sfx" style="width: 48%;">pop_bubble</div>
+                  </div>
+                </div>
+              </div>
+
+              <div style="font-size: 12px; color: var(--monitor-muted);">
+                Switch timeline modes above to inspect how EditBro maps cuts, subtitles, and LUFS loudness per style.
+              </div>
+            </div>
+
+            <div class="telemetry-pane">
+              <div class="pane-head" style="margin-bottom: 4px;">
+                <span class="pane-title">Master bus and engine</span>
+                <span class="mono" style="font-size: 12px; color: var(--monitor-accent);">bt.709</span>
+              </div>
+              <div class="meter-stack">
+                <div class="meter-row">
+                  <span class="meter-k">Target loudness</span>
+                  <span class="meter-v mono" id="bench-lufs">-13.9 LUFS</span>
+                </div>
+                <div class="meter-row">
+                  <span class="meter-k">True peak limit</span>
+                  <span class="meter-v mono" id="bench-tp">-1.4 dBTP</span>
+                </div>
+                <div class="meter-row">
+                  <span class="meter-k">Render stack</span>
+                  <span class="meter-v mono" id="bench-eng">FFmpeg + ASS</span>
+                </div>
+                <div class="meter-row">
+                  <span class="meter-k">Audio bed</span>
+                  <span class="meter-v mono">8 CC0 WAV SFX</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Band 2: Full-Bleed Dark-Room Screening Gallery Across Categories -->
+  <section id="samples" class="band band-dark">
+    <div class="rails">
+      <div class="shell sec-pad">
+        <div class="section-head">
+          <div>
+            <h2>Sample edits across categories</h2>
+          </div>
+          <p>Playable renders covering creator reels, Hinglish captions, Vox documentaries, 3D cutaways, architecture, and SaaS product launches.</p>
+        </div>
+
+        <div class="theater-filters" role="tablist" aria-label="Filter video samples">
+          <button type="button" class="dark-tab active" onclick="filterSamples('all', this)">All 8 samples</button>
+          <button type="button" class="dark-tab" onclick="filterSamples('creator', this)">Creator and captions</button>
+          <button type="button" class="dark-tab" onclick="filterSamples('doc', this)">3D, doc and math</button>
+          <button type="button" class="dark-tab" onclick="filterSamples('launch', this)">Launch and real estate</button>
+        </div>
+
+        <div class="theater-layout">
+          <div class="cinema-stage">
+            <div class="cinema-screen">
+              <video id="main-player" src="assets/samples/explainer-optics-3d.mp4" poster="assets/samples/poster-optics-3d.jpg" controls playsinline preload="metadata"></video>
+            </div>
+            <div class="cinema-meta">
+              <div class="cinema-title-block">
+                <h3 id="sample-title">Cinema Prime Lens — 3D WebGL Cutaway</h3>
+                <p id="sample-desc">Real-time Three.js exploded prime lens with animated 9-blade iris diaphragm, brass helicoid, and pixel-locked SVG leader callouts at 60 fps.</p>
+              </div>
+              <div class="cinema-specs mono">
+                <span id="sample-style">zack-3d-explainer</span>
+                <span id="sample-format">16:9 · 60 fps</span>
+                <span id="sample-audio">-14.8 LUFS</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="queue-panel" id="sample-queue" aria-label="Category video queue"></div>
+        </div>
+
+        <div class="sample-cards-grid" id="sample-strip"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Band 3: Scrollable Behance Box + Reframe & Thumbnail Outputs -->
+  <section id="outputs" class="band band-paper">
+    <div class="rails">
+      <div class="shell sec-pad">
+        <div class="section-head">
+          <div>
+            <h2>Scrollable Behance packaging and QA outputs</h2>
+          </div>
+          <p>Scroll directly inside the stitched studio Behance case-study sheet below, or inspect real 9:16 safe margins and automated YouTube thumbnails.</p>
+        </div>
+
+        <div class="outputs-grid">
+          <article class="specimen">
+            <div class="specimen-head">
+              <h3>Behance 1400px long-scroll case study</h3>
+              <span class="specimen-meta mono" id="behance-dims">Studio Study · 1400px PNG</span>
+            </div>
+            <p id="behance-caption">Scroll inside the showcase viewport below to inspect the stitched case study generated with EditBro’s packaging workflow.</p>
+
+            <div class="behance-toolbar">
+              <div class="behance-tabs" role="tablist" aria-label="Switch Behance specimen">
+                <button type="button" class="mini-tab active" onclick="switchBehanceSheet('studio', this)">Studio showcase</button>
+                <button type="button" class="mini-tab" onclick="switchBehanceSheet('editbro', this)">Starter kit sheet</button>
+              </div>
+              <div class="behance-jumps mono" aria-label="Scroll anchors">
+                <button type="button" class="mini-tab" onclick="scrollBehance(0)">Top</button>
+                <button type="button" class="mini-tab" onclick="scrollBehance(0.32)">Slide 02</button>
+                <button type="button" class="mini-tab" onclick="scrollBehance(0.66)">Slide 03</button>
+                <button type="button" class="mini-tab" onclick="scrollBehance(1.0)">Footer</button>
+              </div>
+            </div>
+
+            <div class="behance-scroll-viewport" id="behance-viewport">
+              <img id="behance-img" src="assets/behance-studio-case.png" alt="EditBro Studio 1400px long-scroll Behance case study generated automatically" />
+            </div>
+
+            <div class="behance-status-bar mono">
+              <span id="behance-scroll-pct">Scroll 0% · drag or wheel inside box</span>
+              <a id="behance-full-link" href="assets/behance-studio-case.png" target="_blank" rel="noopener">Open full PNG</a>
+            </div>
+          </article>
+
+          <div class="outputs-stack">
+            <article class="specimen">
+              <div class="specimen-head">
+                <h3>Vertical 9:16 safe-margin audit</h3>
+                <span class="specimen-meta mono">reframe_safe.py</span>
+              </div>
+              <p>Overlays platform UI blind zones over actual frames before final encode so captions and stat cards never hide behind Reels buttons.</p>
+              <div class="frame-box">
+                <img class="safezone-img" src="assets/sample-safezone.png" alt="9:16 Reels safe-zone green boundary overlay verified over creator reel frame" />
+              </div>
+            </article>
+
+            <article class="specimen">
+              <div class="specimen-head">
+                <h3>Automated YouTube thumbnail</h3>
+                <span class="specimen-meta mono">1280×720 PNG</span>
+              </div>
+              <p>Combines studio key frames, directional contrast scrims, and locked display typography via headless Chrome rendering.</p>
+              <div class="frame-box">
+                <img src="assets/sample-thumbnail-yt.png" alt="EditBro 1280x720 automated YouTube thumbnail over microphone studio lighting" />
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Band 4: 14 Preset Styles Specimen & Live Inspector -->
+  <section id="styles" class="band band-stone">
+    <div class="rails">
+      <div class="shell sec-pad">
+        <div class="section-head">
+          <div>
+            <h2>14 preset styles, plus local reference cloning</h2>
+          </div>
+          <p>Select any built-in style to inspect its color tokens, pacing cadence, caption preset, and target loudness—or clone any local reference clip with /clone-style.</p>
+        </div>
+
+        <div class="filter-bar" role="tablist" aria-label="Filter style presets">
+          <button type="button" class="filter-tab active" onclick="filterStyles('all', this)">All 14 styles</button>
+          <button type="button" class="filter-tab" onclick="filterStyles('creator', this)">Creator and reels</button>
+          <button type="button" class="filter-tab" onclick="filterStyles('doc', this)">Documentary and math</button>
+          <button type="button" class="filter-tab" onclick="filterStyles('brand', this)">Real estate, 3D and launch</button>
+        </div>
+
+        <div class="styles-layout">
+          <div class="style-list" id="style-list"></div>
+
+          <aside class="style-inspector" aria-live="polite">
+            <span class="inspector-id mono" id="ins-id">hormozi-kinetic-pop</span>
+            <h3 class="inspector-title" id="ins-name">Hormozi Kinetic Pop</h3>
+            <p class="inspector-desc" id="ins-desc">1–3s jump cuts, silence trimming, warm skin punch, and bold yellow/green keyword captions.</p>
+
+            <div class="palette-strip" id="ins-swatches"></div>
+
+            <div class="spec-rows">
+              <div class="spec-row"><span class="spec-k">Aspect and frame rate</span><span class="spec-v mono" id="ins-meta">9:16 · 30 fps</span></div>
+              <div class="spec-row"><span class="spec-k">Caption preset</span><span class="spec-v mono" id="ins-caps">hormozi_pop</span></div>
+              <div class="spec-row"><span class="spec-k">Color grade look</span><span class="spec-v mono" id="ins-look">hormozi_punch</span></div>
+              <div class="spec-row"><span class="spec-k">Loudness target</span><span class="spec-v mono" id="ins-lufs">-14.2 LUFS</span></div>
+            </div>
+
+            <div class="cli-snippet mono" id="ins-cli">python scripts/edit_pipeline.py --style hormozi-kinetic-pop</div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Band 5: Commands Ledger + Cross-Platform Free-First Stack -->
+  <section id="commands" class="band band-paper">
+    <div class="rails">
+      <div class="shell sec-pad">
+        <div class="section-head">
+          <div>
+            <h2>Commands that keep context light</h2>
+          </div>
+          <p>EditBro understands English, Hindi, and Hinglish. Invoke any workflow command directly or describe your edit normally.</p>
+        </div>
+
+        <div class="cmd-layout">
+          <div class="cmd-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 24%;">Command</th>
+                  <th style="width: 48%;">What it automates</th>
+                  <th style="width: 28%;">Backing script</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><div class="cmd-keys"><span class="keycap mono">/doctor</span></div></td><td>Audits OS, FFmpeg, GPU H.264, Playwright runtime, AE, Whisper (--prewarm-whisper) and auto-installs dependencies</td><td class="script-path mono">scripts/doctor.py</td></tr>
+                <tr><td><div class="cmd-keys"><span class="keycap mono">/brand</span></div></td><td>Builds or imports persistent brand/design.json and project workspace folders</td><td class="script-path mono">scripts/init_project.py</td></tr>
+                <tr><td><div class="cmd-keys"><span class="keycap mono">/reel</span><span class="keycap mono">/edit</span></div></td><td>Plan-first visual moodboard, character-behind cutouts, split screens, 688px Poppins / 4:5 pill captions &amp; SFX</td><td class="script-path mono">edit_pipeline + storyboard_studio</td></tr>
+                <tr><td><div class="cmd-keys"><span class="keycap mono">/script</span><span class="keycap mono">/broll</span></div></td><td>TTS (online + offline OS/Piper fallback), CC0/procedural B-roll, 7 motion archetypes and stems</td><td class="script-path mono">tts_free + stock_media + motion_render</td></tr>
+                <tr><td><div class="cmd-keys"><span class="keycap mono">/clone-style</span></div></td><td>Extracts cut cadence, signalstats luma/saturation look and contrast-safe captions from references</td><td class="script-path mono">scripts/analyze_reference.py</td></tr>
+                <tr><td><div class="cmd-keys"><span class="keycap mono">/doc</span></div></td><td>Long-form YouTube explainers with chapter cards, document highlights and charts</td><td class="script-path mono">workflows/05-longform-documentary.md</td></tr>
+                <tr><td><div class="cmd-keys"><span class="keycap mono">/brag</span><span class="keycap mono">/behance</span></div></td><td>Codebase launch film plus 1400px Behance PNG and 1080×1350 carousel slides</td><td class="script-path mono">scripts/behance_builder.py</td></tr>
+                <tr><td><div class="cmd-keys"><span class="keycap mono">/reframe</span><span class="keycap mono">/thumbnail</span></div></td><td>16:9 to 9:16/1:1 salience crop (--mode face-track), safe-margin guides and 1280×720 thumbnails</td><td class="script-path mono">reframe_safe.py + thumbnail_gen.py</td></tr>
+                <tr><td><div class="cmd-keys"><span class="keycap mono">/sound</span><span class="keycap mono">/update</span></div></td><td>12 CC0 WAV SFX, pure-NumPy beat_sync.py, 3-track audio_master.py stems and safe updates</td><td class="script-path mono">sfx_forge + beat_sync + audio_master</td></tr>
+                <tr><td><div class="cmd-keys"><span class="keycap mono">/export-project</span></div></td><td>Collected bundle (01_Footage..05_Fonts), AE .aep/.jsx, linked XML/FCPXML text layers &amp; tweak.html video export</td><td class="script-path mono">scripts/export_project.py</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <aside class="parity-card">
+            <div>
+              <h3>Zero-key local stack</h3>
+              <p>Everything needed from fresh install to 60fps render and editable NLE project handoff runs locally across Windows, macOS, and Linux.</p>
+            </div>
+            <div class="parity-list">
+              <div class="parity-item"><span class="parity-k">Video &amp; captions</span><span class="parity-v mono">FFmpeg + Hinglish ASS</span></div>
+              <div class="parity-item"><span class="parity-k">Word alignment</span><span class="parity-v mono">faster-whisper local</span></div>
+              <div class="parity-item"><span class="parity-k">Free neural voice</span><span class="parity-v mono">Edge-TTS + Offline OS/Piper</span></div>
+              <div class="parity-item"><span class="parity-k">Deterministic 60fps</span><span class="parity-v mono">7 Archetypes · Three.js</span></div>
+              <div class="parity-item"><span class="parity-k">Audio mastering</span><span class="parity-v mono">12 CC0 SFX + Beat Sync</span></div>
+              <div class="parity-item"><span class="parity-k">Editable handoff</span><span class="parity-v mono">AE .jsx · XML · tweak.html</span></div>
+            </div>
+            <div class="cli-snippet mono">python scripts/doctor.py --auto-install</div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Band 6: Creators & Credits -->
+  <section id="team" class="band band-paper" style="border-bottom: none;">
+    <div class="rails">
+      <div class="shell sec-pad">
+        <div class="section-head">
+          <div>
+            <h2>Creators and direct support</h2>
+          </div>
+          <p>Built open-source so editors and developers can run full workflows locally—or message Arpit directly if something breaks.</p>
+        </div>
+
+        <div class="team-grid">
+          <div class="team-card">
+            <div>
+              <span class="team-role">Lead Creator and Maintainer</span>
+              <h3>Arpit Ak</h3>
+              <p>Designed EditBro's modular workflows, cross-platform scripts, 14 style presets, and Behance packaging pipeline. Stuck on setup or want a new style added? Send a DM on Instagram.</p>
+            </div>
+            <div class="team-actions">
+              <a class="btn btn-primary btn-sm" href="https://arpitkaran595.github.io/arpit-portfolio/">Portfolio</a>
+              <a class="btn btn-secondary btn-sm" href="https://instagram.com/i_am__arpittt">Instagram (@i_am__arpittt)</a>
+              <a class="btn btn-secondary btn-sm" href="https://www.behance.net/arpit-designs/projects">Behance</a>
+            </div>
+          </div>
+
+          <div class="team-card">
+            <div>
+              <span class="team-role">Co-Creator and QA Tester</span>
+              <h3>Shubham Sachdeva</h3>
+              <p>Co-creator and hands-on workflow tester shaping usability, edge-case reliability, and final visual polish.</p>
+            </div>
+            <div class="team-actions">
+              <a class="btn btn-secondary btn-sm" href="https://www.behance.net/shubhamsachdeva6">Behance portfolio</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Grounded Footer -->
+  <div class="band band-stone" style="border-top: 1px solid var(--hairline); border-bottom: none;">
+    <div class="rails">
+      <div class="shell">
+        <footer>
+          <div>
+            EditBro v3.0.0 — MIT License · Created by <a href="https://arpitkaran595.github.io/arpit-portfolio/">Arpit Ak</a> and <a href="https://www.behance.net/shubhamsachdeva6">Shubham Sachdeva</a>
+          </div>
+          <div>
+            <a href="https://github.com/arpitkaran595/EditBro/blob/main/CREDITS.md">Open-source credits</a> ·
+            <a href="https://github.com/arpitkaran595/EditBro/blob/main/SECURITY.md">Privacy policy</a> ·
+            <a href="https://github.com/arpitkaran595/EditBro/blob/main/DISCLAIMER.md">Responsible use</a>
+          </div>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BENCH_MODES = {
+      reel: {
+        tc: '00:00:04:15',
+        lufs: '-14.2 LUFS',
+        tp: '-1.4 dBTP',
+        eng: 'FFmpeg + ASS',
+        tracks: [
+          ['V1 · Cut', [['silence_cut.py', '54%', 'clip-video'], ['zoom 1.12x', '44%', 'clip-video']]],
+          ['T1 · Caps', [['hormozi_pop', '60%', 'clip-caption'], ['safe box', '38%', 'clip-caption']]],
+          ['A1 · SFX', [['sub_impact', '46%', 'clip-sfx'], ['pop_bubble', '48%', 'clip-sfx']]]
+        ]
+      },
+      doc: {
+        tc: '00:12:40:00',
+        lufs: '-16.0 LUFS',
+        tp: '-1.5 dBTP',
+        eng: 'Chrome + FFmpeg',
+        tracks: [
+          ['V1 · Map', [['vox_archival LUT', '54%', 'clip-video'], ['doc highlight', '44%', 'clip-video']]],
+          ['T1 · Subs', [['editorial_serif', '72%', 'clip-caption'], ['chapter 03', '26%', 'clip-caption']]],
+          ['A1 · Mix', [['riser_tension', '38%', 'clip-sfx'], ['duck -18 dB', '58%', 'clip-sfx']]]
+        ]
+      },
+      brag: {
+        tc: '00:00:16:00',
+        lufs: '-15.5 LUFS',
+        tp: '-1.5 dBTP',
+        eng: 'Behance Builder',
+        tracks: [
+          ['V1 · Scenes', [['motion_render.py', '60%', 'clip-video'], ['UI showcase', '38%', 'clip-video']]],
+          ['G1 · Print', [['1400px long PNG', '55%', 'clip-caption'], ['4:5 carousel', '43%', 'clip-caption']]],
+          ['A1 · SFX', [['ui_chime', '35%', 'clip-sfx'], ['whoosh_soft', '48%', 'clip-sfx']]]
+        ]
+      }
+    };
+
+    function setBenchMode(mode, btn) {
+      document.querySelectorAll('.mode-tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const m = BENCH_MODES[mode];
+      document.getElementById('bench-tc').textContent = m.tc;
+      document.getElementById('bench-lufs').textContent = m.lufs;
+      document.getElementById('bench-tp').textContent = m.tp;
+      document.getElementById('bench-eng').textContent = m.eng;
+      document.getElementById('bench-tracks').innerHTML = m.tracks.map(([label, clips]) => `
+        <div class="track-row">
+          <span class="track-label mono">${label}</span>
+          <div class="track-lane mono">
+            ${clips.map(([txt, w, cls]) => `<div class="clip ${cls}" style="width:${w}">${txt}</div>`).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function copyInstall(btn) {
+      const cmd = document.getElementById('install-cmd').innerText;
+      navigator.clipboard.writeText(cmd);
+      const span = btn.querySelector('span');
+      span.textContent = 'Copied';
+      setTimeout(() => { span.textContent = 'Copy'; }, 1600);
+    }
+
+    /* Interactive 8-Category Computed-Motion Video Samples */
+    const SAMPLES = [
+      {
+        id: 'optics-3d',
+        cat: 'doc',
+        tag: '3D WebGL explainer',
+        title: 'Cinema Prime Lens — 3D WebGL Cutaway',
+        desc: 'Real-time Three.js exploded prime lens with animated 9-blade iris diaphragm, brass helicoid, and pixel-locked SVG leader callouts at 60 fps.',
+        style: 'zack-3d-explainer',
+        format: '16:9 · 60 fps',
+        audio: '-14.8 LUFS',
+        src: 'assets/samples/explainer-optics-3d.mp4',
+        poster: 'assets/samples/poster-optics-3d.jpg'
+      },
+      {
+        id: 'hormozi-reel',
+        cat: 'creator',
+        tag: 'Creator reel · 9:16',
+        title: 'Creator Studio — Hormozi Kinetic Pop',
+        desc: 'Vertical 60 fps spring-motion edit with live silence-trimming timeline, LUFS meters, green Reels safe-box frame, and sidechain-ducked Hinglish voiceover.',
+        style: 'hormozi-kinetic-pop',
+        format: '9:16 · 60 fps',
+        audio: '-13.9 LUFS',
+        src: 'assets/sample-reel.mp4',
+        poster: 'assets/sample-reel-poster.jpg'
+      },
+      {
+        id: 'vox-doc',
+        cat: 'doc',
+        tag: 'Editorial documentary',
+        title: 'Vox Editorial Paper — Retention Curves',
+        desc: 'Archival paper drafting desk with animated yellow highlighter sweep, live SVG Bezier retention graph drawing at 60 fps, and comparative bars.',
+        style: 'vox-editorial-paper',
+        format: '16:9 · 60 fps',
+        audio: '-16.5 LUFS',
+        src: 'assets/samples/doc-vox-archival.mp4',
+        poster: 'assets/samples/poster-doc-vox.jpg'
+      },
+      {
+        id: 'math-manim',
+        cat: 'doc',
+        tag: 'STEM & Manim proofs',
+        title: 'Fourier Epicycles & Geometric Proof',
+        desc: 'HiDPI 60 fps canvas rendering rotating 4-term Fourier harmonics into live waveforms, morphing Pythagorean squares, and cubic-bezier curves.',
+        style: 'manim-math-whiteboard',
+        format: '16:9 · 60 fps',
+        audio: '-15.9 LUFS',
+        src: 'assets/samples/math-manim-proof.mp4',
+        poster: 'assets/samples/poster-manim.jpg'
+      },
+      {
+        id: 'luxury-villa',
+        cat: 'launch',
+        tag: 'Luxury real estate',
+        title: 'Travertine Courtyard — Architectural Reel',
+        desc: 'Sliding shutter reveal, sub-pixel 60 fps speed ramp across sunlit travertine stone, and live blueprint elevation lines drawing over pool architecture.',
+        style: 'luxury-real-estate',
+        format: '16:9 · 60 fps',
+        audio: '-15.4 LUFS',
+        src: 'assets/samples/realestate-luxury.mp4',
+        poster: 'assets/samples/poster-realestate.jpg'
+      },
+      {
+        id: 'brand-monograph-reel',
+        cat: 'launch',
+        tag: 'Warm Paper · Brand',
+        title: 'Warm Paper — Monograph Brand Film',
+        desc: 'Clean ivory editorial product film with interactive moodboard callout highlights and animated cadence charts.',
+        style: 'warm-paper-monograph',
+        format: '16:9 · 60 fps',
+        audio: '-15.5 LUFS',
+        src: 'assets/samples/brand-monograph-reel.mp4',
+        poster: 'assets/samples/poster-brand-monograph.jpg'
+      },
+      {
+        id: 'hinglish-captionlab',
+        cat: 'creator',
+        tag: 'Hinglish word-sync',
+        title: 'CaptionLab — Hinglish Subtitle Demo',
+        desc: 'Devanagari and Roman Hinglish word-level subtitle timing preview built from local Whisper alignment.',
+        style: 'hinglish-creator-tech',
+        format: '16:9 · 30 fps',
+        audio: '-14.5 LUFS',
+        src: 'assets/samples/hinglish-captionlab.mp4',
+        poster: 'assets/samples/poster-captionlab.jpg'
+      },
+      {
+        id: 'saas-studio-launch',
+        cat: 'launch',
+        tag: 'SaaS 60fps HUD',
+        title: 'EditBro Studio — 60 FPS Launch HUD',
+        desc: 'Interactive moodboard preview, 3D WebGL wireframe orbit, terminal reveal, and collected project handoff showcase.',
+        style: 'saas-launch-cinema',
+        format: '16:9 · 60 fps',
+        audio: '-15.0 LUFS',
+        src: 'assets/samples/saas-studio-launch.mp4',
+        poster: 'assets/samples/poster-saas-studio.jpg'
+      }
+    ];
+
+    let activeSampleId = SAMPLES[0].id;
+    let activeSampleGroup = 'all';
+
+    function selectSample(id, autoplay = true) {
+      activeSampleId = id;
+      const item = SAMPLES.find(s => s.id === id) || SAMPLES[0];
+      const video = document.getElementById('main-player');
+      video.pause();
+      video.poster = item.poster;
+      video.src = item.src;
+      video.load();
+      if (autoplay) {
+        video.play().catch(() => {});
+      }
+      document.getElementById('sample-title').textContent = item.title;
+      document.getElementById('sample-desc').textContent = item.desc;
+      document.getElementById('sample-style').textContent = item.style;
+      document.getElementById('sample-format').textContent = item.format;
+      document.getElementById('sample-audio').textContent = item.audio;
+      renderSampleLists();
+    }
+
+    function filterSamples(cat, btn) {
+      activeSampleGroup = cat;
+      document.querySelectorAll('.dark-tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const list = cat === 'all' ? SAMPLES : SAMPLES.filter(s => s.cat === cat);
+      if (!list.some(s => s.id === activeSampleId) && list.length) {
+        selectSample(list[0].id, false);
+      } else {
+        renderSampleLists();
+      }
+    }
+
+    function renderSampleLists() {
+      const list = activeSampleGroup === 'all' ? SAMPLES : SAMPLES.filter(s => s.cat === activeSampleGroup);
+      document.getElementById('sample-queue').innerHTML = list.map(s => `
+        <button type="button" class="queue-row ${s.id === activeSampleId ? 'active' : ''}" onclick="selectSample('${s.id}', true)">
+          <img class="queue-thumb" src="${s.poster}" alt="${s.title}" />
+          <div>
+            <div class="queue-info-title">${s.title}</div>
+            <div class="queue-info-meta mono">${s.tag} · ${s.format}</div>
+          </div>
+        </button>
+      `).join('');
+
+      const rest = SAMPLES.filter(s => s.id !== activeSampleId);
+      document.getElementById('sample-strip').innerHTML = rest.slice(0, 6).map(s => `
+        <button type="button" class="film-card ${s.id === activeSampleId ? 'active' : ''}" onclick="selectSample('${s.id}', true)">
+          <img class="film-card-img" src="${s.poster}" alt="${s.title}" />
+          <div class="film-card-cat mono">${s.tag}</div>
+          <div class="film-card-name">${s.title}</div>
+        </button>
+      `).join('');
+    }
+
+    /* Scrollable Behance Box Controls */
+    const BEHANCE_SHEETS = {
+      studio: {
+        src: 'assets/behance-studio-case.png',
+        alt: 'EditBro Studio 1400px long-scroll Behance case study generated automatically',
+        caption: 'Scroll inside the showcase viewport below to inspect the stitched 1400px case study generated with EditBro’s packaging workflow.',
+        dims: 'Studio Study · 1400px PNG'
+      },
+      editbro: {
+        src: 'assets/sample-behance-preview.png',
+        alt: 'EditBro starter kit 1400x2400 stitched Behance preview generated via behance_builder.py',
+        caption: 'Stitched multi-slide showcase sheet generated automatically from markdown and keyframes via scripts/behance_builder.py.',
+        dims: 'Starter Kit · 1400×2400'
+      }
+    };
+
+    function switchBehanceSheet(key, btn) {
+      document.querySelectorAll('.behance-tabs .mini-tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const sheet = BEHANCE_SHEETS[key] || BEHANCE_SHEETS.studio;
+      const vp = document.getElementById('behance-viewport');
+      const img = document.getElementById('behance-img');
+      img.src = sheet.src;
+      img.alt = sheet.alt;
+      document.getElementById('behance-caption').textContent = sheet.caption;
+      document.getElementById('behance-dims').textContent = sheet.dims;
+      document.getElementById('behance-full-link').href = sheet.src;
+      vp.scrollTop = 0;
+      updateBehancePct();
+    }
+
+    function scrollBehance(ratio) {
+      const vp = document.getElementById('behance-viewport');
+      const maxScroll = Math.max(0, vp.scrollHeight - vp.clientHeight);
+      vp.scrollTo({ top: Math.round(maxScroll * ratio), behavior: 'smooth' });
+    }
+
+    function updateBehancePct() {
+      const vp = document.getElementById('behance-viewport');
+      const maxScroll = Math.max(1, vp.scrollHeight - vp.clientHeight);
+      const pct = Math.min(100, Math.max(0, Math.round((vp.scrollTop / maxScroll) * 100)));
+      document.getElementById('behance-scroll-pct').textContent = `Scroll ${pct}% · drag or wheel inside box`;
+    }
+
+    document.getElementById('behance-viewport').addEventListener('scroll', updateBehancePct);
+
+    /* 14 Style Specimen Browser */
+    const STYLES = [
+      { id: 'hormozi-kinetic-pop', name: 'Hormozi Kinetic Pop', group: 'creator', desc: '1–3s jump cuts, silence trimming, warm skin punch, and bold yellow/green keyword captions.', colors: ['#0B0D12','#18181B','#FACC15','#22C55E'], meta: '9:16 · 30 fps', caps: 'hormozi_pop', look: 'hormozi_punch', lufs: '-14.2 LUFS' },
+      { id: 'iman-luxury-noir', name: 'Iman Luxury Noir', group: 'creator', desc: 'Measured rhythmic cuts, teal-and-orange cinema grade, and understated light-to-bold lowercase subtitles.', colors: ['#090B0E','#12161C','#D4A94E','#38BDF8'], meta: '9:16 / 16:9 · 24 fps', caps: 'iman_minimal', look: 'teal_orange_cinema', lufs: '-15.0 LUFS' },
+      { id: 'ali-educational-clean', name: 'Ali Educational Clean', group: 'doc', desc: 'Airy high-key lighting, structured concept diagrams, handwritten callouts, and gentle UI clicks.', colors: ['#F8FAFC','#FFFFFF','#3B82F6','#F59E0B'], meta: '16:9 / 9:16 · 30 fps', caps: 'cinema_sub', look: 'high_key_bright', lufs: '-16.0 LUFS' },
+      { id: 'podcast-multi-cam', name: 'Podcast Multi-Cam', group: 'creator', desc: 'Warm tungsten studio look, speaker switching, mixed italic+amber emphasis captions, and magazine cutaways.', colors: ['#140E0A','#1F1712','#F59E0B','#EA580C'], meta: '9:16 / 1:1 · 30 fps', caps: 'editorial_serif', look: 'warm_tungsten', lufs: '-14.4 LUFS' },
+      { id: 'hinglish-creator-tech', name: 'Hinglish Creator Tech', group: 'creator', desc: 'Expressive cursive+uppercase Hinglish subtitles, circular sticker B-roll, and tilted website scroll cards.', colors: ['#EFF6FF','#FFFFFF','#2563EB','#FACC15'], meta: '9:16 · 30 fps', caps: 'hinglish_mix', look: 'clean_natural', lufs: '-14.5 LUFS' },
+      { id: 'vox-editorial-paper', name: 'Vox Editorial Paper', group: 'doc', desc: 'Archival off-white canvas, 12 fps paper cutout steps over smooth 24 fps camera drift, and yellow highlighter sweeps.', colors: ['#F4EFEA','#FFFFFF','#EAB308','#DC2626'], meta: '16:9 / 9:16 · 24 fps', caps: 'editorial_serif', look: 'vox_archival', lufs: '-16.0 LUFS' },
+      { id: 'dhruv-nitish-doc', name: 'Dhruv and Nitish Doc', group: 'doc', desc: 'No dead frame over 2s, spotlighted news/article zooms, animated map pins, charts, and dramatic sub-impacts.', colors: ['#0B0E14','#161B22','#FACC15','#EF4444'], meta: '16:9 / 9:16 · 30 fps', caps: 'cinema_sub', look: 'clean_natural', lufs: '-16.0 LUFS' },
+      { id: 'zack-3d-explainer', name: 'Zack D. 3D Explainer', group: 'brand', desc: 'Zero-preamble 0–3s hook, continuous macro cutaway push-ins, diagnostic HUD labels, and tactile foley.', colors: ['#0A0C10','#141B24','#48CAE4','#EF4444'], meta: '9:16 / 16:9 · 60 fps', caps: 'glass_capsule', look: 'clean_natural', lufs: '-14.5 LUFS' },
+      { id: 'luxury-real-estate', name: 'Luxury Real Estate', group: 'brand', desc: 'Fast-slow-fast architectural speed ramps synced to bass hits, depth-masked yellow titles, and warm grading.', colors: ['#FBF6E8','#FFFFFF','#EAB308','#B45309'], meta: '9:16 / 16:9 · 60 fps', caps: 'glass_capsule', look: 'warm_tungsten', lufs: '-14.5 LUFS' },
+      { id: 'warm-paper-monograph', name: 'Warm Paper Monograph', group: 'brand', desc: 'Cream paper cards, antique gold accents, editorial serif lockups, and seamless Behance case study export.', colors: ['#FAF3E8','#FEFCF9','#C4943A','#1A1A1A'], meta: '16:9 / 9:16 · 60 fps', caps: 'editorial_serif', look: 'warm_tungsten', lufs: '-15.5 LUFS' },
+      { id: 'saas-launch-cinema', name: 'SaaS Launch Cinema', group: 'brand', desc: 'Halftone hero opener, 3D perspective telemetry grids, dark UI audio cards, and crisp software demos.', colors: ['#0B0C10','#14161F','#FF3B1D','#38BDF8'], meta: '16:9 / 9:16 · 60 fps', caps: 'typewriter_code', look: 'clean_natural', lufs: '-15.0 LUFS' },
+      { id: 'cosmic-brand-spotlight', name: 'Cosmic Thin-Line Gold', group: 'brand', desc: 'Delicate 1.5px vector ornaments, glowing counter pills, fanned card decks, and clean chat notification popups.', colors: ['#0E071B','#1B1132','#FACC15','#A855F7'], meta: '9:16 / 16:9 · 60 fps', caps: 'editorial_serif', look: 'clean_natural', lufs: '-14.6 LUFS' },
+      { id: 'isometric-storybook', name: 'Isometric Storybook', group: 'brand', desc: 'Pastel studio gradients, miniature isometric objects, animated selection handles, and dashed connector arcs.', colors: ['#FCE3DD','#FFFFFF','#E06D53','#468926'], meta: '9:16 / 16:9 · 30 fps', caps: 'iman_minimal', look: 'high_key_bright', lufs: '-15.0 LUFS' },
+      { id: 'manim-math-whiteboard', name: 'Manim Math and Proofs', group: 'doc', desc: 'Formula morphs, plotted coordinate graphs, vector proofs, and calm technical voiceover pacing.', colors: ['#0E1117','#161B22','#58C4DD','#FFFF00'], meta: '16:9 / 9:16 · 60 fps', caps: 'cinema_sub', look: 'clean_natural', lufs: '-16.0 LUFS' }
+    ];
+
+    let activeStyleId = STYLES[0].id;
+    let currentGroup = 'all';
+
+    function selectStyle(id) {
+      activeStyleId = id;
+      const s = STYLES.find(x => x.id === id) || STYLES[0];
+      document.getElementById('ins-id').textContent = s.id;
+      document.getElementById('ins-name').textContent = s.name;
+      document.getElementById('ins-desc').textContent = s.desc;
+      document.getElementById('ins-meta').textContent = s.meta;
+      document.getElementById('ins-caps').textContent = s.caps;
+      document.getElementById('ins-look').textContent = s.look;
+      document.getElementById('ins-lufs').textContent = s.lufs;
+      document.getElementById('ins-cli').textContent = `python scripts/edit_pipeline.py --style ${s.id}`;
+      document.getElementById('ins-swatches').innerHTML = s.colors.map(c => `
+        <div class="swatch-card">
+          <div class="swatch-block" style="background:${c}"></div>
+          <span class="swatch-hex mono">${c}</span>
+        </div>
+      `).join('');
+      renderStyleRows();
+    }
+
+    function renderStyleRows() {
+      const list = currentGroup === 'all' ? STYLES : STYLES.filter(s => s.group === currentGroup);
+      document.getElementById('style-list').innerHTML = list.map(s => `
+        <button type="button" class="style-row ${s.id === activeStyleId ? 'active' : ''}" onclick="selectStyle('${s.id}')">
+          <span class="style-row-left">
+            <span class="swatches-mini">${s.colors.map(c => `<span class="dot" style="background:${c}"></span>`).join('')}</span>
+            <span class="style-row-name">${s.name}</span>
+          </span>
+          <span class="style-row-meta mono">${s.lufs}</span>
+        </button>
+      `).join('');
+    }
+
+    function filterStyles(group, btn) {
+      currentGroup = group;
+      document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const list = currentGroup === 'all' ? STYLES : STYLES.filter(s => s.group === currentGroup);
+      if (!list.some(s => s.id === activeStyleId) && list.length) {
+        selectStyle(list[0].id);
+      } else {
+        renderStyleRows();
+      }
+    }
+
+    renderSampleLists();
+    selectStyle(STYLES[0].id);
+  </script>
+</body>
+</html>

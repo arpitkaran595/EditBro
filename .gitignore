@@ -1,0 +1,41 @@
+# Dependencies & Virtual Environments
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Secrets & Environment
+.env
+.env.*
+*.key
+*.pem
+*secret*
+
+# User Media & Working Renders (Never commit user raw footage or copyrighted reference clips)
+raw/
+work/
+renders/
+deliverables/
+temp/
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+*.wav
+*.mp3
+*.m4a
+*.aac
+!docs/assets/*.mp4
+!docs/assets/samples/*.mp4
+!docs/assets/**/*.mp4
+!docs/assets/*.gif
+
+# OS & Editor Artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+.vscode/
+.idea/

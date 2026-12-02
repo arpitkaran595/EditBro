@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "EditBro Style Profile",
+  "type": "object",
+  "required": ["id", "name", "category", "aspect_ratios", "fps", "pacing", "palette", "typography", "captions", "color_grade", "motion", "audio"],
+  "properties": {
+    "id": { "type": "string" },
+    "name": { "type": "string" },
+    "category": { "type": "string" },
+    "aspect_ratios": { "type": "array", "items": { "type": "string" } },
+    "fps": { "type": "integer" },
+    "engine_preference": { "type": "array", "items": { "type": "string" } },
+    "pacing": {
+      "type": "object",
+      "properties": {
+        "hook_window_sec": { "type": "number" },
+        "avg_cut_interval_sec": { "type": "number" },
+        "max_hold_sec": { "type": "number" },
+        "pattern_interrupt_every_sec": { "type": "number" }
+      }
+    },
+    "palette": { "type": "object" },
+    "typography": { "type": "object" },
+    "captions": { "type": "object" },
+    "color_grade": { "type": "object" },
+    "motion": { "type": "object" },
+    "audio": { "type": "object" }
+  }
+}

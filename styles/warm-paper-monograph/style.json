@@ -1,0 +1,61 @@
+{
+  "id": "warm-paper-monograph",
+  "name": "Warm Paper Editorial Monograph",
+  "category": "brand_design",
+  "aspect_ratios": [
+    "16:9",
+    "9:16",
+    "4:5"
+  ],
+  "fps": 60,
+  "engine_preference": [
+    "html_playwright",
+    "remotion",
+    "ffmpeg"
+  ],
+  "pacing": {
+    "hook_window_sec": 3.0,
+    "avg_cut_interval_sec": 2.8,
+    "max_hold_sec": 3.5,
+    "pattern_interrupt_every_sec": 2.5
+  },
+  "palette": {
+    "background": "#FAF3E8",
+    "surface": "#FEFCF9",
+    "text": "#1A1A1A",
+    "accent": "#C4943A",
+    "accent_2": "#D4A94E"
+  },
+  "typography": {
+    "title_font": "Bebas Neue",
+    "body_font": "Sora",
+    "accent_serif": "Playfair Display Italic",
+    "mono_font": "JetBrains Mono"
+  },
+  "captions": {
+    "preset": "editorial_serif",
+    "font_size_px": 50,
+    "position": "lower_third",
+    "max_words_per_line": 5,
+    "all_caps_keywords": false
+  },
+  "color_grade": {
+    "look_id": "warm_tungsten",
+    "film_grain_pct": 2.0
+  },
+  "motion": {
+    "curve": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "zoom_punch": 1.06,
+    "signature": "Signature Arpit Ak Warm Paper aesthetic: ivory cards, subtle parchment grain, antique gold accents, bold sans + italic serif contrast, and direct Behance case-study export synergy."
+  },
+  "audio": {
+    "target_lufs": -15.5,
+    "true_peak_dbtp": -1.5,
+    "music_duck_db": -18.0,
+    "sfx_profile": [
+      "ui_chime",
+      "whoosh_soft",
+      "shutter_snap"
+    ]
+  }
+}

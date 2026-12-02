@@ -1,0 +1,369 @@
+"""Shared cross-platform utilities for EditBro scripts."""
+
+from __future__ import annotations
+
+import json
+import os
+import platform
+import re
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+STYLES_DIR = REPO_ROOT / "styles"
+USER_HOME = Path.home() / ".editbro"
+USER_STYLES_DIR = USER_HOME / "styles"
+USER_VENV_DIR = USER_HOME / "venv"
+USER_MOTION_DIR = USER_HOME / "motion-runtime"
+USER_FONTS_DIR = USER_HOME / "fonts"
+ENGINES_DIR = REPO_ROOT / "engines"
+
+CREDITS = {
+    "name": "EditBro",
+    "version_file": REPO_ROOT / "VERSION",
+    "creator": {
+        "name": "Arpit Ak",
+        "portfolio": "https://arpitkaran595.github.io/arpit-portfolio/",
+        "instagram": "https://instagram.com/i_am__arpittt",
+        "behance": "https://www.behance.net/arpit-designs/projects",
+        "github": "https://github.com/arpitkaran595/EditBro",
+    },
+    "co_creator": {
+        "name": "Shubham Sachdeva",
+        "role": "Co-Creator & Tester",
+        "behance": "https://www.behance.net/shubhamsachdeva6",
+    },
+}
+
+
+def get_version() -> str:
+    try:
+        return CREDITS["version_file"].read_text(encoding="utf-8").strip()
+    except OSError:
+        return "1.0.0"
+
+
+def get_venv_python() -> Path | None:
+    if os.name == "nt":
+        candidate = USER_VENV_DIR / "Scripts" / "python.exe"
+    else:
+        candidate = USER_VENV_DIR / "bin" / "python"
+    return candidate if candidate.exists() else None
+
+
+def find_browser_executable() -> str | None:
+    """Locate Chrome, Chromium, or Edge across Windows, macOS, and Linux."""
+    for name in ("google-chrome", "chromium", "chromium-browser", "chrome", "msedge"):
+        found = shutil.which(name)
+        if found:
+            return found
+
+    candidates: list[Path] = []
+    system = platform.system()
+    if system == "Windows":
+        for env_var in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA"):
+            base = os.environ.get(env_var)
+            if not base:
+                continue
+            b = Path(base)
+            candidates.extend([
+                b / "Google/Chrome/Application/chrome.exe",
+                b / "Microsoft/Edge/Application/msedge.exe",
+                b / "BraveSoftware/Brave-Browser/Application/brave.exe",
+            ])
+    elif system == "Darwin":
+        candidates.extend([
+            Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
+            Path("/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"),
+            Path("/Applications/Chromium.app/Contents/MacOS/Chromium"),
+        ])
+    else:
+        candidates.extend([
+            Path("/usr/bin/google-chrome"),
+            Path("/usr/bin/chromium"),
+            Path("/usr/bin/chromium-browser"),
+            Path("/snap/bin/chromium"),
+        ])
+
+    for path in candidates:
+        if path.exists():
+            return str(path)
+
+    # Check Playwright-managed Chromium cache as fallback on bare VMs without system Chrome/Edge
+    pw_cache = (
+        Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "ms-playwright"
+        if system == "Windows"
+        else Path.home() / (".cache/ms-playwright" if system != "Darwin" else "Library/Caches/ms-playwright")
+    )
+    if pw_cache.exists():
+        patterns = ["chromium-*/chrome-win*/chrome.exe"] if system == "Windows" else (
+            ["chromium-*/chrome-mac*/Google Chrome for Testing.app/Contents/MacOS/*"] if system == "Darwin"
+            else ["chromium-*/chrome-linux*/chrome"]
+        )
+        for pat in patterns:
+            for found in sorted(pw_cache.glob(pat), reverse=True):
+                if found.is_file():
+                    return str(found)
+    return None
+
+
+def find_blender_executable() -> str | None:
+    """Locate Blender across PATH and standard Windows/macOS/Linux install folders."""
+    found = shutil.which("blender")
+    if found:
+        return found
+    system = platform.system()
+    if system == "Windows":
+        for env_var in ("PROGRAMFILES", "PROGRAMFILES(X86)"):
+            base = os.environ.get(env_var)
+            if not base:
+                continue
+            bf = Path(base) / "Blender Foundation"
+            if bf.exists():
+                exes = sorted(bf.glob("Blender*/blender.exe"), reverse=True)
+                if exes:
+                    return str(exes[0])
+    elif system == "Darwin":
+        p = Path("/Applications/Blender.app/Contents/MacOS/Blender")
+        if p.exists():
+            return str(p)
+    else:
+        for p in (Path("/usr/bin/blender"), Path("/snap/bin/blender")):
+            if p.exists():
+                return str(p)
+    return None
+
+
+def find_ffmpeg_pair() -> tuple[str | None, str | None]:
+    ffmpeg = shutil.which("ffmpeg")
+    ffprobe = shutil.which("ffprobe")
+    if ffmpeg and ffprobe:
+        return ffmpeg, ffprobe
+    # Fallback to imageio-ffmpeg if installed in venv
+    venv_py = get_venv_python()
+    if not ffmpeg and venv_py:
+        try:
+            out = subprocess.check_output(
+                [str(venv_py), "-c", "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())"],
+                text=True,
+                stderr=subprocess.DEVNULL,
+            ).strip()
+            if out and Path(out).exists():
+                ffmpeg = out
+        except Exception:
+            pass
+    return ffmpeg, ffprobe
+
+
+def escape_ffmpeg_filter_path(path: Path | str) -> str:
+    """Escape a filesystem path cleanly for FFmpeg filter arguments (ass/subtitles) on all OSes."""
+    resolved = str(Path(path).resolve()).replace("\\", "/")
+    if os.name == "nt" and len(resolved) >= 2 and resolved[1] == ":":
+        resolved = resolved[0] + r"\:" + resolved[2:]
+    resolved = resolved.replace("'", r"\'")
+    return resolved
+
+
+def run_cmd(cmd: list[str], check: bool = True) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(cmd, text=True, capture_output=True, check=check)
+
+
+def _probe_via_ffmpeg_stderr(ffmpeg: str, path: Path) -> dict[str, Any]:
+    """Fallback media metadata parser using `ffmpeg -i` when standalone ffprobe is absent."""
+    proc = subprocess.run([ffmpeg, "-hide_banner", "-i", str(path)], text=True, capture_output=True)
+    txt = proc.stderr or ""
+    dur = 0.0
+    m_dur = re.search(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)", txt)
+    if m_dur:
+        dur = int(m_dur.group(1)) * 3600 + int(m_dur.group(2)) * 60 + float(m_dur.group(3))
+
+    v_codec = None
+    width = height = 0
+    fps = 30.0
+    m_vid = re.search(r"Stream\s+#\d+:\d+.*?Video:\s*([a-zA-Z0-9_]+).*?(\d{2,5})x(\d{2,5})(.*?)(?:\r?\n|$)", txt)
+    if m_vid:
+        v_codec = m_vid.group(1)
+        width, height = int(m_vid.group(2)), int(m_vid.group(3))
+        m_fps = re.search(r"(\d+(?:\.\d+)?)\s*(?:fps|tbr)", m_vid.group(4))
+        if m_fps:
+            fps = round(float(m_fps.group(1)), 3)
+
+    a_codec = None
+    sr = ch = 0
+    m_aud = re.search(r"Stream\s+#\d+:\d+.*?Audio:\s*([a-zA-Z0-9_]+)[^,\r\n]*,\s*(\d+)\s*Hz,\s*([^,\r\n]+)", txt)
+    if m_aud:
+        a_codec = m_aud.group(1)
+        sr = int(m_aud.group(2))
+        ch = 1 if "mono" in m_aud.group(3).lower() else 2
+
+    return {
+        "duration": round(dur, 3),
+        "size_bytes": path.stat().st_size if path.exists() else 0,
+        "width": width,
+        "height": height,
+        "fps": fps,
+        "video_codec": v_codec,
+        "audio_codec": a_codec,
+        "sample_rate": sr,
+        "channels": ch,
+    }
+
+
+def probe_media(path: Path) -> dict[str, Any]:
+    """Return structured ffprobe stream + format metadata (with ffmpeg fallback if ffprobe is absent)."""
+    ffmpeg, ffprobe = find_ffmpeg_pair()
+    if not ffprobe:
+        if ffmpeg:
+            return _probe_via_ffmpeg_stderr(ffmpeg, path)
+        raise RuntimeError("Neither ffprobe nor ffmpeg found. Run `python scripts/doctor.py --auto-install`.")
+
+    res = run_cmd([
+        ffprobe,
+        "-v", "error",
+        "-show_entries",
+        "format=duration,size,bit_rate:stream=codec_type,codec_name,width,height,r_frame_rate,sample_rate,channels",
+        "-of", "json",
+        str(path),
+    ])
+    data = json.loads(res.stdout or "{}")
+    streams = data.get("streams", [])
+    fmt = data.get("format", {})
+    v_stream = next((s for s in streams if s.get("codec_type") == "video"), {})
+    a_stream = next((s for s in streams if s.get("codec_type") == "audio"), {})
+
+    fps = 30.0
+    rate = v_stream.get("r_frame_rate", "30/1")
+    if "/" in rate:
+        num, den = rate.split("/", 1)
+        if float(den) > 0:
+            fps = round(float(num) / float(den), 3)
+
+    return {
+        "duration": round(float(fmt.get("duration") or 0.0), 3),
+        "size_bytes": int(fmt.get("size") or 0),
+        "width": int(v_stream.get("width") or 0),
+        "height": int(v_stream.get("height") or 0),
+        "fps": fps,
+        "video_codec": v_stream.get("codec_name"),
+        "audio_codec": a_stream.get("codec_name"),
+        "sample_rate": int(a_stream.get("sample_rate") or 0),
+        "channels": int(a_stream.get("channels") or 0),
+    }
+
+
+def measure_loudness(path: Path) -> dict[str, float | None]:
+    """Measure integrated LUFS, LRA, and True Peak via FFmpeg ebur128."""
+    ffmpeg, _ = find_ffmpeg_pair()
+    if not ffmpeg:
+        return {"integrated_lufs": None, "lra_lu": None, "true_peak_dbtp": None}
+
+    proc = subprocess.run(
+        [ffmpeg, "-hide_banner", "-i", str(path), "-af", "ebur128=peak=true", "-f", "null", "-"],
+        text=True,
+        capture_output=True,
+    )
+    txt = proc.stderr or ""
+    lufs = lra = peak = None
+    # Match final Summary block
+    m_i = re.findall(r"I:\s+(-?\d+(?:\.\d+)?)\s+LUFS", txt)
+    m_lra = re.findall(r"LRA:\s+(-?\d+(?:\.\d+)?)\s+LU", txt)
+    m_tp = re.findall(r"Peak:\s+(-?\d+(?:\.\d+)?)\s+dBFS", txt)
+    if m_i:
+        lufs = float(m_i[-1])
+    if m_lra:
+        lra = float(m_lra[-1])
+    if m_tp:
+        peak = float(m_tp[-1])
+    return {"integrated_lufs": lufs, "lra_lu": lra, "true_peak_dbtp": peak}
+
+
+def load_style(style_id_or_path: str) -> dict[str, Any]:
+    """Load a style.json from user custom library, repo styles, or direct file path."""
+    candidate = Path(style_id_or_path)
+    if candidate.is_file():
+        return json.loads(candidate.read_text(encoding="utf-8-sig"))
+
+    for root in (USER_STYLES_DIR, STYLES_DIR):
+        s_file = root / style_id_or_path / "style.json"
+        if s_file.exists():
+            return json.loads(s_file.read_text(encoding="utf-8-sig"))
+    raise FileNotFoundError(f"Style '{style_id_or_path}' not found in {USER_STYLES_DIR} or {STYLES_DIR}")
+
+
+def list_styles() -> list[str]:
+    names: set[str] = set()
+    for root in (STYLES_DIR, USER_STYLES_DIR):
+        if root.exists():
+            for d in root.iterdir():
+                if d.is_dir() and (d / "style.json").exists():
+                    names.add(d.name)
+    return sorted(names)
+
+
+def find_playwright_node_pkg() -> Path | None:
+    """Locate playwright-core ESM entrypoint from ~/.editbro/motion-runtime or workspace node_modules."""
+    candidates = [
+        USER_MOTION_DIR / "node_modules" / "playwright-core" / "index.mjs",
+        REPO_ROOT / "node_modules" / "playwright-core" / "index.mjs",
+    ]
+    for p in candidates:
+        if p.exists():
+            return p
+    return None
+
+
+def find_hardware_h264_encoder(ffmpeg: str | None = None) -> tuple[str, list[str]]:
+    """Return fastest verified H.264 encoder & preset args on this OS, falling back safely to libx264."""
+    ff = ffmpeg or find_ffmpeg_pair()[0]
+    if not ff:
+        return "libx264", ["-preset", "medium"]
+
+    system = platform.system()
+    if system == "Darwin":
+        candidates = [("h264_videotoolbox", ["-b:v", "6M"])]
+    elif system == "Windows":
+        candidates = [("h264_nvenc", ["-preset", "p4"]), ("h264_qsv", ["-preset", "medium"]), ("h264_amf", [])]
+    else:
+        candidates = [("h264_nvenc", ["-preset", "p4"])]
+
+    try:
+        enc_list = subprocess.check_output([ff, "-v", "error", "-encoders"], text=True, stderr=subprocess.DEVNULL)
+    except Exception:
+        return "libx264", ["-preset", "medium"]
+
+    for enc, extra in candidates:
+        if enc not in enc_list:
+            continue
+        # Dry-run 2 blank frames so driverless CI VMs don't report unusable hardware encoders
+        probe = subprocess.run(
+            [ff, "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=black:s=256x256:d=0.1:r=30", "-c:v", enc, *extra, "-f", "null", "-"],
+            capture_output=True,
+        )
+        if probe.returncode == 0:
+            return enc, extra
+    return "libx264", ["-preset", "medium"]
+
+
+def render_html_screenshot(html_file: Path, png_out: Path, width: int, height: int) -> bool:
+    """Render a local HTML file to PNG using an isolated headless Chrome/Edge profile."""
+    browser = find_browser_executable()
+    if not browser:
+        return False
+    png_out.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="editbro_chr_") as tmp_profile:
+        cmd = [
+            browser,
+            "--headless=new",
+            "--disable-gpu",
+            "--no-sandbox",
+            "--hide-scrollbars",
+            f"--user-data-dir={tmp_profile}",
+            f"--window-size={width},{height}",
+            f"--screenshot={png_out}",
+            html_file.resolve().as_uri(),
+        ]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        return res.returncode == 0 and png_out.exists()

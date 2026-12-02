@@ -1,0 +1,59 @@
+{
+  "id": "hormozi-kinetic-pop",
+  "name": "Hormozi High-Retention Kinetic Pop",
+  "category": "short_form_creator",
+  "aspect_ratios": [
+    "9:16"
+  ],
+  "fps": 30,
+  "engine_preference": [
+    "ffmpeg",
+    "remotion",
+    "html_playwright"
+  ],
+  "pacing": {
+    "hook_window_sec": 2.0,
+    "avg_cut_interval_sec": 1.4,
+    "max_hold_sec": 1.8,
+    "pattern_interrupt_every_sec": 1.4
+  },
+  "palette": {
+    "background": "#0B0D12",
+    "surface": "#18181B",
+    "text": "#FFFFFF",
+    "accent": "#FACC15",
+    "accent_2": "#22C55E"
+  },
+  "typography": {
+    "title_font": "Montserrat Black",
+    "body_font": "Montserrat Bold",
+    "accent_serif": "Montserrat Bold",
+    "mono_font": "JetBrains Mono"
+  },
+  "captions": {
+    "preset": "hormozi_pop",
+    "font_size_px": 64,
+    "position": "bottom_safe",
+    "max_words_per_line": 3,
+    "all_caps_keywords": true
+  },
+  "color_grade": {
+    "look_id": "hormozi_punch",
+    "film_grain_pct": 0.0
+  },
+  "motion": {
+    "curve": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "zoom_punch": 1.16,
+    "signature": "Ruthless silence trimming, 1.16x punch-in alternating cuts, ALL-CAPS bold yellow/green keyword pops, snappy sound pops."
+  },
+  "audio": {
+    "target_lufs": -14.2,
+    "true_peak_dbtp": -1.5,
+    "music_duck_db": -19.0,
+    "sfx_profile": [
+      "pop_bubble",
+      "whoosh_whip",
+      "ui_click"
+    ]
+  }
+}

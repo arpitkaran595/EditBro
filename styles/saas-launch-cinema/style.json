@@ -1,0 +1,60 @@
+{
+  "id": "saas-launch-cinema",
+  "name": "SaaS Product Launch Cinema",
+  "category": "product_launch",
+  "aspect_ratios": [
+    "16:9",
+    "9:16"
+  ],
+  "fps": 60,
+  "engine_preference": [
+    "html_playwright",
+    "remotion"
+  ],
+  "pacing": {
+    "hook_window_sec": 2.5,
+    "avg_cut_interval_sec": 2.5,
+    "max_hold_sec": 3.2,
+    "pattern_interrupt_every_sec": 2.2
+  },
+  "palette": {
+    "background": "#0B0C10",
+    "surface": "#14161F",
+    "text": "#F8FAFC",
+    "accent": "#FF3B1D",
+    "accent_2": "#38BDF8"
+  },
+  "typography": {
+    "title_font": "Inter Black",
+    "body_font": "Inter Medium",
+    "accent_serif": "Georgia Italic",
+    "mono_font": "JetBrains Mono"
+  },
+  "captions": {
+    "preset": "typewriter_code",
+    "font_size_px": 42,
+    "position": "bottom_safe",
+    "max_words_per_line": 6,
+    "all_caps_keywords": false
+  },
+  "color_grade": {
+    "look_id": "clean_natural",
+    "film_grain_pct": 1.0
+  },
+  "motion": {
+    "curve": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "zoom_punch": 1.1,
+    "signature": "Learned from local motion showcase: bold radial red-orange halftone opener, 3D/perspective grid telemetry, dark glass UI cards with live cursor & audio bars, and 'PURE Cinema' sans+italic lockup."
+  },
+  "audio": {
+    "target_lufs": -15.0,
+    "true_peak_dbtp": -1.5,
+    "music_duck_db": -16.0,
+    "sfx_profile": [
+      "sub_impact",
+      "ui_click",
+      "whoosh_whip",
+      "ui_chime"
+    ]
+  }
+}

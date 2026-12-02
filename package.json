@@ -1,0 +1,54 @@
+{
+  "name": "editbro",
+  "version": "3.0.0",
+  "description": "EditBro by Arpit Ak — Free-first, cross-platform AI video editor, deterministic 60fps motion designer, multi-NLE editable project exporter, sound supervisor, reference style cloner, and agency delivery skill suite for coding agents.",
+  "author": {
+    "name": "Arpit Ak",
+    "url": "https://arpitkaran595.github.io/arpit-portfolio/"
+  },
+  "contributors": [
+    {
+      "name": "Shubham Sachdeva",
+      "url": "https://www.behance.net/shubhamsachdeva6"
+    }
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/arpitkaran595/EditBro.git"
+  },
+  "homepage": "https://arpitkaran595.github.io/EditBro/",
+  "keywords": [
+    "agent-skill",
+    "claude-code",
+    "antigravity",
+    "video-editing",
+    "motion-graphics",
+    "ffmpeg",
+    "remotion",
+    "whisper",
+    "captions",
+    "sound-design",
+    "after-effects",
+    "davinci-resolve",
+    "premiere-xml"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "files": [
+    "SKILL.md",
+    "workflows/",
+    "modules/",
+    "styles/",
+    "contracts/",
+    "scripts/",
+    "engines/",
+    "extensions/",
+    "README.md",
+    "CREDITS.md",
+    "THIRD_PARTY_NOTICES.md",
+    "VERSION",
+    "LICENSE"
+  ]
+}

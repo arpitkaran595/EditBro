@@ -1,0 +1,60 @@
+{
+  "id": "isometric-storybook",
+  "name": "Isometric 3D Diorama & Interactive Cursor",
+  "category": "3d_explainer",
+  "aspect_ratios": [
+    "9:16",
+    "16:9"
+  ],
+  "fps": 30,
+  "engine_preference": [
+    "html_playwright",
+    "blender",
+    "remotion"
+  ],
+  "pacing": {
+    "hook_window_sec": 3.0,
+    "avg_cut_interval_sec": 2.6,
+    "max_hold_sec": 3.5,
+    "pattern_interrupt_every_sec": 2.5
+  },
+  "palette": {
+    "background": "#FCE3DD",
+    "surface": "#FFFFFF",
+    "text": "#2D2626",
+    "accent": "#E06D53",
+    "accent_2": "#468926"
+  },
+  "typography": {
+    "title_font": "Inter Bold",
+    "body_font": "Inter Medium",
+    "accent_serif": "Playfair Display Italic",
+    "mono_font": "JetBrains Mono"
+  },
+  "captions": {
+    "preset": "iman_minimal",
+    "font_size_px": 48,
+    "position": "top_safe",
+    "max_words_per_line": 5,
+    "all_caps_keywords": false
+  },
+  "color_grade": {
+    "look_id": "high_key_bright",
+    "film_grain_pct": 0.0
+  },
+  "motion": {
+    "curve": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "zoom_punch": 1.08,
+    "signature": "Learned from clean_animation & isometric diorama refs: warm pastel gradient backdrop, matte miniature isometric objects, bounding-box selection handles driven by an animated cursor, and dashed arc connectors."
+  },
+  "audio": {
+    "target_lufs": -15.0,
+    "true_peak_dbtp": -1.5,
+    "music_duck_db": -19.0,
+    "sfx_profile": [
+      "pop_bubble",
+      "ui_click",
+      "whoosh_soft"
+    ]
+  }
+}

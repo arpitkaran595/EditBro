@@ -1,0 +1,35 @@
+# Credits & Attribution
+
+**EditBro** is an open-source, free-first AI video production skill suite created to make professional editing, motion graphics, sound design, and creative packaging accessible to everyone—regardless of budget or prior editing background.
+
+## Creators & Team
+
+| Role | Name | Links |
+| :--- | :--- | :--- |
+| **Lead Creator & Maintainer** | **Arpit Ak** | [Portfolio](https://arpitkaran595.github.io/arpit-portfolio/) · [Instagram (`@i_am__arpittt` — DMs/Support)](https://instagram.com/i_am__arpittt) · [Behance](https://www.behance.net/arpit-designs/projects) |
+| **Co-Creator & QA Tester** | **Shubham Sachdeva** | [Behance Portfolio](https://www.behance.net/shubhamsachdeva6) |
+
+---
+
+## Upstream Open-Source Inspiration & Skill Ecosystem
+
+EditBro builds on open-source standards and acknowledges the pioneering creators and projects across the agent-skills and creative-tooling community:
+
+| Project / Skill | Author / Repository | Contribution / Inspiration Area |
+| :--- | :--- | :--- |
+| **ghost-editor** | `kurbaitaev/ghost-editor` | Talking-head take selection, face-aware safe captioning, and approval sheet patterns |
+| **ffmpeg-skill** | `kajisho5/ffmpeg-skill` | Modular Python FFmpeg command design and platform export checks |
+| **claude-ffmpeg-skill** | `ychoi-kr/claude-ffmpeg-skill` | FFmpeg filtergraph and CLI workflow patterns |
+| **motion-design-skills** | `iart-ai/motion-design-skills` | Remotion patterns, motion direction, beat-sync editing, shot composition, color motion |
+| **tiktok-video-skills** | `iart-ai/tiktok-video-skills` | Short-form hook/retention/loop grammar and word-timed caption principles |
+| **b-roll-skills** & **talking-head-skills** | `iart-ai/b-roll-skills`, `iart-ai/talking-head-skills` | Spoken-word B-roll timing and presenter overlays |
+| **freelance-motion-skills** | `iart-ai/freelance-motion-skills` | Platform delivery specs, safe zones, and brand motion guidelines |
+| **manim-skills**, **web-animation-skills**, **javascript-animation-skills** | `iart-ai/*` | Manim math visuals, Lottie, SVG, and programmatic soundtrack sync |
+| **claude-shorts** | `AgriciDaniel/claude-shorts` | Long-form to short-form clip extraction and GPU transcription workflow |
+| **Motion-graphics-skill** | `mattypark/Motion-graphics-skill` | Director preflight, preview loop, and multi-stage storyboard workflow |
+| **motion-graphics** | `Barty-Bart/motion-graphics` | Continuous morphing B-roll and measurable `-16 LUFS` SFX passes |
+| **lemo-opuscar** | `lemomo-ai/lemo-opuscar` | Multi-style gallery structure, `DIRECTOR.md` / `STYLE.md` separation, user custom style persistence |
+| **lookdev-studio-skill** & **lookdev-auto-skill** | `connerkward/lookdev-studio-skill`, `connerkward/lookdev-auto-skill` | Visual tuning studio and multi-variant automated review loops |
+| **video-content-extractor** | `274326424/video-content-extractor` | FFmpeg keyframe extraction and scene inspection concepts |
+
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for underlying open-source engines (`FFmpeg`, `Whisper`, `Remotion`, `HyperFrames`, `Blender`, `Manim`, `Playwright`, `Pillow`, `Edge-TTS`, `Piper`, `Kokoro`) and license notes.

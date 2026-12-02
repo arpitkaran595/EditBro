@@ -1,0 +1,370 @@
+"""EditBro cross-platform environment diagnostic & auto-bootstrapper."""
+
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import json
+import os
+import platform
+import shutil
+import subprocess
+import sys
+import urllib.request
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _common import (
+    CREDITS,
+    USER_FONTS_DIR,
+    USER_HOME,
+    USER_MOTION_DIR,
+    USER_STYLES_DIR,
+    USER_VENV_DIR,
+    find_blender_executable,
+    find_browser_executable,
+    find_ffmpeg_pair,
+    find_hardware_h264_encoder,
+    find_playwright_node_pkg,
+    get_venv_python,
+    get_version,
+    list_styles,
+)
+
+USER_MODELS_DIR = USER_HOME / "models"
+SELFIE_MODEL_URL = "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite"
+
+BOOTSTRAP_FONTS = {
+    "Poppins-Bold.ttf": "https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLCz7V1s.ttf",
+    "Poppins-SemiBold.ttf": "https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLEj6V1s.ttf",
+    "InterTight-Bold.ttf": "https://fonts.gstatic.com/s/intertight/v9/NGSnv5HMAFg6IuGlBNMjxJEL2VmU3NS7Z2mj6AiqXA.ttf",
+    "PlayfairDisplay-Bold.ttf": "https://fonts.gstatic.com/s/playfairdisplay/v40/nuFvD-vYSZviVYUb_rj3ij__anPXJzDwcbmjWBN2PKeiukDQ.ttf",
+    "PlayfairDisplay-BoldItalic.ttf": "https://fonts.gstatic.com/s/playfairdisplay/v40/nuFRD-vYSZviVYUb_rj3ij__anPXDTnCjmHKM4nYO7KN_k-UbtY.ttf",
+    "poppins-700.woff2": "https://cdn.jsdelivr.net/npm/@fontsource/poppins@5.2.5/files/poppins-latin-700-normal.woff2",
+    "inter-tight-400.woff2": "https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5.2.5/files/inter-tight-latin-400-normal.woff2",
+    "inter-tight-700.woff2": "https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5.2.5/files/inter-tight-latin-700-normal.woff2",
+    "jetbrains-mono-400.woff2": "https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.2.5/files/jetbrains-mono-latin-400-normal.woff2",
+    "playfair-display-700.woff2": "https://cdn.jsdelivr.net/npm/@fontsource/playfair-display@5.2.5/files/playfair-display-latin-700-normal.woff2",
+}
+
+
+def find_after_effects_executable() -> str | None:
+    """Locate Adobe After Effects executable on Windows or macOS if installed."""
+    system = platform.system()
+    if system == "Windows":
+        pf = os.environ.get("PROGRAMFILES", r"C:\Program Files")
+        adobe_dir = Path(pf) / "Adobe"
+        if adobe_dir.exists():
+            for exe in sorted(adobe_dir.glob("Adobe After Effects */Support Files/AfterFX.exe"), reverse=True):
+                return str(exe)
+    elif system == "Darwin":
+        apps_dir = Path("/Applications")
+        if apps_dir.exists():
+            for app in sorted(apps_dir.glob("Adobe After Effects*/*.app"), reverse=True):
+                return str(app)
+    return None
+
+CORE_PY_PACKAGES = ["Pillow", "numpy", "faster-whisper", "edge-tts"]
+
+
+def check_python_module(py_exe: str, mod: str) -> bool:
+    try:
+        res = subprocess.run(
+            [py_exe, "-c", f"import importlib.util; raise SystemExit(0 if importlib.util.find_spec('{mod}') else 1)"],
+            capture_output=True,
+        )
+        return res.returncode == 0
+    except Exception:
+        return False
+
+
+def _write_local_fonts_css() -> None:
+    rules = []
+    mapping = [
+        ("Poppins", 600, "Poppins-SemiBold.ttf", "truetype"),
+        ("Poppins", 700, "poppins-700.woff2", "woff2"),
+        ("Inter Tight", 400, "inter-tight-400.woff2", "woff2"),
+        ("Inter Tight", 700, "inter-tight-700.woff2", "woff2"),
+        ("JetBrains Mono", 400, "jetbrains-mono-400.woff2", "woff2"),
+        ("Playfair Display", 700, "playfair-display-700.woff2", "woff2"),
+    ]
+    for family, weight, fname, fmt in mapping:
+        if (USER_FONTS_DIR / fname).exists():
+            rules.append(
+                f"@font-face{{font-family:'{family}';font-weight:{weight};font-style:normal;"
+                f"font-display:swap;src:url('/__editbro_fonts__/{fname}') format('{fmt}');}}"
+            )
+    if rules:
+        (USER_FONTS_DIR / "fonts.css").write_text("\n".join(rules) + "\n", encoding="utf-8")
+
+
+def auto_install_core(prewarm_whisper: bool = False) -> list[str]:
+    actions: list[str] = []
+    USER_HOME.mkdir(parents=True, exist_ok=True)
+    USER_STYLES_DIR.mkdir(parents=True, exist_ok=True)
+    USER_MOTION_DIR.mkdir(parents=True, exist_ok=True)
+    USER_FONTS_DIR.mkdir(parents=True, exist_ok=True)
+    USER_MODELS_DIR.mkdir(parents=True, exist_ok=True)
+
+    # 1. Create isolated venv using uv if available, else python -m venv
+    uv = shutil.which("uv")
+    venv_py = get_venv_python()
+    if not venv_py:
+        if uv:
+            subprocess.run([uv, "venv", str(USER_VENV_DIR), "--python", "3.12"], check=False)
+            actions.append(f"Created isolated uv venv at {USER_VENV_DIR}")
+        else:
+            subprocess.run([sys.executable, "-m", "venv", str(USER_VENV_DIR)], check=False)
+            actions.append(f"Created isolated venv at {USER_VENV_DIR}")
+        venv_py = get_venv_python()
+
+    # 2. Install free-first Python media dependencies inside isolated venv
+    if venv_py:
+        missing_pkgs = []
+        mod_map = {"Pillow": "PIL", "numpy": "numpy", "faster-whisper": "faster_whisper", "edge-tts": "edge_tts"}
+        for pkg, mod in mod_map.items():
+            if not check_python_module(str(venv_py), mod):
+                missing_pkgs.append(pkg)
+
+        ffmpeg, ffprobe = find_ffmpeg_pair()
+        if not ffmpeg:
+            missing_pkgs.append("imageio-ffmpeg")
+
+        if missing_pkgs:
+            if uv:
+                subprocess.run([uv, "pip", "install", "--python", str(venv_py), *missing_pkgs], check=True)
+            else:
+                subprocess.run([str(venv_py), "-m", "pip", "install", *missing_pkgs], check=True)
+            actions.append(f"Installed Python packages into EditBro venv: {', '.join(missing_pkgs)}")
+
+        # Optional pro CPU human cutout dependency (non-fatal if unavailable on obscure arch)
+        if not check_python_module(str(venv_py), "mediapipe"):
+            res_mp = subprocess.run(
+                ([uv, "pip", "install", "--python", str(venv_py), "mediapipe"] if uv else [str(venv_py), "-m", "pip", "install", "mediapipe"]),
+                capture_output=True,
+                check=False,
+            )
+            if res_mp.returncode == 0 and check_python_module(str(venv_py), "mediapipe"):
+                actions.append("Installed mediapipe into EditBro venv for local behind-subject segmentation")
+
+    # 3. Try installing OS FFmpeg/FFprobe silently via winget/brew if missing
+    ffmpeg, ffprobe = find_ffmpeg_pair()
+    if not (ffmpeg and ffprobe):
+        sys_name = platform.system()
+        if sys_name == "Windows" and shutil.which("winget"):
+            subprocess.run(
+                ["winget", "install", "--id", "Gyan.FFmpeg", "--silent", "--accept-package-agreements", "--accept-source-agreements"],
+                check=False,
+            )
+            actions.append("Attempted winget install for Gyan.FFmpeg")
+        elif sys_name == "Darwin" and shutil.which("brew"):
+            subprocess.run(["brew", "install", "ffmpeg"], check=False)
+            actions.append("Attempted brew install for ffmpeg")
+        elif sys_name == "Linux":
+            is_root = getattr(os, "geteuid", lambda: 1)() == 0
+            has_sudo = bool(shutil.which("sudo")) and subprocess.run(["sudo", "-n", "true"], capture_output=True).returncode == 0
+            prefix = [] if is_root else (["sudo", "-n"] if has_sudo else None)
+            if prefix is not None:
+                if shutil.which("apt-get"):
+                    subprocess.run([*prefix, "apt-get", "update", "-qq"], check=False)
+                    subprocess.run([*prefix, "apt-get", "install", "-y", "ffmpeg"], check=False)
+                    actions.append("Attempted apt-get install for ffmpeg")
+                elif shutil.which("dnf"):
+                    subprocess.run([*prefix, "dnf", "install", "-y", "ffmpeg"], check=False)
+                    actions.append("Attempted dnf install for ffmpeg")
+
+    # 3b. Attempt Node.js LTS install if missing (unlocks deterministic Playwright 60fps capture)
+    if not shutil.which("node"):
+        sys_name = platform.system()
+        if sys_name == "Windows" and shutil.which("winget"):
+            subprocess.run(
+                ["winget", "install", "--id", "OpenJS.NodeJS.LTS", "--silent", "--accept-package-agreements", "--accept-source-agreements"],
+                check=False,
+            )
+            actions.append("Attempted winget install for OpenJS.NodeJS.LTS")
+        elif sys_name == "Darwin" and shutil.which("brew"):
+            subprocess.run(["brew", "install", "node"], check=False)
+            actions.append("Attempted brew install for node")
+
+    # 4. Bootstrap deterministic Playwright + Three.js runtime into ~/.editbro/motion-runtime
+    npm_cmd = shutil.which("npm.cmd" if os.name == "nt" else "npm")
+    if npm_cmd and not find_playwright_node_pkg():
+        pkg_json = USER_MOTION_DIR / "package.json"
+        if not pkg_json.exists():
+            pkg_json.write_text('{"name":"editbro-motion-runtime","private":true}\n', encoding="utf-8")
+        res = subprocess.run(
+            [npm_cmd, "install", "--no-audit", "--no-fund", "playwright-core", "three"],
+            cwd=str(USER_MOTION_DIR),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if res.returncode == 0 and find_playwright_node_pkg():
+            actions.append(f"Installed playwright-core + three motion runtime in {USER_MOTION_DIR}")
+
+    # 4b. If no system Chrome/Edge exists, provision Playwright's portable Chromium binary
+    if not find_browser_executable() and find_playwright_node_pkg():
+        npx_cmd = shutil.which("npx.cmd" if os.name == "nt" else "npx")
+        if npx_cmd:
+            res = subprocess.run([npx_cmd, "playwright-core", "install", "chromium"], cwd=str(USER_MOTION_DIR), capture_output=True, text=True, check=False)
+            if res.returncode == 0 and find_browser_executable():
+                actions.append("Installed portable Chromium binary via playwright-core")
+
+    # 5. Cache clean offline typography in ~/.editbro/fonts (graceful skip when offline)
+    cached_fonts: list[str] = []
+    for fname, url in BOOTSTRAP_FONTS.items():
+        dest = USER_FONTS_DIR / fname
+        if dest.exists() and dest.stat().st_size > 1000:
+            continue
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "EditBro-Doctor/2.1"})
+            with urllib.request.urlopen(req, timeout=6) as resp:
+                data = resp.read()
+            if len(data) > 1000:
+                dest.write_bytes(data)
+                cached_fonts.append(fname)
+        except Exception:
+            pass
+    _write_local_fonts_css()
+    if cached_fonts:
+        actions.append(f"Cached offline motion fonts: {', '.join(cached_fonts)}")
+
+    # 5b. Cache tiny 250KB Google MediaPipe selfie segmentation model for offline behind-subject text
+    seg_model = USER_MODELS_DIR / "selfie_segmenter.tflite"
+    if not seg_model.exists() or seg_model.stat().st_size < 10000:
+        try:
+            req = urllib.request.Request(SELFIE_MODEL_URL, headers={"User-Agent": "EditBro-Doctor/3.0"})
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                data = resp.read()
+            if len(data) > 10000:
+                seg_model.write_bytes(data)
+                actions.append("Cached offline selfie_segmenter.tflite (250KB) for behind-subject cutouts")
+        except Exception:
+            pass
+
+    # 6. Optional Whisper base model pre-warm (~140MB) so first reel transcription runs offline later
+    if prewarm_whisper and venv_py and check_python_module(str(venv_py), "faster_whisper"):
+        res = subprocess.run(
+            [str(venv_py), "-c", "from faster_whisper import WhisperModel; WhisperModel('base', device='cpu', compute_type='int8')"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if res.returncode == 0:
+            actions.append("Pre-cached faster-whisper 'base' model for offline transcription")
+
+    return actions
+
+
+def collect_report() -> dict:
+    ffmpeg, ffprobe = find_ffmpeg_pair()
+    venv_py = get_venv_python()
+    active_py = str(venv_py) if venv_py else sys.executable
+
+    py_mods = {
+        "pillow": check_python_module(active_py, "PIL"),
+        "numpy": check_python_module(active_py, "numpy"),
+        "faster_whisper": check_python_module(active_py, "faster_whisper"),
+        "edge_tts": check_python_module(active_py, "edge_tts"),
+        "mediapipe": check_python_module(active_py, "mediapipe"),
+        "manim": check_python_module(active_py, "manim"),
+    }
+
+    pw_pkg = find_playwright_node_pkg()
+    hw_enc = find_hardware_h264_encoder(ffmpeg)[0] if ffmpeg else None
+    browser_exe = find_browser_executable()
+    node_exe = shutil.which("node")
+
+    tools = {
+        "python": platform.python_version(),
+        "editbro_venv_python": str(venv_py) if venv_py else None,
+        "uv": shutil.which("uv"),
+        "ffmpeg": ffmpeg,
+        "ffprobe": ffprobe,
+        "hardware_h264_encoder": hw_enc,
+        "node": node_exe,
+        "npx": shutil.which("npx.cmd" if os.name == "nt" else "npx"),
+        "playwright_runtime": str(pw_pkg) if pw_pkg else None,
+        "browser_headless": browser_exe,
+        "blender": find_blender_executable(),
+        "after_effects": find_after_effects_executable(),
+        "whisper_cli": shutil.which("whisper-cli") or shutil.which("whisper-cli.exe"),
+    }
+
+    hf_cache = Path.home() / ".cache" / "huggingface" / "hub"
+    whisper_cached = hf_cache.exists() and any(hf_cache.glob("models--Systran--faster-whisper-*"))
+    fonts_cached = sorted(p.name for p in USER_FONTS_DIR.glob("*") if p.suffix.lower() in (".woff2", ".ttf", ".otf")) if USER_FONTS_DIR.exists() else []
+    core_ready = bool(ffmpeg and py_mods["pillow"] and py_mods["numpy"])
+    motion_60fps_ready = bool(node_exe and pw_pkg and browser_exe and ffmpeg)
+    return {
+        "name": f"{CREDITS['name']} v{get_version()}",
+        "creator": CREDITS["creator"],
+        "co_creator": CREDITS["co_creator"],
+        "platform": {"os": platform.system(), "release": platform.release(), "arch": platform.machine()},
+        "core_ready": core_ready,
+        "motion_60fps_ready": motion_60fps_ready,
+        "whisper_model_cached": whisper_cached,
+        "tools": tools,
+        "python_modules": py_mods,
+        "fonts_cached": fonts_cached,
+        "styles_available": list_styles(),
+    }
+
+
+def print_about() -> None:
+    v = get_version()
+    c = CREDITS["creator"]
+    co = CREDITS["co_creator"]
+    print(f"EditBro v{v} — by {c['name']} & Co-Creator {co['name']}")
+    print(f"  Lead Creator : {c['name']} | {c['portfolio']}")
+    print(f"  DM / Help    : {c['instagram']}")
+    print(f"  Behance      : {c['behance']}")
+    print(f"  Co-Creator   : {co['name']} ({co['role']}) | {co['behance']}")
+    print(f"  GitHub       : {c['github']}")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="EditBro environment doctor & auto-bootstrap")
+    parser.add_argument("--auto-install", action="store_true", help="Install missing free core dependencies into ~/.editbro/venv")
+    parser.add_argument("--prewarm-whisper", action="store_true", help="Also pre-download faster-whisper 'base' model (~140MB) for offline ASR")
+    parser.add_argument("--about", action="store_true", help="Show creator credits and help links")
+    parser.add_argument("--json", action="store_true", help="Output machine-readable JSON")
+    args = parser.parse_args()
+
+    if args.about:
+        print_about()
+        return 0
+
+    actions: list[str] = []
+    if args.auto_install or args.prewarm_whisper:
+        actions = auto_install_core(prewarm_whisper=args.prewarm_whisper)
+
+    report = collect_report()
+    if actions:
+        report["bootstrap_actions"] = actions
+
+    if args.json:
+        print(json.dumps(report, indent=2))
+    else:
+        print_about()
+        print("-" * 60)
+        print(f"OS          : {report['platform']['os']} ({report['platform']['arch']})")
+        print(f"Core Ready  : {report['core_ready']}")
+        print(f"Motion 60fps: {report['motion_60fps_ready']}")
+        print(f"Styles Pack : {len(report['styles_available'])} styles loaded")
+        print(f"Fonts Cache : {len(report['fonts_cached'])} offline fonts")
+        print("Tools       :")
+        for k, v in report["tools"].items():
+            print(f"  - {k:20s}: {v or 'missing'}")
+        print("Python Mods :")
+        for k, v in report["python_modules"].items():
+            print(f"  - {k:20s}: {'ok' if v else 'missing'}")
+        if actions:
+            print("Bootstrap   :")
+            for a in actions:
+                print(f"  * {a}")
+    return 0 if report["core_ready"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

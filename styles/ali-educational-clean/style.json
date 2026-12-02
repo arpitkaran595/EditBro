@@ -1,0 +1,60 @@
+{
+  "id": "ali-educational-clean",
+  "name": "Ali Abdaal Airy Studio Explainer",
+  "category": "youtube_creator",
+  "aspect_ratios": [
+    "16:9",
+    "9:16"
+  ],
+  "fps": 30,
+  "engine_preference": [
+    "html_playwright",
+    "remotion",
+    "ffmpeg"
+  ],
+  "pacing": {
+    "hook_window_sec": 4.0,
+    "avg_cut_interval_sec": 3.2,
+    "max_hold_sec": 4.2,
+    "pattern_interrupt_every_sec": 3.0
+  },
+  "palette": {
+    "background": "#F8FAFC",
+    "surface": "#FFFFFF",
+    "text": "#0F172A",
+    "accent": "#3B82F6",
+    "accent_2": "#F59E0B"
+  },
+  "typography": {
+    "title_font": "Inter Bold",
+    "body_font": "Inter Regular",
+    "accent_serif": "Caveat",
+    "mono_font": "JetBrains Mono"
+  },
+  "captions": {
+    "preset": "cinema_sub",
+    "font_size_px": 42,
+    "position": "bottom_safe",
+    "max_words_per_line": 7,
+    "all_caps_keywords": false
+  },
+  "color_grade": {
+    "look_id": "high_key_bright",
+    "film_grain_pct": 0.0
+  },
+  "motion": {
+    "curve": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "zoom_punch": 1.07,
+    "signature": "Bright high-key sunlit look, clean framework diagrams, handwritten Caveat callout accents, soft lo-fi music and gentle UI clicks."
+  },
+  "audio": {
+    "target_lufs": -16.0,
+    "true_peak_dbtp": -1.5,
+    "music_duck_db": -20.0,
+    "sfx_profile": [
+      "ui_click",
+      "pop_bubble",
+      "whoosh_soft"
+    ]
+  }
+}

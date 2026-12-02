@@ -1,0 +1,76 @@
+# Changelog
+
+All notable changes to **EditBro** are documented in this file.
+
+## [3.0.0] — 2026-12-02
+
+### Added
+- **Pro Raw-Footage Director (`scripts/edit_pipeline.py`, `scripts/subject_matte.py`):**
+  - Default `--director pro` mode plans and renders energetic edits every 2–3s: local CPU foreground person cutouts (`mediapipe` `ImageSegmenter` + `selfie_segmenter.tflite` or salience fallback) for **graphics behind the speaker (`behind_subject`)**, **50/50 split screens** (`top_bottom` / `left_right`), animated zoom punches (`1.14x`), floating HUD cards, and synced CC0 SFX cues.
+- **Interactive Plan-First Visual Moodboard & Tweaker (`scripts/storyboard_studio.py`):**
+  - `edit_pipeline.py --plan-only` outputs `renders/storyboard_studio.html` directly from keyframes & timeline layers.
+  - Supports canvas mouse **drag-and-drop reposition**, **Start/End timeline bar resizing**, layer **add / duplicate / delete / front-back order**, **`Behind Character` toggle**, all **6 subtitle animation presets**, direct **browser MP4/WebM video download**, and `approved_moodboard.json` roundtrip lossless CLI apply (`--apply`).
+- **Exact Guide Subtitle Geometry & 6 Animations (`scripts/edit_pipeline.py`, `modules/captions-and-typography.md`):**
+  - **`9:16` Default:** `Poppins Bold 77px` positioned at `688px` from bottom (`109px` strip height, `90%` opacity).
+  - **`4:5` & `1:1` Default:** Lower inner-safe `~14.8%` dark charcoal capsule pill with white ink & golden active word highlight.
+  - **6 Built-In Subtitle Animations (`--sub-anim`):** `strip_banner_90`, `pill_capsule`, `pop_bounce`, `slide_up_fade`, `karaoke_fill`, `word_slam`, bundled with cached `.ttf` fonts via `doctor.py` + FFmpeg `:fontsdir`.
+- **Self-Contained Per-Video Collected Project Bundle (`scripts/export_project.py`):**
+  - Organizes `00_OPEN_PROJECT/` (`After_Effects_Builder.jsx`, 1-click `Build_AEP_Now.bat`, `--build-aep` headless `.aep`, relative-linked `Premiere_DaVinci_Timeline.xml`, `DaVinci_FinalCut_Timeline.fcpxml` with native editable `<title>` clips, interactive `tweak.html`), `01_Footage/` (raw + B-roll + `subject_matte.mp4`), `02_Audio_Stems/` (`stem_*` + `sfx/`), `03_Motion_Layers/`, `04_Subtitles/`, and `05_Fonts/` — zero *"Media Offline"* links and 100% live editable text subtitle + Track-Matted AE layers.
+
+### Security & Cleanliness
+- Scrubbed all internal/sample project names and unused showcase assets from the repository and history, keeping 100% generic open-source demos.
+
+## [2.1.0] — 2026-12-02
+
+### Added
+- **Copyright-Safe B-Roll & Procedural Plate Generator (`scripts/stock_media.py`):**
+  - Searches CC0/CC-BY photos on Wikimedia Commons (zero API key), optional Pexels API photos/videos (`PEXELS_API_KEY`), or synthesizes 100% offline style-matched procedural backdrop PNG/MP4 plates (`generate_procedural_broll`), saving clean attribution logs in `assets/broll/credits.json`.
+- **7 Built-In Deterministic Motion Archetypes (`scripts/motion_render.py`):**
+  - Expanded `storyboard.json` scenes with `"type"`: `"hero"`, `"chart"` (animated bar counters), `"quote_doc"` (marker highlighter sweep), `"code"` (terminal line-by-line reveal), `"browser_ui"` (3D perspective card + cursor path), `"math_plot"` (Manim-style parametric curve trace), and `"three_orbit"` (WebGL Three.js wireframe with automatic Canvas2D fallback), all exporting editable NLE layers into `timeline.json`.
+- **True Offline Voiceover Fallback (`scripts/tts_free.py`):**
+  - Retains neural `edge-tts` online while automatically falling back (or via `--offline`) to Piper CLI (`~/.editbro/voices/*.onnx`), Windows native `System.Speech.Synthesis`, macOS `say`, or Linux `espeak-ng`, with automatic proportional word timing generation.
+
+### Improved
+- **`scripts/_common.py` (`probe_media`, `find_browser_executable`):** Added pure `ffmpeg -i` stderr fallback parser when standalone `ffprobe` is missing (such as `imageio-ffmpeg`-only setups), plus Playwright-cached Chromium fallback lookup.
+- **`scripts/doctor.py`:** Added non-interactive Linux `apt-get`/`dnf` FFmpeg attempt, Windows/macOS Node.js auto-install attempt, portable `playwright-core install chromium` fallback when no Chrome/Edge is present, and `--prewarm-whisper` (`base` model pre-cache).
+
+## [2.0.0] — 2026-12-02
+
+### Added
+- **Deterministic 60 FPS Motion Engine (`engines/motion_core.js`, `scripts/frame_render.mjs`, `engines/README.md`):**
+  - Cross-platform Playwright + Chromium `window.seek(t)` stepper with spring physics, word-synced highlight captions (`syncCaptions`), offline WebAudio procedural scoring (`buildScore`), `/__editbro_fonts__/` + `/__editbro_runtime__/` offline serving, and `--stills` QA contact sheets (with smooth headless Chrome fallback when Playwright is absent).
+- **Multi-NLE Editable Project Exporter (`scripts/export_project.py`, `workflows/11-project-export.md` — `/export-project`):**
+  - Generates native Adobe After Effects ExtendScript (`after_effects_build.jsx`), Premiere/DaVinci Resolve FCP7 XML (`timeline_premiere_resolve.xml`), Apple Final Cut Pro `timeline.fcpxml`, `project_params.json`, and an offline zero-credit browser tweaker (`tweak.html`) directly from `work/timeline.json`.
+- **Pro Audio Engine (`scripts/audio_master.py`, `scripts/beat_sync.py`, expanded `scripts/sfx_forge.py`):**
+  - Expanded procedural CC0 library from 8 to 12 WAV SFX (`sub_drop_deep`, `paper_slide`, `digital_blip`, `sparkle_chord`).
+  - Pure-NumPy + FFmpeg beat onset & BPM detector (`beat_sync.py`).
+  - 3-track VO + `sidechaincompress`-ducked Music + frame-locked SFX mastering with EBU R128 loudness & isolated WAV stems (`stems/`).
+- **Fresh-Install Bootstrap & Hardware Encoder Probe (`scripts/doctor.py`, `scripts/_common.py`, `scripts/install_skill.py`):**
+  - `doctor.py --auto-install` now provisions `~/.editbro/motion-runtime/` (`playwright-core` + `three`) and caches offline `.woff2` fonts in `~/.editbro/fonts/`, plus reports After Effects availability and verified hardware H.264 encoder (`find_hardware_h264_encoder` with safe VM dry-run probe).
+  - `install_skill.py` and `package.json` updated to ship `engines/` alongside `scripts/`.
+
+### Improved
+- **`scripts/transcribe.py`:** Built-in zero-dependency `devanagari_to_roman()` + `--hinglish` flag for authentic Roman Hinglish captions.
+- **`scripts/edit_pipeline.py`:** Added `--broll` overlay cues, `--jump-punch` retention framing, `sidechaincompress` music ducking, hardware H.264 selection, light-palette ASS caption contrast fix, and automatic `work/timeline.json` output.
+- **`scripts/reframe_safe.py`:** Added Pillow+NumPy subject salience crop (`--mode face-track` default) for portrait/square reframes.
+- **`scripts/analyze_reference.py`:** Added FFmpeg `signalstats` luma/saturation classification (`inferred_look_id`), detailed `cut_cadence` metrics, and contrast-safe auto-palette text colors.
+
+## [1.0.0] — 2026-12-01
+
+### Added
+- **Master Studio Skill (`SKILL.md`):** Cross-platform progressive-disclosure router with `/doctor`, `/brand`, `/reel`, `/edit`, `/script`, `/clone-style`, `/doc`, `/brag`, `/behance`, `/reframe`, `/sound`, `/thumbnail`, `/plugin`, `/update`, and `/credits`.
+- **14 Curated Style Packs (`styles/`):** Vox Editorial Paper, Dhruv & Nitish Documentary, Zack D. 3D Explainer, Luxury Real Estate, Hormozi Kinetic Pop, Iman Luxury Noir, Ali Educational Clean, Podcast Multi-Cam, Hinglish Creator Tech, Warm Paper Monograph, SaaS Launch Cinema, Cosmic Brand Spotlight, Isometric Storybook, and Manim Math & Whiteboard.
+- **Cross-Platform Python Studio (`scripts/`):**
+  - `doctor.py`: Isolated `~/.editbro/venv` auto-bootstrap (`Pillow`, `numpy`, `faster-whisper`, `edge-tts`) + FFmpeg/Browser/Blender/Whisper detection.
+  - `init_project.py`: Brand Design System (`brand/design.json`) and clean workspace scaffolding.
+  - `silence_cut.py`: Automatic FFmpeg `silencedetect` pause/dead-air trimmer with speech padding.
+  - `transcribe.py` & `tts_free.py`: Free local Whisper word-level timing and neural voiceover generation.
+  - `sfx_forge.py`: 8 original `CC0-1.0` procedural WAV sound effects.
+  - `motion_render.py`: Free-first Storyboard-to-MP4 deterministic motion engine using headless Chrome/Edge + FFmpeg + CC0 SFX cues.
+  - `edit_pipeline.py`: Automated ASS word-highlighted captions, FFmpeg color looks, music ducking, EBU R128 LUFS mastering, and QA contact sheet generator.
+  - `analyze_reference.py`: Local reference video analyzer saving abstract style tokens into `~/.editbro/styles/`.
+  - `reframe_safe.py`: `16:9 ↔ 9:16 ↔ 1:1 ↔ 4:5` smart crop / blur-pad + platform safe-margin QA overlays.
+  - `behance_builder.py`: `1400px` Behance Long-Scroll Case Study PNG + `1080x1350` social carousel slides + share copy.
+  - `thumbnail_gen.py`: High-CTR `1280x720` YouTube Thumbnails & `1080x1920` Reel Covers.
+  - `install_skill.py`: Multi-agent installer & non-destructive updater preserving `~/.editbro/styles/`.
+- **Documentation & Showcase:** Multi-page `docs/EditBro_Overview.pdf`, interactive GitHub Pages site (`docs/index.html`), `CREDITS.md`, `THIRD_PARTY_NOTICES.md`, `SECURITY.md`, `DISCLAIMER.md`, and cross-platform CI (`tests/test_editbro.py`).

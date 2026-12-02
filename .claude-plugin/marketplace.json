@@ -1,0 +1,14 @@
+{
+  "name": "editbro-marketplace",
+  "owner": {
+    "name": "Arpit Ak",
+    "url": "https://arpitkaran595.github.io/arpit-portfolio/"
+  },
+  "plugins": [
+    {
+      "name": "editbro",
+      "source": ".",
+      "description": "EditBro by Arpit Ak — Complete free-first video editing, motion design, sound mastering, thumbnails, and Behance showcase skill suite."
+    }
+  ]
+}

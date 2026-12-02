@@ -1,0 +1,61 @@
+{
+  "id": "dhruv-nitish-doc",
+  "name": "Dhruv Rathee & Nitish Rajput Documentary",
+  "category": "documentary_explainer",
+  "aspect_ratios": [
+    "16:9",
+    "9:16"
+  ],
+  "fps": 30,
+  "engine_preference": [
+    "html_playwright",
+    "remotion",
+    "ffmpeg"
+  ],
+  "pacing": {
+    "hook_window_sec": 5.0,
+    "avg_cut_interval_sec": 2.0,
+    "max_hold_sec": 2.5,
+    "pattern_interrupt_every_sec": 2.0
+  },
+  "palette": {
+    "background": "#0B0E14",
+    "surface": "#161B22",
+    "text": "#F8FAFC",
+    "accent": "#FACC15",
+    "accent_2": "#EF4444"
+  },
+  "typography": {
+    "title_font": "Montserrat ExtraBold",
+    "body_font": "Inter SemiBold",
+    "accent_serif": "Playfair Display Italic",
+    "mono_font": "JetBrains Mono"
+  },
+  "captions": {
+    "preset": "cinema_sub",
+    "font_size_px": 44,
+    "position": "bottom_safe",
+    "max_words_per_line": 8,
+    "all_caps_keywords": true
+  },
+  "color_grade": {
+    "look_id": "clean_natural",
+    "film_grain_pct": 1.5
+  },
+  "motion": {
+    "curve": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "zoom_punch": 1.12,
+    "signature": "Zero dead frame >2s. Newspaper/article zoom with dimmed backdrop and glowing yellow line highlight, 3D map pins, animated bar/pie charts, and chapter cards."
+  },
+  "audio": {
+    "target_lufs": -16.0,
+    "true_peak_dbtp": -1.5,
+    "music_duck_db": -18.0,
+    "sfx_profile": [
+      "sub_impact",
+      "riser_tension",
+      "whoosh_soft",
+      "ui_click"
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "EditBro Shared Timeline, Layers & Multi-NLE Manifest",
+  "type": "object",
+  "required": ["project_name", "style_id", "aspect_ratio", "fps", "tracks"],
+  "properties": {
+    "project_name": { "type": "string" },
+    "style_id": { "type": "string" },
+    "aspect_ratio": { "type": "string", "enum": ["9:16", "16:9", "1:1", "4:5"] },
+    "resolution": {
+      "type": "object",
+      "properties": {
+        "width": { "type": "integer" },
+        "height": { "type": "integer" }
+      }
+    },
+    "fps": { "type": "integer", "default": 60 },
+    "duration_sec": { "type": "number" },
+    "vo": {
+      "type": "object",
+      "properties": {
+        "path": { "type": "string" },
+        "offset_sec": { "type": "number", "default": 0 },
+        "words_json": { "type": "string" }
+      }
+    },
+    "params": {
+      "type": "object",
+      "description": "Zero-credit editable design/text/timing overrides used by tweak.html & motion_render.py"
+    },
+    "tracks": {
+      "type": "object",
+      "properties": {
+        "cuts": { "type": "array", "items": { "type": "object" } },
+        "broll": { "type": "array", "items": { "type": "object" } },
+        "layers": {
+          "type": "array",
+          "description": "Separately editable text, shape, solid, and media layers with keyframes for NLE project export",
+          "items": { "type": "object" }
+        },
+        "captions": { "type": "array", "items": { "type": "object" } },
+        "sfx": { "type": "array", "items": { "type": "object" } },
+        "music": { "type": "array", "items": { "type": "object" } }
+      }
+    },
+    "deliverables": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}
