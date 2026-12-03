@@ -5,7 +5,7 @@
 
 **One open-source, free-first AI video studio skill. From raw clip or plain script to 60fps motion graphics, edited Reels, Documentaries, Multi-Software Editable Projects (AE / Premiere / Resolve / FCP), Thumbnails, and Behance Case Studies.**
 
-[![Version](https://img.shields.io/badge/version-3.0.0-C4943A?style=flat-square)](VERSION)
+[![Version](https://img.shields.io/badge/version-3.1.0-C4943A?style=flat-square)](VERSION)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1A1A1A?style=flat-square)](LICENSE)
 [![CI](https://github.com/arpitkaran595/EditBro/actions/workflows/ci.yml/badge.svg)](https://github.com/arpitkaran595/EditBro/actions/workflows/ci.yml)
 [![Platforms](https://img.shields.io/badge/Windows%20%7C%20macOS%20%7C%20Linux-2563EB?style=flat-square)](#quick-install)
@@ -37,7 +37,8 @@ Beginners waste weeks hunting dozens of disconnected editing skills, wrestling b
 
 - **Works Everywhere:** Windows, macOS, and Linux. Antigravity, Claude Code, Codex, Cursor, Windsurf, Gemini CLI, and OpenCode.
 - **100% Free-First Core:** Built around `FFmpeg` (with FFprobe-optional fallback), `faster-whisper` (with automatic Roman Hinglish support), free neural TTS (`edge-tts` + true offline Piper/OS speech fallback), copyright-safe CC0/procedural B-roll (`stock_media.py`), 12 procedural CC0 SFX (`sfx_forge.py`), pure-NumPy beat sync (`beat_sync.py`), deterministic 60fps Playwright/Chromium `window.seek(t)` motion capture with 7 built-in archetypes (`hero`, `chart`, `quote_doc`, `code`, `browser_ui`, `math_plot`, `three_orbit`), Remotion/HyperFrames, and optional Blender/Manim. Zero forced subscriptions.
-- **Pro Raw-Footage Director (`--director pro`):** Automatically plans & renders **text/graphics behind speaker** (`subject_matte.py` via `mediapipe`), **50/50 split screens**, push-in zooms, exact `9:16` `688px`/`Poppins Bold 77px` & `4:5` pill captions (6 animations), and interactive `storyboard_studio.html` moodboards before final encoding.
+- **Pro Raw-Footage Director (`--director pro`) + 12 Parametric Motion Components:** Automatically plans & renders **text/graphics behind speaker** (`subject_matte.py` via `mediapipe`), **50/50 split screens**, push-in zooms, Anti-PPT dynamic cutaways across **12 built-in motion components** (`karaoke_captions`, `liquid_glass_follow`, `swiss_title_slam`, `creator_card_3d`, `stats_bento_dark`, `glass_music_card`, `before_after_slider`, `comment_to_dm`, `timeline_editor_ui`, `glass_lower_third`, `gradient_logo_draw`, `terminal_build_ui`), `9:16` `688px`/`Poppins Bold 77px`, `4:5` pill captions (`7` animation styles including `karaoke_box`), and interactive `storyboard_studio.html` moodboards before final encoding.
+- **Editor-Grade Video Watcher (`/watch`):** Powered locally by `scripts/watch_video.py` (scene-change keyframes, dense `0–10s` hook microscope, `cuts/min` pacing telemetry, `yt-dlp` URL support, and zero-API-key `faster-whisper` transcript reports).
 - **Self-Contained Per-Video Bundles (`/export-project`):** Collects footage, stems, SFX, fonts, native `.aep`/`.jsx`, linked Premiere/Resolve XML & FCPXML `<title>` layers, plus drag-and-drop `tweak.html` with direct browser MP4/WebM video download — **zero "Media Offline" links**.
 - **Speaks Your Language:** Chat, script, and caption naturally in English, Hindi, Hinglish, or any language you speak.
 - **Proactive Creative Partner:** Doesn't just drop an `.mp4` and disappear—automatically suggests thumbnails, `9:16` ↔ `16:9` reframes, safe-margin checks, YouTube chapters, and **Behance long-scroll PNG exports**.
@@ -68,9 +69,10 @@ python scripts/doctor.py --auto-install
 | Command | What EditBro Does |
 | :--- | :--- |
 | `/doctor` | Check OS, FFmpeg, GPU encoders, Whisper (`--prewarm-whisper`), TTS, Playwright motion runtime & auto-install |
+| `/watch` | Dissect any local video or URL into scene-change frames, `0–10s` hook microscope, pacing metrics & offline transcript report |
 | `/brand` | Build or import your persistent Brand Design System (`brand/design.json`) |
-| `/edit` / `/reel` | Auto silence trim, Hinglish/multilingual word captions, `--jump-punch`, B-roll overlays, color grade & `-14.5 LUFS` master |
-| `/script` / `/broll` | Free TTS (online + offline OS/Piper fallback) -> CC0/procedural B-roll (`stock_media.py`) -> 7-archetype 60fps motion -> `audio_master.py` + stems |
+| `/edit` / `/reel` | Auto silence trim, Hinglish/multilingual word captions (`7` styles incl. `karaoke_box`), behind-subject cutouts, 12 motion components & `-14.5 LUFS` |
+| `/script` / `/broll` | Free TTS (online + offline OS/Piper) -> CC0/procedural B-roll -> `7` archetypes + `12` parametric components (`--component`) -> `audio_master.py` |
 | `/clone-style` | Reverse-engineer a reference clip's cut cadence, luma/saturation look & contrast captions into a reusable style |
 | `/doc` | Long-form YouTube documentaries (Vox, Dhruv Rathee, Nitish Rajput, Ali Abdaal) |
 | `/brag` | Turn a codebase/website into a launch film |

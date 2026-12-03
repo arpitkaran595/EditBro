@@ -28,6 +28,37 @@ from _common import (
 from audio_master import mix_and_master
 
 
+COMPONENT_TYPES = (
+    "karaoke_captions",
+    "liquid_glass_follow",
+    "swiss_title_slam",
+    "creator_card_3d",
+    "stats_bento_dark",
+    "glass_music_card",
+    "before_after_slider",
+    "comment_to_dm",
+    "timeline_editor_ui",
+    "glass_lower_third",
+    "gradient_logo_draw",
+    "terminal_build_ui",
+)
+
+COMPONENT_DEFAULT_ASPECT = {
+    "karaoke_captions": "9:16",
+    "liquid_glass_follow": "4:5",
+    "swiss_title_slam": "4:5",
+    "creator_card_3d": "4:5",
+    "stats_bento_dark": "4:5",
+    "glass_music_card": "4:5",
+    "before_after_slider": "4:5",
+    "comment_to_dm": "4:5",
+    "timeline_editor_ui": "4:5",
+    "glass_lower_third": "16:9",
+    "gradient_logo_draw": "1:1",
+    "terminal_build_ui": "4:5",
+}
+
+
 def _apply_params_to_storyboard(sb: dict, params: dict | None) -> dict:
     """Merge zero-credit tweak_params.json overrides cleanly into storyboard."""
     if not params:
@@ -43,7 +74,7 @@ def _apply_params_to_storyboard(sb: dict, params: dict | None) -> dict:
         for i, p_sc in enumerate(params["scenes"]):
             if i < len(out.get("scenes", [])):
                 for k in (
-                    "type", "kicker", "headline", "highlight", "body", "duration", "opacity", "title_size_px",
+                    "type", "component", "props", "kicker", "headline", "highlight", "body", "duration", "opacity", "title_size_px",
                     "source", "quote", "highlight_text", "filename", "url", "formula", "curve", "shape",
                 ):
                     if k in p_sc:
@@ -54,6 +85,15 @@ def _apply_params_to_storyboard(sb: dict, params: dict | None) -> dict:
 def _render_scene_archetype(idx: int, sc: dict, h_size: int, is_vertical: bool) -> tuple[str, dict, list[dict]]:
     """Build inner HTML, JS seek metadata, and NLE editable layer entries for any scene archetype."""
     stype = str(sc.get("type") or ("hero")).lower()
+    if stype in COMPONENT_TYPES or stype == "component":
+        comp_id = stype if stype in COMPONENT_TYPES else str(sc.get("component") or "swiss_title_slam").lower()
+        props = dict(sc.get("props") or {})
+        if sc.get("headline") and "words" not in props and comp_id == "swiss_title_slam":
+            props["words"] = str(sc["headline"]).split()[:3]
+        block = f'<div class="scene scene-full" id="sc-{idx}"><div class="comp-mount" id="cm-{idx}" style="position:absolute;inset:0;"></div></div>'
+        meta = {"type": "component", "componentType": comp_id, "mountId": f"cm-{idx}", "props": props, "metricCount": 0}
+        extra = [{"id": f"comp_{comp_id}_{idx}", "type": "shape", "name": f"Component: {comp_id}", "color": "#E5A93B", "x": 120, "y": 180, "width": 840, "height": 480}]
+        return block, meta, extra
     kicker = html.escape(str(sc.get("kicker", f"BEAT {idx:02d}")))
     headline = html.escape(str(sc.get("headline", "Key Idea")))
     highlight = html.escape(str(sc.get("highlight", "")))
@@ -316,6 +356,7 @@ def build_animated_storyboard_html(
 body{{width:{width}px;height:{height}px;overflow:hidden;position:relative;background:{bg};color:{text};font-family:'Inter Tight','Segoe UI',system-ui,sans-serif;}}
 .grid{{position:absolute;inset:0;opacity:0.24;background-image:linear-gradient({accent}22 1px,transparent 1px),linear-gradient(90deg,{accent}22 1px,transparent 1px);background-size:56px 56px;}}
 .scene{{position:absolute;inset:0;padding:{pad};display:none;flex-direction:column;justify-content:center;gap:20px;}}
+.scene-full{{padding:0!important;display:flex;}}
 .kicker{{width:fit-content;padding:8px 16px;border-radius:8px;border:1px solid {accent}88;background:{accent}1F;color:{accent};font-family:'JetBrains Mono',Consolas,monospace;font-size:16px;font-weight:700;letter-spacing:0.12em;}}
 .mask-line{{overflow:hidden;padding:4px 0;}}
 h1{{font-weight:800;line-height:1.04;letter-spacing:-0.025em;}}
@@ -369,6 +410,7 @@ h1 em{{font-family:'Playfair Display',Georgia,serif;font-style:italic;color:{acc
   <div id="cap-wrap"><div id="cap-pill"></div></div>
   <script type="module">
     import {{ clamp, lerp, seg, easeOutExpo, spring, groupWords, syncCaptions, buildScore }} from '/__editbro_engines__/motion_core.js';
+    import {{ mountMotionComponent, seekMotionComponent }} from '/__editbro_engines__/motion_components.js';
     let THREE = null;
     try {{ THREE = await import('/__editbro_runtime__/three/build/three.module.js'); }} catch (_) {{ THREE = null; }}
     const SCENES = {scenes_meta_str};
@@ -378,6 +420,13 @@ h1 em{{font-family:'Playfair Display',Georgia,serif;font-style:italic;color:{acc
     const DUR = {total_dur};
     const ACCENT_HEX = {json.dumps(accent)};
     const threeScenes = {{}};
+
+    SCENES.forEach((sc) => {{
+      if (sc.type === 'component') {{
+        const mountEl = document.getElementById(sc.mountId);
+        if (mountEl) mountMotionComponent(sc.componentType, mountEl, sc.props || {{}});
+      }}
+    }});
 
     function drawFallbackWire(cv, lt) {{
       const ctx = cv.getContext('2d');
@@ -414,6 +463,11 @@ h1 em{{font-family:'Playfair Display',Georgia,serif;font-style:italic;color:{acc
         const enter = spring(lt, 14, 0.78);
         const exit = t > sc.t1 - 0.25 ? clamp(1 - seg(t, sc.t1 - 0.25, sc.t1)) : 1;
         el.style.opacity = clamp(seg(lt, 0, 0.2)) * exit;
+        if (sc.type === 'component') {{
+          const mountEl = document.getElementById(sc.mountId);
+          if (mountEl) seekMotionComponent(sc.componentType, mountEl, lt, sc.dur, sc.props || {{}});
+          return;
+        }}
         const sh = document.getElementById(`sh-${{i}}`);
         if (sh) sh.style.transform = `translateY(${{lerp(56, 0, enter)}}px)`;
         const sr = document.getElementById(`sr-${{i}}`);
@@ -607,7 +661,12 @@ def render_storyboard(
     style_id = sb.get("style_id", "saas-launch-cinema")
     style = load_style(style_id)
     aspect = sb.get("aspect_ratio", "9:16")
-    width, height = (1080, 1920) if aspect == "9:16" else (1920, 1080) if aspect == "16:9" else (1080, 1080)
+    width, height = (
+        (1080, 1920) if aspect == "9:16"
+        else (1080, 1350) if aspect == "4:5"
+        else (1920, 1080) if aspect == "16:9"
+        else (1080, 1080)
+    )
     fps = int(sb.get("fps", style.get("fps", 30)))
     scenes = sb.get("scenes", [])
     if not scenes:
@@ -723,8 +782,14 @@ def render_storyboard(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Render storyboard JSON cleanly via frame_render.mjs + audio_master")
-    parser.add_argument("--storyboard", required=True, help="Path to storyboard.json")
+    parser = argparse.ArgumentParser(description="Render storyboard JSON or standalone parametric components cleanly via frame_render.mjs + audio_master")
+    parser.add_argument("--storyboard", help="Path to storyboard.json")
+    parser.add_argument("--component", choices=COMPONENT_TYPES, help="Render one of the 12 built-in parametric motion components directly")
+    parser.add_argument("--props", help="JSON string of custom props for --component (e.g. '{\"handle\":\"@editbro\"}')")
+    parser.add_argument("--aspect", choices=("9:16", "4:5", "16:9", "1:1"), help="Aspect ratio override for --component")
+    parser.add_argument("--duration", type=float, default=4.0, help="Duration in seconds for --component")
+    parser.add_argument("--style", default="saas-launch-cinema", help="Style pack id for --component")
+    parser.add_argument("--list-components", action="store_true", help="List all 12 built-in parametric motion components and exit")
     parser.add_argument("--audio", help="Optional voiceover WAV/MP3 path")
     parser.add_argument("--words", help="Optional words.json word timing file")
     parser.add_argument("--sfx-dir", help="Optional CC0 SFX directory from sfx_forge.py")
@@ -732,20 +797,53 @@ def main() -> int:
     parser.add_argument("--stills", help="Optional stills QA PNG output (skips full video encode)")
     parser.add_argument("--timeline-out", help="Optional timeline.json manifest output for /export-project")
     parser.add_argument("--stems-dir", help="Optional directory to write separated WAV audio stems")
-    parser.add_argument("--out", required=True, help="Output MP4 path")
+    parser.add_argument("--out", help="Output MP4 path")
     args = parser.parse_args()
 
-    res = render_storyboard(
-        Path(args.storyboard).resolve(),
-        Path(args.out).resolve(),
-        audio_path=Path(args.audio).resolve() if args.audio else None,
-        sfx_dir=Path(args.sfx_dir).resolve() if args.sfx_dir else None,
-        params_path=Path(args.params).resolve() if args.params else None,
-        words_json=Path(args.words).resolve() if args.words else None,
-        stills_out=Path(args.stills).resolve() if args.stills else None,
-        timeline_out=Path(args.timeline_out).resolve() if args.timeline_out else None,
-        stems_dir=Path(args.stems_dir).resolve() if args.stems_dir else None,
-    )
+    if args.list_components:
+        print(json.dumps({c: {"default_aspect": COMPONENT_DEFAULT_ASPECT[c]} for c in COMPONENT_TYPES}, indent=2))
+        return 0
+
+    if not args.out:
+        parser.error("--out is required unless --list-components is passed.")
+
+    if args.component:
+        props_obj = json.loads(args.props) if args.props else {}
+        aspect = args.aspect or COMPONENT_DEFAULT_ASPECT.get(args.component, "4:5")
+        sb_payload = {
+            "style_id": args.style,
+            "aspect_ratio": aspect,
+            "fps": 60,
+            "scenes": [{"type": args.component, "duration": float(args.duration), "props": props_obj}],
+        }
+        with tempfile.TemporaryDirectory(prefix="eb_comp_sb_") as td:
+            sb_tmp = Path(td) / "storyboard.json"
+            sb_tmp.write_text(json.dumps(sb_payload, indent=2), encoding="utf-8")
+            res = render_storyboard(
+                sb_tmp,
+                Path(args.out).resolve(),
+                audio_path=Path(args.audio).resolve() if args.audio else None,
+                sfx_dir=Path(args.sfx_dir).resolve() if args.sfx_dir else None,
+                params_path=Path(args.params).resolve() if args.params else None,
+                words_json=Path(args.words).resolve() if args.words else None,
+                stills_out=Path(args.stills).resolve() if args.stills else None,
+                timeline_out=Path(args.timeline_out).resolve() if args.timeline_out else None,
+                stems_dir=Path(args.stems_dir).resolve() if args.stems_dir else None,
+            )
+    elif args.storyboard:
+        res = render_storyboard(
+            Path(args.storyboard).resolve(),
+            Path(args.out).resolve(),
+            audio_path=Path(args.audio).resolve() if args.audio else None,
+            sfx_dir=Path(args.sfx_dir).resolve() if args.sfx_dir else None,
+            params_path=Path(args.params).resolve() if args.params else None,
+            words_json=Path(args.words).resolve() if args.words else None,
+            stills_out=Path(args.stills).resolve() if args.stills else None,
+            timeline_out=Path(args.timeline_out).resolve() if args.timeline_out else None,
+            stems_dir=Path(args.stems_dir).resolve() if args.stems_dir else None,
+        )
+    else:
+        parser.error("Pass either --storyboard <path> or --component <name>.")
     print(json.dumps(res, indent=2))
     return 0
 

@@ -44,6 +44,7 @@ SUB_ANIMATIONS = (
     "slide_up_fade",
     "karaoke_fill",
     "word_slam",
+    "karaoke_box",
 )
 
 
@@ -151,6 +152,8 @@ def build_ass_subtitles(
     margin_v = int(geom["margin_v"])
     max_words = 1 if anim == "word_slam" else int(cap.get("max_words_per_line", 3 if height >= width else 7))
     all_caps = bool(cap.get("all_caps_keywords", False)) and anim not in ("pill_capsule", "strip_banner_90")
+    if anim == "karaoke_box":
+        all_caps = True
 
     if anim == "strip_banner_90":
         primary = _hex_to_ass_bgr((custom_sub_style or {}).get("text_color") or "#111111")
@@ -160,6 +163,14 @@ def build_ass_subtitles(
         border_style = 1
         outline_px = 0
         shadow_px = 0
+    elif anim == "karaoke_box":
+        primary = "&H00FFFFFF"
+        accent = _hex_to_ass_bgr((custom_sub_style or {}).get("accent_color") or "#FACC15")
+        outline = "&H000A0B0E"
+        back = "&H900A0B0E"
+        border_style = 1
+        outline_px = 6
+        shadow_px = 3
     else:
         raw_text = ((custom_sub_style or {}).get("text_color") or pal.get("text") or "#FFFFFF").lstrip("#")
         lum = 255.0
@@ -228,6 +239,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                     if j == active_idx:
                         if anim == "word_slam":
                             parts.append(f"{{\\be1\\c{accent}\\fscx128\\fscy128\\t(0,95,\\fscx100\\fscy100)}}{txt}")
+                        elif anim == "karaoke_box":
+                            parts.append(f"{{\\1c&H000A0B0E&\\3c{accent}\\bord10\\fscx114\\fscy114}}{txt}{{\\1c{primary}\\3c{outline}\\bord{outline_px}\\fscx100\\fscy100}}")
                         elif anim == "pop_bounce":
                             parts.append(f"{{\\c{accent}\\fscx118\\fscy118\\t(0,85,\\fscx100\\fscy100)}}{txt}{{\\c{primary}\\fscx100\\fscy100}}")
                         else:
@@ -364,16 +377,28 @@ def generate_director_plan(
             "sfx": "whoosh_soft",
         })
 
-    # Subsequent pattern interrupts every 2.5s until end
+    # Subsequent pattern interrupts every 2.4s rotating rich parametric motion components + zoom punches
+    comp_rotation = (
+        "swiss_title_slam",
+        "stats_bento_dark",
+        "before_after_slider",
+        "liquid_glass_follow",
+        "glass_lower_third",
+        "creator_card_3d",
+        "terminal_build_ui",
+        "comment_to_dm",
+    )
     cur = 7.6
     bi = 1
     while cur + 1.0 < dur:
         nxt = round(min(dur, cur + 2.4), 2)
         kind = "zoom_punch" if bi % 2 == 1 else "floating_card"
+        comp_id = comp_rotation[(bi // 2) % len(comp_rotation)]
         b_asset = str(broll_files[bi % len(broll_files)]) if broll_files else ""
         beats.append({
             "id": f"beat_extra_{bi}",
             "kind": kind,
+            "component": comp_id if kind == "floating_card" else None,
             "headline": _phrase_at(cur) or "KEY INSIGHT",
             "broll_path": b_asset,
             "scale": 1.16 if kind == "zoom_punch" else 1.0,
@@ -650,12 +675,44 @@ def render_edit(
             filter_blocks.append(f"[sp_pass{si}][split_full{si}]overlay=0:0:enable='between(t,{t0:.2f},{t1:.2f})'[after_sp{si}]")
         cur_lbl = f"[after_sp{si}]"
 
-    # 3. Floating B-Roll & Explicit `--broll` Overlay Cards
+    # 3. Floating Parametric Component Cutaways (`motion_components.js`) & `--broll` Overlays
     overlay_list = list(broll_cues or [])
     for ci, cb in enumerate(card_beats):
-        c_png = work_dir / f"card_{ci}.png"
-        _render_graphic_overlay_png(str(cb.get("headline", "KEY POINT")), "", width, height, accent_hex, text_hex, c_png, mode="card")
-        overlay_list.append({"path": str(c_png), "in_sec": cb["in_sec"], "out_sec": cb["out_sec"], "width": width, "x": 0, "y": 0})
+        comp_id = cb.get("component")
+        comp_vid = work_dir / f"comp_{ci}.mp4"
+        rendered_comp = False
+        if comp_id and not preview:
+            try:
+                from motion_render import render_storyboard as _render_comp_sb
+                cw = width if width % 2 == 0 else width - 1
+                ch = max(360, int(round(height * 0.42)))
+                ch -= ch % 2
+                sb_tmp_p = work_dir / f"_comp_sb_{ci}.json"
+                sb_tmp_p.write_text(json.dumps({
+                    "style_id": style_id,
+                    "aspect_ratio": aspect,
+                    "fps": fps,
+                    "scenes": [{
+                        "type": comp_id,
+                        "headline": str(cb.get("headline", "KEY INSIGHT")),
+                        "duration": max(1.2, float(cb["out_sec"]) - float(cb["in_sec"])),
+                        "props": cb.get("props") or ({"text": str(cb.get("headline", "KEY INSIGHT"))} if comp_id == "karaoke_captions" else {}),
+                    }],
+                }), encoding="utf-8")
+                _render_comp_sb(sb_tmp_p, comp_vid)
+                if comp_vid.exists():
+                    overlay_list.append({
+                        "path": str(comp_vid), "in_sec": cb["in_sec"], "out_sec": cb["out_sec"],
+                        "width": int(round(width * 0.88)), "x": int(round(width * 0.06)),
+                        "y": int(round(height * 0.08)), "is_video": True,
+                    })
+                    rendered_comp = True
+            except Exception:
+                rendered_comp = False
+        if not rendered_comp:
+            c_png = work_dir / f"card_{ci}.png"
+            _render_graphic_overlay_png(str(cb.get("headline", "KEY POINT")), "", width, height, accent_hex, text_hex, c_png, mode="card")
+            overlay_list.append({"path": str(c_png), "in_sec": cb["in_sec"], "out_sec": cb["out_sec"], "width": width, "x": 0, "y": 0})
 
     for oi, ov in enumerate(overlay_list):
         op = Path(ov.get("path", ""))
@@ -669,8 +726,9 @@ def render_edit(
         inputs.extend(["-i", str(op)])
         o_idx = in_idx
         in_idx += 1
-        filter_blocks.append(f"[{o_idx}:v]scale={ow}:-1[ovsc{oi}]")
-        filter_blocks.append(f"{cur_lbl}[ovsc{oi}]overlay=x={ox}:y={oy}:enable='between(t,{t0:.2f},{t1:.2f})'[after_ov{oi}]")
+        pts_shift = f"setpts=PTS-STARTPTS+{t0:.3f}/TB," if ov.get("is_video") or op.suffix.lower() in (".mp4", ".mov", ".webm") else ""
+        filter_blocks.append(f"[{o_idx}:v]{pts_shift}scale={ow}:-1[ovsc{oi}]")
+        filter_blocks.append(f"{cur_lbl}[ovsc{oi}]overlay=x={ox}:y={oy}:eof_action=pass:enable='between(t,{t0:.2f},{t1:.2f})'[after_ov{oi}]")
         cur_lbl = f"[after_ov{oi}]"
 
     # 4. Exact 9:16 109px 90%-opacity strip behind Poppins Bold 77px ASS captions + fontsdir

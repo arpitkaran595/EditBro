@@ -116,6 +116,14 @@ def analyze(video: Path, out_dir: Path, save_style: str | None = None, summary_o
     min_cut = round(min(shot_lengths), 2) if shot_lengths else avg_cut
     max_cut = round(max(shot_lengths), 2) if shot_lengths else avg_cut
     hook_cuts = len([c for c in cuts if c <= 3.0])
+    hook_cuts_10s = len([c for c in cuts if c <= 10.0])
+    cuts_per_min = round((len(cuts) / dur) * 60.0, 2)
+    pacing_profile = (
+        "Hyper-Fast Short-Form" if med_cut < 1.8 else
+        "Tight Creator Pacing" if med_cut < 3.2 else
+        "Documentary / Explainer" if med_cut < 6.0 else
+        "Slow / Talking-Head Hold"
+    )
 
     aspect = "9:16" if meta["height"] > meta["width"] else ("1:1" if meta["width"] == meta["height"] else "16:9")
 
@@ -132,6 +140,9 @@ def analyze(video: Path, out_dir: Path, save_style: str | None = None, summary_o
             "median_cut_sec": med_cut,
             "max_cut_sec": max_cut,
             "cuts_first_3s": hook_cuts,
+            "cuts_first_10s": hook_cuts_10s,
+            "cuts_per_minute": cuts_per_min,
+            "pacing_profile": pacing_profile,
         },
         "visual_metrics": vis,
         "sampled_palette_hexes": palette,

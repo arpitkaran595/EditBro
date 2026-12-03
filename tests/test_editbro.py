@@ -39,6 +39,7 @@ import subject_matte
 import thumbnail_gen
 import transcribe
 import tts_free
+import watch_video
 
 
 class EditBroSuiteTests(unittest.TestCase):
@@ -272,14 +273,16 @@ class EditBroSuiteTests(unittest.TestCase):
         self.assertTrue(converted["words"][0]["word"].isascii())
 
     def test_multinle_project_exporter_and_v2_manifest(self) -> None:
-        self.assertEqual(_common.get_version(), "3.0.0")
+        self.assertEqual(_common.get_version(), "3.1.0")
         self.assertIn("engines", install_skill.COPY_ITEMS)
         self.assertTrue((REPO / "engines" / "motion_core.js").exists())
+        self.assertTrue((REPO / "engines" / "motion_components.js").exists())
         self.assertTrue((REPO / "engines" / "README.md").exists())
         self.assertTrue((REPO / "scripts" / "frame_render.mjs").exists())
         self.assertTrue((REPO / "scripts" / "stock_media.py").exists())
         self.assertTrue((REPO / "scripts" / "storyboard_studio.py").exists())
         self.assertTrue((REPO / "scripts" / "subject_matte.py").exists())
+        self.assertTrue((REPO / "scripts" / "watch_video.py").exists())
 
         rep = doctor.collect_report()
         self.assertIn("hardware_h264_encoder", rep["tools"])
@@ -449,6 +452,57 @@ class EditBroSuiteTests(unittest.TestCase):
                 low = check_path.read_text(encoding="utf-8", errors="ignore").lower()
                 for term in forbidden:
                     self.assertNotIn(term, low, f"Private term {term!r} found in {check_path}")
+
+    def test_twelve_parametric_components_and_watch_engine(self) -> None:
+        self.assertEqual(len(motion_render.COMPONENT_TYPES), 12)
+        sb = {
+            "style_id": "saas-launch-cinema",
+            "aspect_ratio": "4:5",
+            "fps": 60,
+            "scenes": [
+                {"type": comp_id, "duration": 2.0, "props": {"letter": "E"}}
+                for comp_id in motion_render.COMPONENT_TYPES
+            ],
+        }
+        style = _common.load_style("saas-launch-cinema")
+        doc, dur, layers = motion_render.build_animated_storyboard_html(sb, style, 1080, 1350)
+        self.assertAlmostEqual(dur, 24.0, places=2)
+        self.assertIn("motion_components.js", doc)
+        for comp_id in motion_render.COMPONENT_TYPES:
+            self.assertIn(comp_id, doc)
+        self.assertGreaterEqual(len(layers), 25)
+
+        # Verify karaoke_box subtitle preset renders cleanly
+        self.assertIn("karaoke_box", edit_pipeline.SUB_ANIMATIONS)
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            ass_k, geom_k, spans_k = edit_pipeline.build_ass_subtitles(
+                {"words": [{"word": "Changed", "start": 0.1, "end": 0.8}, {"word": "Everything", "start": 0.9, "end": 1.6}]},
+                style, 1080, 1920, td / "karaoke.ass", sub_anim="karaoke_box"
+            )
+            self.assertEqual(geom_k["anim"], "karaoke_box")
+            self.assertTrue(ass_k.exists())
+            self.assertEqual(len(spans_k), 1)
+
+            # Verify /watch pacing telemetry & scene-change report generation
+            ffmpeg, _ = _common.find_ffmpeg_pair()
+            self.assertIsNotNone(ffmpeg)
+            clip = td / "watch_sample.mp4"
+            subprocess.run(
+                [ffmpeg, "-y", "-v", "error", "-f", "lavfi", "-i", "testsrc=size=640x360:rate=25:duration=2.4", "-c:v", "libx264", "-pix_fmt", "yuv420p", str(clip)],
+                check=True,
+            )
+            w_res = watch_video.watch_video(str(clip), td / "watch_out", skip_transcribe=True)
+            self.assertEqual(w_res["status"], "watched")
+            self.assertTrue(Path(w_res["report_md"]).exists())
+            self.assertIn("cuts_per_minute", w_res["pacing"])
+            self.assertIn("hook_0_to_10s_cuts", w_res["pacing"])
+            self.assertGreaterEqual(len(w_res["frames"]["scene_frames"]), 1)
+
+            # Verify analyze_reference exposes v3.1 pacing fields too
+            a_res = analyze_reference.analyze(clip, td / "ref_out", summary_only=True)
+            self.assertIn("cuts_first_10s", a_res["cut_cadence"])
+            self.assertIn("pacing_profile", a_res["cut_cadence"])
 
 
 if __name__ == "__main__":

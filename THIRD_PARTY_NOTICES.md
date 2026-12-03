@@ -18,6 +18,8 @@ When EditBro invokes external open-source software on your machine, each tool re
 - **Blender** — GNU GPL v3.0.
 - **Manim Community Edition** — MIT License.
 - **FoleyCrafter (OpenMMLab)** — Apache-2.0 License.
+- **yt-dlp** — Unlicense (optional URL downloader for `/watch`).
+- **Companion MIT Skill Inspirations:** `taoufik123-collab/claude-watch`, `bradautomates/claude-video`, `bangtutorial/bang-motion`, `CK42BB/vox-explainer-skill`, `Alisa0808/vox-director`, `alchaincyf/huashu-art-motion`, and `cloveric/claude-drawing-skill` (all MIT License).
 
 ## Style Profiles & Trademarks
 

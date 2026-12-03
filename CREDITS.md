@@ -31,5 +31,12 @@ EditBro builds on open-source standards and acknowledges the pioneering creators
 | **lemo-opuscar** | `lemomo-ai/lemo-opuscar` | Multi-style gallery structure, `DIRECTOR.md` / `STYLE.md` separation, user custom style persistence |
 | **lookdev-studio-skill** & **lookdev-auto-skill** | `connerkward/lookdev-studio-skill`, `connerkward/lookdev-auto-skill` | Visual tuning studio and multi-variant automated review loops |
 | **video-content-extractor** | `274326424/video-content-extractor` | FFmpeg keyframe extraction and scene inspection concepts |
+| **claude-watch** | `taoufik123-collab/claude-watch` | Scene-change frame sampling, pacing metrics (`cuts/min`), 0–10s hook microscope & structured `watch_report.md` (MIT) |
+| **claude-video** | `bradautomates/claude-video` | `/watch` URL downloader, auto-scaled frames & caption/Whisper video reading workflow (MIT) |
+| **bang-motion** | `bangtutorial/bang-motion` | Anti-PPT motion rules, continuous action choreography, optical wipes & camera breathing laws (MIT) |
+| **vox-explainer-skill** | `CK42BB/vox-explainer-skill` | Strict Vox narrative arc, beat word budgets & editorial archival collage specifications (MIT) |
+| **vox-director** | `Alisa0808/vox-director` | Scrapbook mixed-media cutouts (`mg_scrapbook`), confetti passes & beat-layered A/B/C-roll assembly (MIT) |
+| **huashu-art-motion** | `alchaincyf/huashu-art-motion` | Narration-driven animation grammars, pure-code multi-style drawing principles & vocal cadence alignment (MIT) |
+| **claude-drawing-skill** | `cloveric/claude-drawing-skill` | Zero-model procedural painting texture patterns (paper, ink-wash, linocut, stained glass, CRT, watercolor) (MIT) |
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for underlying open-source engines (`FFmpeg`, `Whisper`, `Remotion`, `HyperFrames`, `Blender`, `Manim`, `Playwright`, `Pillow`, `Edge-TTS`, `Piper`, `Kokoro`) and license notes.

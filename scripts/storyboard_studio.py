@@ -211,6 +211,7 @@ def build_interactive_studio_html(
         <option value="pop_bounce">Pop Elastic Bounce</option>
         <option value="slide_up_fade">Slide Up + Fade</option>
         <option value="karaoke_fill">Karaoke Word Sweep</option>
+        <option value="karaoke_box">Karaoke Bold Yellow Box</option>
         <option value="word_slam">Single Word Kinetic Slam</option>
       </select>
       <div class="row2">
@@ -416,6 +417,14 @@ def build_interactive_studio_html(
       ctx.beginPath(); ctx.roundRect(px, py, tw, ph, 14); ctx.fill();
       ctx.fillStyle = sc.text_color || '#FFFFFF';
       ctx.fillText(subTxt, W / 2, py + ph / 2);
+    }} else if (anim === 'karaoke_box') {{
+      const txtUp = subTxt.toUpperCase();
+      const tw = ctx.measureText(txtUp).width + 36;
+      const bh = Math.round(subFs * 1.38);
+      ctx.fillStyle = sc.accent_color || '#FACC15';
+      ctx.beginPath(); ctx.roundRect((W - tw) / 2, H - bottomPx - bh / 2, tw, bh, 10); ctx.fill();
+      ctx.fillStyle = '#0A0B0E';
+      ctx.fillText(txtUp, W / 2, H - bottomPx);
     }} else {{
       ctx.lineWidth = 6; ctx.strokeStyle = '#000';
       ctx.strokeText(subTxt, W / 2, H - bottomPx);

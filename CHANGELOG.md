@@ -2,6 +2,31 @@
 
 All notable changes to **EditBro** are documented in this file.
 
+## [3.1.0] — 2026-12-03
+
+### Added
+- **Editor-Grade Video Watcher (`/watch`, `scripts/watch_video.py`):**
+  - Accepts local files or URLs (`yt-dlp` when available), samples scene-change keyframes cleanly (`select='gt(scene,...)'` with adaptive fallback), captures a dense **0–10s Hook Microscope** (`2 fps` contact sheet), computes pacing metrics (`cuts/min`, median/mean/min/max shot lengths, pacing profile), transcribes locally via fixed `faster-whisper` (`wave` + `numpy` PCM input + CPU fallback on missing CUDA DLLs), and emits structured `watch_report.md`.
+- **12 Built-In Parametric Motion Components (`engines/motion_components.js`, `scripts/motion_render.py`):**
+  - Added full deterministic `window.seek(t)` presets usable standalone (`--component <id> --aspect 4:5|9:16|16:9|1:1`) or automatically rotated inside Pro Director raw edits:
+    1. `karaoke_captions` (bold white outlined caps + jumping yellow active word box)
+    2. `liquid_glass_follow` (frosted liquid glass pill + tap squish to `Following ✓`)
+    3. `swiss_title_slam` (off-white paper + thin red grid + heavy slam words + shake + wipe bar)
+    4. `creator_card_3d` (3D metallic card turn + follower metric + specular sheen sweep)
+    5. `stats_bento_dark` (4-tile dark bento grid + rolling counters + self-drawing trend curve)
+    6. `glass_music_card` (blurred cover art aura + frosted music player + bouncing equalizer bars)
+    7. `before_after_slider` (monochrome `BEFORE` vs colorful `AFTER` sweeping split handle)
+    8. `comment_to_dm` (Instagram comment -> curved SVG arrow -> blue DM bubble & link preview)
+    9. `timeline_editor_ui` (dark NLE preview monitor + snapped Hook/B-roll/Music tracks + playhead sweep)
+    10. `glass_lower_third` (frosted glass slide-in speaker nametag with avatar & typed name)
+    11. `gradient_logo_draw` (vector stroke-drawn initial + blue-violet gradient fill + spring settle)
+    12. `terminal_build_ui` (Claude Code dark/orange terminal typing -> spinner tasks -> green `✓ Done`)
+- **Anti-PPT Motion Director & `"karaoke_box"` Captions (`SKILL.md`, `modules/motion-and-engines.md`, `scripts/edit_pipeline.py`):**
+  - Integrated Anti-PPT camera/contrast/pacing discipline, expanded Pro Director overlays to render genuine `motion_components.js` cutaways cleanly (`not preview`), added native `4:5` (`1080×1350`) render sizing, and added `karaoke_box` across `edit_pipeline.py` & `storyboard_studio.py`.
+
+### Credits
+- Added transparent MIT attributions in [CREDITS.md](CREDITS.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for `taoufik123-collab/claude-watch`, `bradautomates/claude-video`, `bangtutorial/bang-motion`, `CK42BB/vox-explainer-skill`, `Alisa0808/vox-director`, `alchaincyf/huashu-art-motion`, and `cloveric/claude-drawing-skill`.
+
 ## [3.0.0] — 2026-12-02
 
 ### Added

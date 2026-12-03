@@ -1,6 +1,12 @@
 # Workflow 10 — External Skills, Plug-ins & GitHub Updates (`/plugin`, `/update`)
 
-## Part A: Plugging In Extra Skills (`/plugin`)
+## Part A: Plugging In Extra Skills & Installed Companion Ecosystem (`/plugin`)
+EditBro connects seamlessly with curated external skills (installed cleanly across `~/.agents/skills/` and `~/.editbro/external-skills/`):
+- `watch` (`claude-watch`) & `claude-video` — deep frame + 0–10s hook microscope + pacing/transcript inspection (also built natively into EditBro via `scripts/watch_video.py`).
+- `bang-motion` — Anti-PPT motion choreography, GSAP timing curves & multi-layer world-camera starters.
+- `vox-explainer` & `vox-director` — editorial archival collage scripts, scrapbook cutouts & mixed-media pacing.
+- `huashu-art-motion` & `claude-drawing` — narration-driven animation grammars and zero-model procedural painting/textures.
+
 If the user installs another specialized skill (for example: an anime shader skill, a custom voice model, a Three.js scene generator, or a Canva/Figma connector):
 1. Read `extensions/EXTENSION_GUIDE.md`.
 2. Pass `<project>/brand/design.json` + `<project>/work/style.json` to that external skill so it follows EditBro's colors, fonts, FPS, and safe margins.
