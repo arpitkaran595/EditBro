@@ -102,10 +102,23 @@ def transcribe_with_faster_whisper(audio_path: Path, model_size: str, lang: str 
     py = get_venv_python() or sys.executable
     lang_arg = "None" if not lang or lang in ("auto", "hinglish") else repr(lang)
     code = f"""
-import json
+import json, wave
+import numpy as np
 from faster_whisper import WhisperModel
+with wave.open(r"{audio_path}", "rb") as wf:
+    pcm = wf.readframes(wf.getnframes())
+    audio = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768.0
 model = WhisperModel({model_size!r}, device="auto", compute_type="int8")
-segs, info = model.transcribe(r"{audio_path}", language={lang_arg}, word_timestamps=True, vad_filter=True)
+try:
+    segs, info = model.transcribe(audio, language={lang_arg}, word_timestamps=True, vad_filter=True)
+    segs = list(segs)
+except RuntimeError as exc:
+    if any(k in str(exc).lower() for k in ("cublas", "cudnn", "cuda")):
+        model = WhisperModel({model_size!r}, device="cpu", compute_type="int8")
+        segs, info = model.transcribe(audio, language={lang_arg}, word_timestamps=True, vad_filter=True)
+        segs = list(segs)
+    else:
+        raise
 words = []
 segments = []
 for s in segs:
@@ -114,7 +127,9 @@ for s in segs:
         words.append({{"word": w.word.strip(), "start": round(w.start, 3), "end": round(w.end, 3), "prob": round(float(w.probability), 3)}})
 print(json.dumps({{"language": info.language, "duration": round(info.duration, 3), "segments": segments, "words": words}}))
 """
-    res = subprocess.run([str(py), "-c", code], text=True, capture_output=True, check=True)
+    res = subprocess.run([str(py), "-c", code], text=True, capture_output=True)
+    if res.returncode != 0:
+        raise RuntimeError(f"faster-whisper failed ({res.returncode}): {res.stderr.strip() or res.stdout.strip()}")
     return json.loads(res.stdout)
 
 

@@ -11,7 +11,21 @@
 [![Platforms](https://img.shields.io/badge/Windows%20%7C%20macOS%20%7C%20Linux-2563EB?style=flat-square)](#quick-install)
 [![Free First](https://img.shields.io/badge/Cost-100%25%20Free--First%20Core-16A34A?style=flat-square)](#free-first-stack)
 
-[Showcase Site](https://arpitkaran595.github.io/EditBro/) · [Overview PDF](docs/EditBro_Overview.pdf) · [14 Style Packs](styles/README.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Credits](CREDITS.md)
+[Showcase Site](https://arpitkaran595.github.io/EditBro/) · [Watch 2m Launch Film](https://arpitkaran595.github.io/EditBro/#launch-film) · [Overview PDF](docs/EditBro_Overview.pdf) · [14 Style Packs](styles/README.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Credits](CREDITS.md)
+
+</div>
+
+---
+
+## Watch the Official 2-Minute Launch Film (Built Inside EditBro)
+
+<div align="center">
+
+[![Watch EditBro v3.0 Official 2-Minute Launch Explainer](docs/assets/editbro-launch-poster.jpg)](https://arpitkaran595.github.io/EditBro/#launch-film)
+
+**[Play in Interactive Web Theater (with Chapters)](https://arpitkaran595.github.io/EditBro/#launch-film)** · **[Download Raw 1080p 60fps MP4 (`11.4 MB`)](docs/assets/editbro-launch-film.mp4)**
+
+*Why EditBro exists, 2-line `doctor.py` setup, live `/reel` behind-subject cutouts, 50/50 split screens, Hinglish/Hindi safe captions, `/script` 60fps showcases, interactive moodboard tweaking, and collected `/export-project` NLE bundles — built end-to-end with EditBro itself.*
 
 </div>
 

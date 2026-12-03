@@ -1413,6 +1413,7 @@
           <span class="brand-by">by Arpit Ak</span>
         </a>
         <div class="nav-links">
+          <a class="nav-item" href="#launch-film">Launch film</a>
           <a class="nav-item" href="#samples">Samples</a>
           <a class="nav-item" href="#outputs">Behance</a>
           <a class="nav-item" href="#styles">14 styles</a>
@@ -1435,7 +1436,11 @@
               EditBro v3.0 is a free-first, local-first skill suite running FFmpeg, Whisper, MediaPipe cutouts, Playwright Chromium, and collected project exporters on Windows, macOS, and Linux. Preview interactive drag-and-drop moodboards first, download straight in browser, or hand off self-contained After Effects / Premiere / DaVinci Resolve folders with zero offline links.
             </p>
             <div class="hero-actions">
-              <a href="EditBro_Overview.pdf" class="btn btn-primary">
+              <a href="#launch-film" class="btn btn-primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                Watch 2m launch film
+              </a>
+              <a href="EditBro_Overview.pdf" class="btn btn-secondary">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 Download guide PDF
               </a>
@@ -1549,7 +1554,7 @@
                 </div>
                 <div class="meter-row">
                   <span class="meter-k">Audio bed</span>
-                  <span class="meter-v mono">8 CC0 WAV SFX</span>
+                  <span class="meter-v mono">12 CC0 WAV SFX</span>
                 </div>
               </div>
             </div>
@@ -1559,10 +1564,97 @@
     </div>
   </section>
 
-  <!-- Band 2: Full-Bleed Dark-Room Screening Gallery Across Categories -->
+  <!-- Band 2: Official Launch Explainer + Category Screening Gallery -->
   <section id="samples" class="band band-dark">
     <div class="rails">
       <div class="shell sec-pad">
+        <div id="launch-film" style="scroll-margin-top: 84px; margin-bottom: 56px; padding-bottom: 52px; border-bottom: 1px solid var(--monitor-hairline);">
+          <div class="section-head">
+            <div>
+              <h2>Watch the 2-minute launch explainer</h2>
+            </div>
+            <p>Created 100% inside EditBro itself — why we built it, two-line setup, every command with live examples, interactive moodboards, and collected NLE project bundles.</p>
+          </div>
+
+          <div class="theater-layout">
+            <div class="cinema-stage">
+              <div class="cinema-screen">
+                <video id="launch-player" src="assets/editbro-launch-film.mp4" poster="assets/editbro-launch-poster.jpg" controls playsinline preload="metadata"></video>
+              </div>
+              <div class="cinema-meta">
+                <div class="cinema-title-block">
+                  <h3>EditBro v3.0 — Official Self-Explainer Launch Film</h3>
+                  <p>Voiceover via edge-tts + Whisper word alignment, 7,800 Chromium frames at 60 fps, 26 procedural SFX cues, broadcast -15.2 LUFS mix, and exported AE/Premiere/Resolve project bundle.</p>
+                </div>
+                <div class="cinema-specs mono">
+                  <span>saas-launch-cinema</span>
+                  <span>1920×1080 · 60 fps</span>
+                  <span>-15.2 LUFS · 11.4 MB</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="queue-panel" id="launch-chapters" aria-label="Launch video chapters">
+              <button type="button" class="queue-row active" onclick="seekLaunchFilm(0, this)">
+                <div class="queue-thumb mono" style="background:var(--monitor-raised);display:grid;place-items:center;color:var(--monitor-accent);font-weight:600;">00:00</div>
+                <div>
+                  <div class="queue-info-title">01 · The 2 AM AI Reel Struggle</div>
+                  <div class="queue-info-meta mono">Credit drain &amp; captions trapped behind IG UI</div>
+                </div>
+              </button>
+              <button type="button" class="queue-row" onclick="seekLaunchFilm(13.74, this)">
+                <div class="queue-thumb mono" style="background:var(--monitor-raised);display:grid;place-items:center;color:var(--monitor-accent);font-weight:600;">00:13</div>
+                <div>
+                  <div class="queue-info-title">02 · Meet EditBro Studio</div>
+                  <div class="queue-info-meta mono">Arpit Ak &amp; Shubham · Win/Mac/Linux · 5 IDEs</div>
+                </div>
+              </button>
+              <button type="button" class="queue-row" onclick="seekLaunchFilm(28.62, this)">
+                <div class="queue-thumb mono" style="background:var(--monitor-raised);display:grid;place-items:center;color:var(--monitor-accent);font-weight:600;">00:28</div>
+                <div>
+                  <div class="queue-info-title">03 · Two-Line Doctor Installer</div>
+                  <div class="queue-info-meta mono">Isolated venv, FFmpeg, Whisper, MediaPipe, Fonts</div>
+                </div>
+              </button>
+              <button type="button" class="queue-row" onclick="seekLaunchFilm(43.30, this)">
+                <div class="queue-thumb mono" style="background:var(--monitor-raised);display:grid;place-items:center;color:var(--monitor-accent);font-weight:600;">00:43</div>
+                <div>
+                  <div class="queue-info-title">04 · /reel Senior Director Mode</div>
+                  <div class="queue-info-meta mono">Dead-air trim, behind-subject titles, 50/50 split</div>
+                </div>
+              </button>
+              <button type="button" class="queue-row" onclick="seekLaunchFilm(57.15, this)">
+                <div class="queue-thumb mono" style="background:var(--monitor-raised);display:grid;place-items:center;color:var(--monitor-accent);font-weight:600;">00:57</div>
+                <div>
+                  <div class="queue-info-title">05 · Safe-Zone &amp; Roman Hinglish</div>
+                  <div class="queue-info-meta mono">688px bottom safe, Poppins 77px, EN / HI / HG</div>
+                </div>
+              </button>
+              <button type="button" class="queue-row" onclick="seekLaunchFilm(61.10, this)">
+                <div class="queue-thumb mono" style="background:var(--monitor-raised);display:grid;place-items:center;color:var(--monitor-accent);font-weight:600;">01:01</div>
+                <div>
+                  <div class="queue-info-title">06 · /script Zero-Camera Demos</div>
+                  <div class="queue-info-meta mono">Vox docs, 3D optics, Manim curves, luxury ramps</div>
+                </div>
+              </button>
+              <button type="button" class="queue-row" onclick="seekLaunchFilm(75.48, this)">
+                <div class="queue-thumb mono" style="background:var(--monitor-raised);display:grid;place-items:center;color:var(--monitor-accent);font-weight:600;">01:15</div>
+                <div>
+                  <div class="queue-info-title">07 · /clone-style &amp; HTML Moodboard</div>
+                  <div class="queue-info-meta mono">14 presets, drag layers, 6 subs, browser download</div>
+                </div>
+              </button>
+              <button type="button" class="queue-row" onclick="seekLaunchFilm(97.14, this)">
+                <div class="queue-thumb mono" style="background:var(--monitor-raised);display:grid;place-items:center;color:var(--monitor-accent);font-weight:600;">01:37</div>
+                <div>
+                  <div class="queue-info-title">08 · /export-project &amp; Packaging</div>
+                  <div class="queue-info-meta mono">AE/Pr/Resolve folder, SFX, LUFS, YouTube &amp; Behance</div>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div class="section-head">
           <div>
             <h2>Sample edits across categories</h2>
@@ -2158,6 +2250,15 @@
       } else {
         renderStyleRows();
       }
+    }
+
+    function seekLaunchFilm(sec, btn) {
+      const vid = document.getElementById('launch-player');
+      if (!vid) return;
+      document.querySelectorAll('#launch-chapters .queue-row').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      vid.currentTime = sec;
+      vid.play().catch(() => {});
     }
 
     renderSampleLists();
