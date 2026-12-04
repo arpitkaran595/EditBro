@@ -581,6 +581,447 @@
     .band-dark .section-head h2 { color: var(--monitor-ink); }
     .band-dark .section-head p { color: var(--monitor-secondary); }
 
+    /* Standalone Launch Screening Section & NLE Transport Deck (unslop-crafted) */
+    .launch-band {
+      background: #12110F;
+      border-bottom: 1px solid var(--monitor-hairline);
+    }
+
+    .launch-shell {
+      display: grid;
+      grid-template-columns: 1.5fr 0.85fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .launch-deck-card {
+      background: var(--monitor-surface);
+      border: 1px solid var(--monitor-hairline);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: inset 0 1px 0 rgba(239, 233, 222, 0.05);
+    }
+
+    .launch-stage-shell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #090807;
+      border-radius: 10px;
+      border: 1px solid var(--monitor-hairline);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .launch-deck-card:fullscreen {
+      border-radius: 0;
+      border: none;
+      padding: 20px;
+      height: 100vh;
+      justify-content: space-between;
+      background: #090807;
+    }
+
+    .launch-deck-card:fullscreen .launch-stage-shell {
+      flex: 1;
+      min-height: 0;
+      aspect-ratio: auto;
+    }
+
+    .launch-stage-shell video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      cursor: pointer;
+      background: #090807;
+    }
+
+    .launch-center-play {
+      position: absolute;
+      left: 16px;
+      bottom: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(18, 17, 15, 0.90);
+      border: 1px solid rgba(239, 233, 222, 0.24);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      color: var(--monitor-ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      transition: opacity 160ms var(--ease), background-color 140ms var(--ease), transform 120ms var(--ease);
+    }
+
+    .launch-center-play:hover {
+      background: #282521;
+    }
+
+    .launch-center-play:active {
+      transform: scale(0.97);
+    }
+
+    .launch-center-play.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .transport-deck {
+      background: var(--monitor-bg);
+      border: 1px solid var(--monitor-hairline);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .scrub-wrap {
+      position: relative;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .scrub-rail {
+      position: relative;
+      width: 100%;
+      height: 6px;
+      border-radius: 4px;
+      background: rgba(239, 233, 222, 0.12);
+      overflow: hidden;
+    }
+
+    .scrub-buffered {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0%;
+      background: rgba(239, 233, 222, 0.18);
+      pointer-events: none;
+    }
+
+    .scrub-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0%;
+      background: var(--monitor-accent);
+      pointer-events: none;
+    }
+
+    .scrub-ticks {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .scrub-tick {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: rgba(20, 18, 16, 0.72);
+    }
+
+    .scrub-thumb {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 12px;
+      height: 12px;
+      margin-left: -6px;
+      margin-top: -6px;
+      border-radius: 4px;
+      background: var(--monitor-ink);
+      border: 1px solid var(--dark-bg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 120ms var(--ease);
+    }
+
+    .scrub-wrap:hover .scrub-thumb,
+    .scrub-wrap.is-scrubbing .scrub-thumb {
+      opacity: 1;
+    }
+
+    .scrub-tip {
+      position: absolute;
+      bottom: 24px;
+      left: 0;
+      transform: translateX(-50%);
+      background: var(--dark-bg);
+      color: var(--monitor-ink);
+      border: 1px solid var(--monitor-hairline);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    .scrub-wrap:hover .scrub-tip,
+    .scrub-wrap.is-scrubbing .scrub-tip {
+      opacity: 1;
+    }
+
+    .transport-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .transport-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ctl-btn {
+      height: 32px;
+      min-width: 32px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid var(--monitor-hairline);
+      background: var(--monitor-surface);
+      color: var(--monitor-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease), transform 120ms var(--ease);
+    }
+
+    .ctl-btn:hover {
+      background: var(--monitor-raised);
+      color: var(--monitor-ink);
+    }
+
+    .ctl-btn:active {
+      transform: scale(0.97);
+    }
+
+    .ctl-btn.ctl-primary {
+      width: 36px;
+      height: 32px;
+      padding: 0;
+      background: var(--monitor-ink);
+      color: var(--dark-bg);
+      border-color: var(--monitor-ink);
+    }
+
+    .ctl-btn.ctl-primary:hover {
+      background: #FFFFFF;
+      color: var(--dark-bg);
+    }
+
+    .ctl-btn[aria-pressed="true"] {
+      background: var(--monitor-raised);
+      color: var(--monitor-accent);
+      border-color: rgba(212, 169, 78, 0.45);
+    }
+
+    .time-readout {
+      font-size: 12px;
+      color: var(--monitor-secondary);
+      padding: 0 6px;
+      white-space: nowrap;
+    }
+
+    .time-readout strong {
+      color: var(--monitor-ink);
+      font-weight: 500;
+    }
+
+    .rate-tray {
+      display: inline-flex;
+      align-items: center;
+      background: var(--monitor-surface);
+      border: 1px solid var(--monitor-hairline);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .rate-btn {
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--monitor-muted);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .rate-btn:hover { color: var(--monitor-ink); }
+    .rate-btn.active {
+      background: var(--monitor-raised);
+      color: var(--monitor-accent);
+    }
+
+    .ctl-rate-mobile {
+      display: none;
+    }
+
+    .vol-range {
+      width: 68px;
+      height: 4px;
+      accent-color: var(--monitor-accent);
+      cursor: pointer;
+    }
+
+    .launch-status-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 4px 0;
+    }
+
+    .launch-now {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--monitor-secondary);
+      min-width: 0;
+    }
+
+    .launch-now-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--monitor-accent);
+      flex-shrink: 0;
+    }
+
+    .launch-now strong {
+      color: var(--monitor-ink);
+      font-weight: 500;
+    }
+
+    .launch-rail-panel {
+      background: var(--monitor-surface);
+      border: 1px solid var(--monitor-hairline);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: inset 0 1px 0 rgba(239, 233, 222, 0.05);
+    }
+
+    .launch-rail-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 0 2px;
+    }
+
+    .launch-rail-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--monitor-ink);
+    }
+
+    .launch-rail-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .launch-ch-row {
+      width: 100%;
+      text-align: left;
+      background: var(--monitor-bg);
+      border: 1px solid var(--monitor-hairline);
+      border-radius: 10px;
+      padding: 7px 10px;
+      display: grid;
+      grid-template-columns: 52px 1fr;
+      gap: 10px;
+      align-items: center;
+      cursor: pointer;
+      color: var(--monitor-ink);
+      font-family: var(--font-sans);
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
+    }
+
+    .launch-ch-row:hover {
+      background: var(--monitor-raised);
+    }
+
+    .launch-ch-row.active {
+      background: var(--monitor-raised);
+      border-color: rgba(212, 169, 78, 0.55);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .launch-ch-tc {
+      height: 32px;
+      border-radius: 6px;
+      background: var(--monitor-surface);
+      border: 1px solid var(--monitor-hairline);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      color: var(--monitor-accent);
+      font-weight: 500;
+    }
+
+    .launch-ch-row.active .launch-ch-tc {
+      background: var(--monitor-accent);
+      color: var(--dark-bg);
+      border-color: var(--monitor-accent);
+    }
+
+    .launch-keycaps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--monitor-hairline);
+      font-size: 12px;
+      color: var(--monitor-muted);
+      align-items: center;
+    }
+
+    .kbd-dark {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: var(--monitor-bg);
+      border: 1px solid var(--monitor-hairline);
+      border-bottom-width: 2px;
+      border-radius: 4px;
+      padding: 2px 6px;
+      color: var(--monitor-secondary);
+    }
+
     /* Dark-Room Category Screening Gallery */
     .theater-filters {
       display: flex;
@@ -1327,7 +1768,7 @@
     }
 
     @media (max-width: 920px) {
-      .hero-top, .hero-bench-grid, .theater-layout, .outputs-grid, .styles-layout, .team-grid {
+      .hero-top, .hero-bench-grid, .launch-shell, .theater-layout, .outputs-grid, .styles-layout, .team-grid {
         grid-template-columns: 1fr;
       }
       .hero-scene-stage {
@@ -1378,6 +1819,10 @@
       .bench { padding: 10px; }
       .bench-bar { padding: 8px 10px; gap: 8px; }
       .bench-cmd { font-size: 12px; overflow-x: auto; }
+      .launch-deck-card, .launch-rail-panel { padding: 12px; }
+      .rate-tray, .vol-range, .launch-keycaps, .frame-step-grp { display: none; }
+      .ctl-rate-mobile { display: inline-flex; }
+      .launch-rail-list { max-height: none; }
       .timeline-pane, .telemetry-pane { padding: 12px; }
       .mode-tab { font-size: 11px; padding: 0 4px; }
       .track-row { grid-template-columns: 58px 1fr; gap: 6px; }
@@ -1564,104 +2009,124 @@
     </div>
   </section>
 
-  <!-- Band 2: Official Launch Explainer + Category Screening Gallery -->
+  <!-- Band 2: Standalone Launch Film Screening Section -->
+  <section id="launch-film" class="band band-dark launch-band">
+    <div class="rails">
+      <div class="shell sec-pad">
+        <div class="section-head">
+          <div>
+            <h2>Watch the 2-minute launch film</h2>
+          </div>
+          <p>Cut, animated, voiced, and audio-mastered inside EditBro itself without a manual NLE timeline drag. Use the deck below to scrub chapters, step 60fps frames, or inspect playback speed.</p>
+        </div>
+
+        <div class="launch-shell">
+          <div class="launch-deck-card" id="launch-deck-root">
+            <div class="launch-stage-shell" id="launch-stage-shell">
+              <video id="launch-player" src="assets/editbro-launch-film.mp4" poster="assets/editbro-launch-poster.jpg" playsinline preload="metadata"></video>
+              <button type="button" class="launch-center-play" id="launch-center-play" aria-label="Play launch film">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                <span>Play 02:11 film</span>
+              </button>
+            </div>
+
+            <div class="transport-deck" aria-label="Launch film playback controls">
+              <div class="scrub-wrap" id="launch-scrub" role="slider" aria-label="Seek timeline" aria-valuemin="0" aria-valuemax="131.5" aria-valuenow="0" tabindex="0">
+                <div class="scrub-tip mono" id="launch-scrub-tip">00:00</div>
+                <div class="scrub-rail">
+                  <div class="scrub-buffered" id="launch-buffered"></div>
+                  <div class="scrub-fill" id="launch-fill"></div>
+                  <div class="scrub-ticks" id="launch-ticks"></div>
+                </div>
+                <div class="scrub-thumb" id="launch-thumb"></div>
+              </div>
+
+              <div class="transport-row">
+                <div class="transport-group">
+                  <button type="button" class="ctl-btn ctl-primary" id="launch-play-btn" title="Play or pause (Space)" aria-label="Play">
+                    <svg id="launch-play-ico" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                  </button>
+                  <button type="button" class="ctl-btn" id="launch-prev-ch" title="Previous chapter" aria-label="Previous chapter">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+                  </button>
+                  <button type="button" class="ctl-btn mono" id="launch-back-5" title="Back 5 seconds (J)">-5s</button>
+                  <button type="button" class="ctl-btn mono" id="launch-fwd-5" title="Forward 5 seconds (L)">+5s</button>
+                  <button type="button" class="ctl-btn" id="launch-next-ch" title="Next chapter" aria-label="Next chapter">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+                  </button>
+                  <span class="time-readout mono"><strong id="launch-time">00:00</strong> / <span id="launch-dur">02:11</span></span>
+                </div>
+
+                <div class="transport-group">
+                  <div class="transport-group frame-step-grp">
+                    <button type="button" class="ctl-btn mono" id="launch-step-b" title="Step back 1 frame (,)">-1f</button>
+                    <button type="button" class="ctl-btn mono" id="launch-step-f" title="Step forward 1 frame (.)">+1f</button>
+                  </div>
+                  <div class="rate-tray mono" role="group" aria-label="Playback speed">
+                    <button type="button" class="rate-btn" data-rate="0.75">0.75x</button>
+                    <button type="button" class="rate-btn active" data-rate="1">1x</button>
+                    <button type="button" class="rate-btn" data-rate="1.25">1.25x</button>
+                    <button type="button" class="rate-btn" data-rate="1.5">1.5x</button>
+                    <button type="button" class="rate-btn" data-rate="2">2x</button>
+                  </div>
+                  <button type="button" class="ctl-btn mono ctl-rate-mobile" id="launch-rate-cycle" title="Cycle playback speed">1x</button>
+                  <button type="button" class="ctl-btn" id="launch-loop-btn" aria-pressed="false" title="Loop film" aria-label="Loop playback">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                  </button>
+                  <button type="button" class="ctl-btn" id="launch-mute-btn" title="Mute or unmute (M)" aria-label="Mute">
+                    <svg id="launch-vol-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                  </button>
+                  <input type="range" class="vol-range" id="launch-vol-range" min="0" max="1" step="0.05" value="1" aria-label="Volume" />
+                  <button type="button" class="ctl-btn" id="launch-pip-btn" title="Picture-in-Picture" aria-label="Picture in picture">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="12" y="11" width="8" height="7" rx="1"/></svg>
+                  </button>
+                  <button type="button" class="ctl-btn" id="launch-fs-btn" title="Fullscreen (F)" aria-label="Fullscreen">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                  </button>
+                  <a class="ctl-btn" href="assets/editbro-launch-film.mp4" download="EditBro-Launch-Film.mp4" title="Download 1080p 60fps MP4" aria-label="Download MP4">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div class="launch-status-row">
+              <div class="launch-now">
+                <span class="launch-now-dot" aria-hidden="true"></span>
+                <span><strong id="launch-act-title">01 · The 2 AM AI Reel Struggle</strong> — <span id="launch-act-meta">Credit drain, IG UI overlap &amp; EB reveal</span></span>
+              </div>
+              <div class="cinema-specs mono">
+                <span>1920×1080 · 60 fps</span>
+                <span>-14.6 LUFS · 45.3 MB</span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="launch-rail-panel" aria-label="Launch film chapter index">
+            <div class="launch-rail-head">
+              <span class="launch-rail-title">Chapters (9 acts)</span>
+              <span class="mono" style="font-size: 12px; color: var(--monitor-muted);">02:11 runtime</span>
+            </div>
+
+            <div class="launch-rail-list" id="launch-chapters"></div>
+
+            <div class="launch-keycaps">
+              <span><kbd class="kbd-dark">Space</kbd> Play</span>
+              <span><kbd class="kbd-dark">J</kbd><kbd class="kbd-dark">L</kbd> ±5s</span>
+              <span><kbd class="kbd-dark">,</kbd><kbd class="kbd-dark">.</kbd> Frame</span>
+              <span><kbd class="kbd-dark">M</kbd> Mute</span>
+              <span><kbd class="kbd-dark">F</kbd> Fullscreen</span>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Band 3: Category Screening Gallery -->
   <section id="samples" class="band band-dark">
     <div class="rails">
       <div class="shell sec-pad">
-        <div id="launch-film" style="scroll-margin-top: 84px; margin-bottom: 56px; padding-bottom: 52px; border-bottom: 1px solid var(--monitor-hairline);">
-          <div class="section-head">
-            <div>
-              <h2>Watch the 2-minute launch explainer</h2>
-            </div>
-            <p>Created 100% inside EditBro itself — why we built it, two-line setup, every command with live examples, interactive moodboards, and collected NLE project bundles.</p>
-          </div>
-
-          <div class="theater-layout">
-            <div class="cinema-stage">
-              <div class="cinema-screen">
-                <video id="launch-player" src="assets/editbro-launch-film.mp4" poster="assets/editbro-launch-poster.jpg" controls playsinline preload="metadata"></video>
-              </div>
-              <div class="cinema-meta">
-                <div class="cinema-title-block">
-                  <h3>EditBro — Official Self-Explainer Launch Film</h3>
-                  <p>Hinglish AI voiceover with Whisper word alignment, 7,890 Chromium frames at 60 fps with SaaS shape morphs &amp; match cuts, Three.js WebGL + Blender 5.2 renders, MediaPipe subject matte, curated Mixkit &amp; CC0 SFX, vocal-ducked Mixkit Tech House vibes score mastered to -14.6 LUFS via 50 Hz speech-envelope ducking, and exported AE/Premiere/Resolve project bundle.</p>
-                </div>
-                <div class="cinema-specs mono">
-                  <span>vox-editorial-paper</span>
-                  <span>1920×1080 · 60 fps</span>
-                  <span>-14.6 LUFS · 45.3 MB</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="queue-panel" id="launch-chapters" aria-label="Launch video chapters">
-              <button type="button" class="queue-row active" onclick="seekLaunchFilm(0, this)">
-                <div class="queue-thumb mono" style="background:var(--monitor-raised);display:grid;place-items:center;color:var(--monitor-accent);font-weight:600;">00:00</div>
-                <div>
-                  <div class="queue-info-title">01 · The 2 AM AI Reel Struggle</div>
-                  <div class="queue-info-meta mono">Credit drain, IG UI overlap &amp; EB reveal</div>
-                </div>
-              </button>
-              <button type="button" class="queue-row" onclick="seekLaunchFilm(12.50, this)">
-                <div class="queue-thumb mono" style="background:var(--monitor-raised);display:grid;place-items:center;color:var(--monitor-accent);font-weight:600;">00:12</div>
-                <div>
-                  <div class="queue-info-title">02 · One-Line Install &amp; /doctor</div>
-                  <div class="queue-info-meta mono">npx skills add, 5 IDEs, isolated venv</div>
-                </div>
-              </button>
-              <button type="button" class="queue-row" onclick="seekLaunchFilm(28.05, this)">
-                <div class="queue-thumb mono" style="background:var(--monitor-raised);display:grid;place-items:center;color:var(--monitor-accent);font-weight:600;">00:28</div>
-                <div>
-                  <div class="queue-info-title">03 · /watch &amp; 14 Style Packs</div>
-                  <div class="queue-info-meta mono">7-Layer VIDEO.md forensics &amp; instant cloning</div>
-                </div>
-              </button>
-              <button type="button" class="queue-row" onclick="seekLaunchFilm(38.80, this)">
-                <div class="queue-thumb mono" style="background:var(--monitor-raised);display:grid;place-items:center;color:var(--monitor-accent);font-weight:600;">00:38</div>
-                <div>
-                  <div class="queue-info-title">04 · /reel Matte &amp; Safe Captions</div>
-                  <div class="queue-info-meta mono">Behind-subject titles, 688px safe, EN/HI/HG</div>
-                </div>
-              </button>
-              <button type="button" class="queue-row" onclick="seekLaunchFilm(50.25, this)">
-                <div class="queue-thumb mono" style="background:var(--monitor-raised);display:grid;place-items:center;color:var(--monitor-accent);font-weight:600;">00:50</div>
-                <div>
-                  <div class="queue-info-title">05 · Anti-PPT &amp; 12 Live Components</div>
-                  <div class="queue-info-meta mono">12 parametric HTML/60fps motion presets</div>
-                </div>
-              </button>
-              <button type="button" class="queue-row" onclick="seekLaunchFilm(62.65, this)">
-                <div class="queue-thumb mono" style="background:var(--monitor-raised);display:grid;place-items:center;color:var(--monitor-accent);font-weight:600;">01:02</div>
-                <div>
-                  <div class="queue-info-title">06 · Three.js 3D &amp; Blender 5.2</div>
-                  <div class="queue-info-meta mono">Sub-frame WebGL physics &amp; photo X-ray outro</div>
-                </div>
-              </button>
-              <button type="button" class="queue-row" onclick="seekLaunchFilm(74.80, this)">
-                <div class="queue-thumb mono" style="background:var(--monitor-raised);display:grid;place-items:center;color:var(--monitor-accent);font-weight:600;">01:14</div>
-                <div>
-                  <div class="queue-info-title">07 · /music-video, /reframe &amp; Studio</div>
-                  <div class="queue-info-meta mono">Demucs stems, WhatsApp cap &amp; drag moodboard</div>
-                </div>
-              </button>
-              <button type="button" class="queue-row" onclick="seekLaunchFilm(93.90, this)">
-                <div class="queue-thumb mono" style="background:var(--monitor-raised);display:grid;place-items:center;color:var(--monitor-accent);font-weight:600;">01:33</div>
-                <div>
-                  <div class="queue-info-title">08 · /export-project &amp; Packaging</div>
-                  <div class="queue-info-meta mono">Zero Media Offline, -14.5 LUFS, YT &amp; Behance</div>
-                </div>
-              </button>
-              <button type="button" class="queue-row" onclick="seekLaunchFilm(111.25, this)">
-                <div class="queue-thumb mono" style="background:var(--monitor-raised);display:grid;place-items:center;color:var(--monitor-accent);font-weight:600;">01:51</div>
-                <div>
-                  <div class="queue-info-title">09 · 0 Manual Edits &amp; Trio Credits</div>
-                  <div class="queue-info-meta mono">Arpit Ak · Shubham Sachdeva · Antigravity</div>
-                </div>
-              </button>
-            </div>
-          </div>
-        </div>
-
         <div class="section-head">
           <div>
             <h2>Sample edits across categories</h2>
@@ -1841,11 +2306,11 @@
                 <tr><td><div class="cmd-keys"><span class="keycap mono">/brand</span></div></td><td>Builds or imports persistent brand/design.json and project workspace folders</td><td class="script-path mono">scripts/init_project.py</td></tr>
                 <tr><td><div class="cmd-keys"><span class="keycap mono">/reel</span><span class="keycap mono">/edit</span></div></td><td>Plan-first visual moodboard, character-behind cutouts, split screens, 688px Poppins / karaoke_box captions &amp; SFX</td><td class="script-path mono">edit_pipeline + storyboard_studio</td></tr>
                 <tr><td><div class="cmd-keys"><span class="keycap mono">/script</span><span class="keycap mono">/broll</span></div></td><td>TTS (online + offline OS/Piper fallback), CC0 B-roll, 7 archetypes and 12 built-in parametric motion components</td><td class="script-path mono">tts_free + stock_media + motion_render</td></tr>
-                <tr><td><div class="cmd-keys"><span class="keycap mono">/clone-style</span><span class="keycap mono">/rea-video</span></div></td><td>7-layer reverse engineering (`VIDEO.md`), cut cadence, signalstats color look &amp; optional rea-video forensics</td><td class="script-path mono">scripts/analyze_reference.py</td></tr>
-                <tr><td><div class="cmd-keys"><span class="keycap mono">/3d-short</span><span class="keycap mono">/music-video</span></div></td><td>Blender 5.x photo-hook &amp; 3D outro, Three.js studio physics (`--subframes`), and beat/lyric MV planner</td><td class="script-path mono">blender_outro + music_video_prep</td></tr>
+                <tr><td><div class="cmd-keys"><span class="keycap mono">/clone-style</span><span class="keycap mono">/rea-video</span></div></td><td>7-layer reverse engineering (<span class="mono">VIDEO.md</span>), cut cadence, signalstats color look &amp; optional rea-video forensics</td><td class="script-path mono">scripts/analyze_reference.py</td></tr>
+                <tr><td><div class="cmd-keys"><span class="keycap mono">/3d-short</span><span class="keycap mono">/music-video</span></div></td><td>Blender 5.x photo-hook &amp; 3D outro, Three.js studio physics (<span class="mono">--subframes</span>), and beat/lyric MV planner</td><td class="script-path mono">blender_outro + music_video_prep</td></tr>
                 <tr><td><div class="cmd-keys"><span class="keycap mono">/doc</span></div></td><td>Long-form YouTube explainers with chapter cards, document highlights and charts</td><td class="script-path mono">workflows/05-longform-documentary.md</td></tr>
                 <tr><td><div class="cmd-keys"><span class="keycap mono">/brag</span><span class="keycap mono">/behance</span></div></td><td>Codebase launch film plus 1400px Behance PNG and 1080×1350 carousel slides</td><td class="script-path mono">scripts/behance_builder.py</td></tr>
-                <tr><td><div class="cmd-keys"><span class="keycap mono">/reframe</span><span class="keycap mono">/thumbnail</span></div></td><td>16:9 to 9:16/4:5/1:1 salience crop, `--max-mb` &lt;20MB mobile cap, safe guides and 1280×720 thumbnails</td><td class="script-path mono">reframe_safe.py + thumbnail_gen.py</td></tr>
+                <tr><td><div class="cmd-keys"><span class="keycap mono">/reframe</span><span class="keycap mono">/thumbnail</span></div></td><td>16:9 to 9:16/4:5/1:1 salience crop, <span class="mono">--max-mb</span> &lt;20MB mobile cap, safe guides and 1280×720 thumbnails</td><td class="script-path mono">reframe_safe.py + thumbnail_gen.py</td></tr>
                 <tr><td><div class="cmd-keys"><span class="keycap mono">/sound</span><span class="keycap mono">/update</span></div></td><td>12 CC0 WAV SFX, pure-NumPy beat_sync.py, 3-track audio_master.py stems and safe updates</td><td class="script-path mono">sfx_forge + beat_sync + audio_master</td></tr>
                 <tr><td><div class="cmd-keys"><span class="keycap mono">/export-project</span></div></td><td>Collected bundle (01_Footage..05_Fonts), AE .aep/.jsx, linked XML/FCPXML text layers &amp; tweak.html video export</td><td class="script-path mono">scripts/export_project.py</td></tr>
               </tbody>
@@ -1918,7 +2383,7 @@
       <div class="shell">
         <footer>
           <div>
-            EditBro v3.0.0 — MIT License · Created by <a href="https://arpitkaran595.github.io/arpit-portfolio/">Arpit Ak</a> and <a href="https://www.behance.net/shubhamsachdeva6">Shubham Sachdeva</a>
+            EditBro — MIT License · Created by <a href="https://arpitkaran595.github.io/arpit-portfolio/">Arpit Ak</a> and <a href="https://www.behance.net/shubhamsachdeva6">Shubham Sachdeva</a>
           </div>
           <div>
             <a href="https://github.com/arpitkaran595/EditBro/blob/main/CREDITS.md">Open-source credits</a> ·
@@ -2261,14 +2726,286 @@
       }
     }
 
-    function seekLaunchFilm(sec, btn) {
+    /* Launch Screening Theater + Custom NLE Transport Deck */
+    const LAUNCH_CHAPTERS = [
+      { t: 0.00,  tc: '00:00', title: '01 · The 2 AM AI Reel Struggle',       meta: 'Credit drain, IG UI overlap & EB reveal' },
+      { t: 12.50, tc: '00:12', title: '02 · One-Line Install & /doctor',      meta: 'npx skills add, 5 IDEs, isolated venv' },
+      { t: 28.05, tc: '00:28', title: '03 · /watch & 14 Style Packs',         meta: '7-Layer VIDEO.md forensics & instant cloning' },
+      { t: 38.80, tc: '00:38', title: '04 · /reel Matte & Safe Captions',     meta: 'Behind-subject titles, 688px safe, EN/HI/HG' },
+      { t: 50.25, tc: '00:50', title: '05 · Anti-PPT & 12 Live Components',   meta: '12 parametric 60fps HTML motion presets' },
+      { t: 62.65, tc: '01:02', title: '06 · Three.js 3D & Blender 5.2',       meta: 'Sub-frame WebGL physics & photo X-ray outro' },
+      { t: 74.80, tc: '01:14', title: '07 · /music-video, /reframe & Studio', meta: 'Demucs stems, WhatsApp cap & drag moodboard' },
+      { t: 93.90, tc: '01:33', title: '08 · /export-project & Packaging',     meta: 'Zero Media Offline, -14.6 LUFS, YT & Behance' },
+      { t: 111.25,tc: '01:51', title: '09 · 0 Manual Edits & Credits',        meta: 'Playwright 60fps master, Arpit Ak & Shubham Sachdeva' }
+    ];
+
+    (function initLaunchDeck() {
       const vid = document.getElementById('launch-player');
-      if (!vid) return;
-      document.querySelectorAll('#launch-chapters .queue-row').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      vid.currentTime = sec;
-      vid.play().catch(() => {});
-    }
+      const stageShell = document.getElementById('launch-stage-shell');
+      const centerPlay = document.getElementById('launch-center-play');
+      const playBtn = document.getElementById('launch-play-btn');
+      const playIco = document.getElementById('launch-play-ico');
+      const scrubWrap = document.getElementById('launch-scrub');
+      const scrubFill = document.getElementById('launch-fill');
+      const scrubBuf = document.getElementById('launch-buffered');
+      const scrubThumb = document.getElementById('launch-thumb');
+      const scrubTip = document.getElementById('launch-scrub-tip');
+      const ticksEl = document.getElementById('launch-ticks');
+      const timeEl = document.getElementById('launch-time');
+      const durEl = document.getElementById('launch-dur');
+      const actTitle = document.getElementById('launch-act-title');
+      const actMeta = document.getElementById('launch-act-meta');
+      const chListEl = document.getElementById('launch-chapters');
+      const prevChBtn = document.getElementById('launch-prev-ch');
+      const nextChBtn = document.getElementById('launch-next-ch');
+      const back5Btn = document.getElementById('launch-back-5');
+      const fwd5Btn = document.getElementById('launch-fwd-5');
+      const stepBBtn = document.getElementById('launch-step-b');
+      const stepFBtn = document.getElementById('launch-step-f');
+      const loopBtn = document.getElementById('launch-loop-btn');
+      const muteBtn = document.getElementById('launch-mute-btn');
+      const volIco = document.getElementById('launch-vol-ico');
+      const volRange = document.getElementById('launch-vol-range');
+      const pipBtn = document.getElementById('launch-pip-btn');
+      const fsBtn = document.getElementById('launch-fs-btn');
+      const rateBtns = Array.from(document.querySelectorAll('.rate-btn'));
+      const rateCycleBtn = document.getElementById('launch-rate-cycle');
+      if (!vid || !chListEl) return;
+
+      const PLAY_POLY = '<polygon points="6 4 20 12 6 20 6 4"/>';
+      const PAUSE_BARS = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+      const VOL_ON = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
+      const VOL_OFF = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
+      const TOTAL_EST = 131.5;
+
+      function fmtTc(sec) {
+        if (!Number.isFinite(sec) || sec < 0) sec = 0;
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      }
+
+      function activeChIdx(t) {
+        let idx = 0;
+        for (let i = 0; i < LAUNCH_CHAPTERS.length; i++) {
+          if (t + 0.05 >= LAUNCH_CHAPTERS[i].t) idx = i;
+        }
+        return idx;
+      }
+
+      chListEl.innerHTML = LAUNCH_CHAPTERS.map((c, i) => `
+        <button type="button" class="launch-ch-row ${i === 0 ? 'active' : ''}" data-idx="${i}">
+          <div class="launch-ch-tc mono">${c.tc}</div>
+          <div>
+            <div class="queue-info-title">${c.title}</div>
+            <div class="queue-info-meta mono">${c.meta}</div>
+          </div>
+        </button>
+      `).join('');
+
+      const chRows = Array.from(chListEl.querySelectorAll('.launch-ch-row'));
+      chRows.forEach((btn, i) => {
+        btn.addEventListener('click', () => seekLaunchFilm(LAUNCH_CHAPTERS[i].t, btn, true));
+      });
+
+      function renderTicks() {
+        const d = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : TOTAL_EST;
+        ticksEl.innerHTML = LAUNCH_CHAPTERS.slice(1).map((c) => {
+          const pct = Math.min(99, Math.max(1, (c.t / d) * 100));
+          return `<span class="scrub-tick" style="left:${pct.toFixed(2)}%"></span>`;
+        }).join('');
+        durEl.textContent = fmtTc(d);
+        scrubWrap.setAttribute('aria-valuemax', d.toFixed(1));
+      }
+      renderTicks();
+
+      function syncDeckUI() {
+        const d = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : TOTAL_EST;
+        const cur = Math.min(d, Math.max(0, vid.currentTime || 0));
+        const pct = (cur / d) * 100;
+        scrubFill.style.width = pct.toFixed(3) + '%';
+        scrubThumb.style.left = pct.toFixed(3) + '%';
+        timeEl.textContent = fmtTc(cur);
+        scrubWrap.setAttribute('aria-valuenow', cur.toFixed(1));
+
+        const idx = activeChIdx(cur);
+        chRows.forEach((r, i) => r.classList.toggle('active', i === idx));
+        const ch = LAUNCH_CHAPTERS[idx];
+        actTitle.textContent = ch.title;
+        actMeta.textContent = ch.meta;
+
+        const playing = !vid.paused && !vid.ended;
+        playIco.innerHTML = playing ? PAUSE_BARS : PLAY_POLY;
+        playBtn.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+        centerPlay.classList.toggle('is-hidden', playing || cur > 0.1);
+
+        const muted = vid.muted || vid.volume === 0;
+        volIco.innerHTML = muted ? VOL_OFF : VOL_ON;
+        muteBtn.setAttribute('aria-label', muted ? 'Unmute' : 'Mute');
+        volRange.value = muted ? '0' : String(vid.volume);
+      }
+
+      window.seekLaunchFilm = function(sec, _btn, autoplay = true) {
+        const d = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : TOTAL_EST;
+        vid.currentTime = Math.min(d, Math.max(0, sec));
+        syncDeckUI();
+        if (autoplay) vid.play().catch(() => {});
+      };
+
+      function togglePlay() {
+        if (vid.paused || vid.ended) vid.play().catch(() => {});
+        else vid.pause();
+      }
+
+      playBtn.addEventListener('click', togglePlay);
+      centerPlay.addEventListener('click', togglePlay);
+      vid.addEventListener('click', togglePlay);
+      vid.addEventListener('dblclick', () => {
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        else if (document.getElementById('launch-deck-root')?.requestFullscreen) document.getElementById('launch-deck-root').requestFullscreen().catch(() => {});
+      });
+
+      back5Btn.addEventListener('click', () => seekLaunchFilm((vid.currentTime || 0) - 5, null, false));
+      fwd5Btn.addEventListener('click', () => seekLaunchFilm((vid.currentTime || 0) + 5, null, false));
+      prevChBtn.addEventListener('click', () => {
+        const cur = vid.currentTime || 0;
+        const i = activeChIdx(cur);
+        const target = cur - LAUNCH_CHAPTERS[i].t > 2 ? i : Math.max(0, i - 1);
+        seekLaunchFilm(LAUNCH_CHAPTERS[target].t, null, false);
+      });
+      nextChBtn.addEventListener('click', () => {
+        const i = activeChIdx(vid.currentTime || 0);
+        const target = Math.min(LAUNCH_CHAPTERS.length - 1, i + 1);
+        seekLaunchFilm(LAUNCH_CHAPTERS[target].t, null, false);
+      });
+
+      stepBBtn.addEventListener('click', () => { vid.pause(); seekLaunchFilm((vid.currentTime || 0) - 1 / 60, null, false); });
+      stepFBtn.addEventListener('click', () => { vid.pause(); seekLaunchFilm((vid.currentTime || 0) + 1 / 60, null, false); });
+
+      rateBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          const r = parseFloat(b.dataset.rate || '1');
+          vid.playbackRate = r;
+          rateBtns.forEach((x) => x.classList.toggle('active', x === b));
+          if (rateCycleBtn) rateCycleBtn.textContent = b.dataset.rate + 'x';
+        });
+      });
+
+      if (rateCycleBtn) {
+        const rates = [0.75, 1, 1.25, 1.5, 2];
+        rateCycleBtn.addEventListener('click', () => {
+          const idx = rates.indexOf(vid.playbackRate);
+          const next = rates[(idx + 1) % rates.length];
+          vid.playbackRate = next;
+          rateCycleBtn.textContent = next + 'x';
+          rateBtns.forEach((x) => x.classList.toggle('active', parseFloat(x.dataset.rate || '1') === next));
+        });
+      }
+
+      loopBtn.addEventListener('click', () => {
+        vid.loop = !vid.loop;
+        loopBtn.setAttribute('aria-pressed', String(vid.loop));
+      });
+
+      muteBtn.addEventListener('click', () => {
+        if (vid.muted || vid.volume === 0) {
+          vid.muted = false;
+          if (vid.volume === 0) vid.volume = 0.8;
+        } else {
+          vid.muted = true;
+        }
+        syncDeckUI();
+      });
+
+      volRange.addEventListener('input', () => {
+        const v = parseFloat(volRange.value);
+        vid.volume = v;
+        vid.muted = v === 0;
+        syncDeckUI();
+      });
+
+      if (!document.pictureInPictureEnabled) {
+        pipBtn.style.display = 'none';
+      } else {
+        pipBtn.addEventListener('click', () => {
+          if (document.pictureInPictureElement) document.exitPictureInPicture().catch(() => {});
+          else if (vid.requestPictureInPicture) vid.requestPictureInPicture().catch(() => {});
+        });
+      }
+
+      fsBtn.addEventListener('click', () => {
+        const root = document.getElementById('launch-deck-root');
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        else if (root?.requestFullscreen) root.requestFullscreen().catch(() => {});
+      });
+
+      function ratioAtPointer(e) {
+        const rect = scrubWrap.getBoundingClientRect();
+        return Math.min(1, Math.max(0, (e.clientX - rect.left) / Math.max(1, rect.width)));
+      }
+
+      function updateHoverTip(e) {
+        const d = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : TOTAL_EST;
+        const r = ratioAtPointer(e);
+        const sec = r * d;
+        const ch = LAUNCH_CHAPTERS[activeChIdx(sec)];
+        scrubTip.style.left = Math.min(92, Math.max(8, r * 100)).toFixed(1) + '%';
+        scrubTip.textContent = `${fmtTc(sec)} · ${ch.title.replace(/^\d+\s*·\s*/, '')}`;
+      }
+
+      let isScrubbing = false;
+      scrubWrap.addEventListener('pointerdown', (e) => {
+        isScrubbing = true;
+        scrubWrap.classList.add('is-scrubbing');
+        if (scrubWrap.setPointerCapture) scrubWrap.setPointerCapture(e.pointerId);
+        const d = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : TOTAL_EST;
+        vid.currentTime = ratioAtPointer(e) * d;
+        updateHoverTip(e);
+        syncDeckUI();
+      });
+      scrubWrap.addEventListener('pointermove', (e) => {
+        updateHoverTip(e);
+        if (!isScrubbing) return;
+        const d = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : TOTAL_EST;
+        vid.currentTime = ratioAtPointer(e) * d;
+        syncDeckUI();
+      });
+      const endScrub = () => { isScrubbing = false; scrubWrap.classList.remove('is-scrubbing'); };
+      scrubWrap.addEventListener('pointerup', endScrub);
+      scrubWrap.addEventListener('pointercancel', endScrub);
+
+      scrubWrap.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); seekLaunchFilm((vid.currentTime || 0) - 5, null, false); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); seekLaunchFilm((vid.currentTime || 0) + 5, null, false); }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const tag = (document.activeElement?.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea') return;
+        const rect = document.getElementById('launch-deck-root')?.getBoundingClientRect();
+        if (!rect || rect.bottom < 0 || rect.top > window.innerHeight) return;
+        if (e.code === 'Space' || e.key.toLowerCase() === 'k') { e.preventDefault(); togglePlay(); }
+        else if (e.key.toLowerCase() === 'j') { seekLaunchFilm((vid.currentTime || 0) - 5, null, false); }
+        else if (e.key.toLowerCase() === 'l') { seekLaunchFilm((vid.currentTime || 0) + 5, null, false); }
+        else if (e.key === ',') { vid.pause(); seekLaunchFilm((vid.currentTime || 0) - 1 / 60, null, false); }
+        else if (e.key === '.') { vid.pause(); seekLaunchFilm((vid.currentTime || 0) + 1 / 60, null, false); }
+        else if (e.key.toLowerCase() === 'm') { muteBtn.click(); }
+        else if (e.key.toLowerCase() === 'f') { fsBtn.click(); }
+      });
+
+      vid.addEventListener('loadedmetadata', () => { renderTicks(); syncDeckUI(); });
+      vid.addEventListener('progress', () => {
+        const d = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : TOTAL_EST;
+        if (vid.buffered.length > 0) {
+          const bEnd = vid.buffered.end(vid.buffered.length - 1);
+          scrubBuf.style.width = Math.min(100, (bEnd / d) * 100).toFixed(2) + '%';
+        }
+      });
+      ['timeupdate', 'play', 'pause', 'ended', 'volumechange', 'ratechange'].forEach((ev) => {
+        vid.addEventListener(ev, syncDeckUI);
+      });
+      syncDeckUI();
+    })();
 
     renderSampleLists();
     selectStyle(STYLES[0].id);
