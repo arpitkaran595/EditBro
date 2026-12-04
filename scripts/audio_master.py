@@ -21,7 +21,7 @@ def mix_and_master(
     sfx_cues: list[dict] | None = None,
     target_lufs: float = -14.5,
     true_peak_dbtp: float = -1.5,
-    music_volume: float = 0.48,
+    music_volume: float = 0.38,
     stems_dir: Path | None = None,
 ) -> dict:
     """Mux and master audio tracks onto video_in, optionally writing separated stems (VO, Music, SFX)."""
@@ -58,14 +58,15 @@ def mix_and_master(
                 f"[{in_idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,"
                 f"highpass=f=85,acompressor=threshold=-18dB:ratio=2.5:attack=5:release=60,"
                 f"volume=1.35,adelay={vo_ms}|{vo_ms},apad=whole_dur={duration:.3f},"
-                f"asplit=2[vo_mix][vo_sc]"
+                f"asplit=3[vo_mix][vo_sc][vo_sfx_sc]"
             )
             vo_sc_label = "[vo_sc]"
         else:
             chains.append(
                 f"[{in_idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,"
                 f"highpass=f=85,acompressor=threshold=-18dB:ratio=2.5:attack=5:release=60,"
-                f"volume=1.35,adelay={vo_ms}|{vo_ms},apad=whole_dur={duration:.3f}[vo_mix]"
+                f"volume=1.35,adelay={vo_ms}|{vo_ms},apad=whole_dur={duration:.3f}"
+                + (",asplit=2[vo_mix][vo_sfx_sc]" if cues else "[vo_mix]")
             )
         vo_label = "[vo_mix]"
         mix_labels.append(vo_label)
@@ -75,32 +76,34 @@ def mix_and_master(
             chains.append(
                 f"[0:a]aformat=sample_rates=48000:channel_layouts=stereo,"
                 f"highpass=f=85,acompressor=threshold=-18dB:ratio=2.8:attack=5:release=60,"
-                f"apad=whole_dur={duration:.3f},asplit=2[vo_mix][vo_sc]"
+                f"apad=whole_dur={duration:.3f},asplit=3[vo_mix][vo_sc][vo_sfx_sc]"
             )
             vo_sc_label = "[vo_sc]"
         else:
             chains.append(
                 f"[0:a]aformat=sample_rates=48000:channel_layouts=stereo,"
                 f"highpass=f=85,acompressor=threshold=-18dB:ratio=2.8:attack=5:release=60,"
-                f"apad=whole_dur={duration:.3f}[vo_mix]"
+                f"apad=whole_dur={duration:.3f}"
+                + (",asplit=2[vo_mix][vo_sfx_sc]" if cues else "[vo_mix]")
             )
         vo_label = "[vo_mix]"
         mix_labels.append(vo_label)
 
-    # 2. Music Score (with smooth sidechain ducking when dialog exists)
+    # 2. Music Score (energetic in pauses, responsive sidechain + vocal-pocket dip under speech)
     music_label: str | None = None
     if use_music:
         inputs.extend(["-stream_loop", "-1", "-i", str(music_wav)])
         fade_st = max(0.15, duration - 0.85)
+        pocket_eq = ",equalizer=f=2500:t=q:w=1.3:g=-2.8,equalizer=f=310:t=q:w=1.1:g=-1.5" if vo_sc_label else ""
         chains.append(
             f"[{in_idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,"
             f"atrim=0:{duration:.3f},asetpts=PTS-STARTPTS,"
-            f"afade=t=in:d=0.12,afade=t=out:st={fade_st:.3f}:d=0.75,"
-            f"volume={music_volume:.2f}[music_raw]"
+            f"afade=t=in:d=0.12,afade=t=out:st={fade_st:.3f}:d=0.75"
+            f"{pocket_eq},volume={music_volume:.2f}[music_raw]"
         )
         if vo_sc_label:
             chains.append(
-                f"[music_raw]{vo_sc_label}sidechaincompress=threshold=0.04:ratio=4.5:attack=25:release=220:makeup=1.0[music_final]"
+                f"[music_raw]{vo_sc_label}sidechaincompress=threshold=0.024:ratio=5.5:attack=15:release=165:makeup=1.0[music_final]"
             )
             music_label = "[music_final]"
         else:
@@ -108,20 +111,34 @@ def mix_and_master(
         mix_labels.append(music_label)
         in_idx += 1
 
-    # 3. Timestamped SFX cues
+    # 3. Timestamped SFX cues (tucked softly below VO and gently sidechained to protect clarity)
     sfx_sub_labels: list[str] = []
     for ci, cue in enumerate(cues):
         sf_path = Path(cue["path"])
-        gain = float(cue.get("gain", 0.36))
+        gain = float(cue.get("gain", 0.16))
         ts_ms = max(0, int(round(float(cue.get("time_sec", 0.0)) * 1000)))
         inputs.extend(["-i", str(sf_path)])
         lbl = f"[sx{ci}]"
         chains.append(
-            f"[{in_idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={gain:.2f},adelay={ts_ms}|{ts_ms},apad=whole_dur={duration:.3f}{lbl}"
+            f"[{in_idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,"
+            f"highpass=f=38,lowpass=f=12500,volume={gain:.2f},adelay={ts_ms}|{ts_ms},apad=whole_dur={duration:.3f}{lbl}"
         )
         sfx_sub_labels.append(lbl)
-        mix_labels.append(lbl)
         in_idx += 1
+
+    if sfx_sub_labels:
+        sfx_bus_raw = "[sfx_bus_raw]"
+        if len(sfx_sub_labels) == 1:
+            chains.append(f"{sfx_sub_labels[0]}acopy{sfx_bus_raw}")
+        else:
+            chains.append(f"{''.join(sfx_sub_labels)}amix=inputs={len(sfx_sub_labels)}:duration=first:dropout_transition=0:normalize=0{sfx_bus_raw}")
+        if vo_label:
+            chains.append(
+                f"{sfx_bus_raw}[vo_sfx_sc]sidechaincompress=threshold=0.045:ratio=2.2:attack=12:release=140:makeup=1.0[sfx_bus]"
+            )
+            mix_labels.append("[sfx_bus]")
+        else:
+            mix_labels.append(sfx_bus_raw)
 
     # Build final master mix
     if len(mix_labels) == 1:
@@ -178,7 +195,7 @@ def mix_and_master(
             s_lbls: list[str] = []
             for ci, cue in enumerate(cues):
                 ts_ms = max(0, int(round(float(cue.get("time_sec", 0.0)) * 1000)))
-                gain = float(cue.get("gain", 0.36))
+                gain = float(cue.get("gain", 0.16))
                 s_inputs.extend(["-i", str(cue["path"])])
                 s_chains.append(f"[{ci}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={gain:.2f},adelay={ts_ms}|{ts_ms},apad=whole_dur={duration:.3f}[sf{ci}]")
                 s_lbls.append(f"[sf{ci}]")
@@ -206,7 +223,7 @@ def main() -> int:
     parser.add_argument("--vo", help="Optional voiceover WAV/MP3 path")
     parser.add_argument("--vo-offset", type=float, default=0.0, help="Voiceover delay offset in seconds")
     parser.add_argument("--music", help="Optional music track path")
-    parser.add_argument("--music-volume", type=float, default=0.45, help="Music gain before sidechain ducking")
+    parser.add_argument("--music-volume", type=float, default=0.38, help="Music gain before sidechain ducking")
     parser.add_argument("--sfx-cues", help="Optional JSON array file: [{time_sec, path, gain}]")
     parser.add_argument("--lufs", type=float, default=-14.5, help="Target integrated LUFS")
     parser.add_argument("--tp", type=float, default=-1.5, help="Target True Peak dBTP")

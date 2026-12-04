@@ -27,7 +27,8 @@ EditBro builds on open-source standards and acknowledges the pioneering creators
 | **manim-skills**, **web-animation-skills**, **javascript-animation-skills** | `iart-ai/*` | Manim math visuals, Lottie, SVG, and programmatic soundtrack sync |
 | **claude-shorts** | `AgriciDaniel/claude-shorts` | Long-form to short-form clip extraction and GPU transcription workflow |
 | **Motion-graphics-skill** | `mattypark/Motion-graphics-skill` | Director preflight, preview loop, and multi-stage storyboard workflow |
-| **motion-graphics** | `Barty-Bart/motion-graphics` | Continuous morphing B-roll and measurable `-16 LUFS` SFX passes |
+| **motion-graphics** | `Barty-Bart/motion-graphics` | Continuous morphing B-roll, curated **CC0 Freesound & Kenney SFX Kit** (`assets/sfx_cc0/`), and measurable `-14/-16 LUFS` sound-pass architecture |
+| **real-sound** & **earshot** | Cinetic / `real-sound` | Real-world foley material consistency, non-repeating variation pools, vocal-pocket leveling, and drop-to-silence arrangement grammar |
 | **lemo-opuscar** | `lemomo-ai/lemo-opuscar` | Multi-style gallery structure, `DIRECTOR.md` / `STYLE.md` separation, user custom style persistence |
 | **lookdev-studio-skill** & **lookdev-auto-skill** | `connerkward/lookdev-studio-skill`, `connerkward/lookdev-auto-skill` | Visual tuning studio and multi-variant automated review loops |
 | **video-content-extractor** | `274326424/video-content-extractor` | FFmpeg keyframe extraction and scene inspection concepts |

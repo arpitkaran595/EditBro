@@ -66,11 +66,16 @@ class EditBroSuiteTests(unittest.TestCase):
             self.assertTrue((proj / "brand" / "design.json").exists())
             self.assertTrue((proj / "work" / "timeline.json").exists())
 
-            # 1. Procedural CC0 SFX (12 generated WAV assets)
+            # 1. Curated Real CC0 Kit + Stereo Studio DSP SFX
             sfx = sfx_forge.forge_all(proj / "assets" / "sfx")
-            self.assertEqual(len(sfx), 12)
+            self.assertGreaterEqual(len(sfx), 12)
             for wav_file in sfx.values():
                 self.assertGreater(Path(wav_file).stat().st_size, 1000)
+            self.assertTrue(sfx_forge.pick_variation(proj / "assets" / "sfx", "whoosh", 0).exists())
+            self.assertNotEqual(
+                sfx_forge.pick_variation(proj / "assets" / "sfx", "pop", 0),
+                sfx_forge.pick_variation(proj / "assets" / "sfx", "pop", 1),
+            )
 
             # 2. Synthesize 5.2s dummy raw clip so Pro Director hits zoom_punch + behind_subject + split_screen
             raw_clip = proj / "raw" / "sample.mp4"
