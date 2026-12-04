@@ -5,7 +5,7 @@
 
 **One open-source, free-first AI video studio skill. From raw clip or plain script to 60fps motion graphics, edited Reels, Documentaries, Multi-Software Editable Projects (AE / Premiere / Resolve / FCP), Thumbnails, and Behance Case Studies.**
 
-[![Version](https://img.shields.io/badge/version-3.1.0-C4943A?style=flat-square)](VERSION)
+[![Version](https://img.shields.io/badge/version-3.2.0-C4943A?style=flat-square)](VERSION)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1A1A1A?style=flat-square)](LICENSE)
 [![CI](https://github.com/arpitkaran595/EditBro/actions/workflows/ci.yml/badge.svg)](https://github.com/arpitkaran595/EditBro/actions/workflows/ci.yml)
 [![Platforms](https://img.shields.io/badge/Windows%20%7C%20macOS%20%7C%20Linux-2563EB?style=flat-square)](#quick-install)
@@ -38,7 +38,8 @@ Beginners waste weeks hunting dozens of disconnected editing skills, wrestling b
 - **Works Everywhere:** Windows, macOS, and Linux. Antigravity, Claude Code, Codex, Cursor, Windsurf, Gemini CLI, and OpenCode.
 - **100% Free-First Core:** Built around `FFmpeg` (with FFprobe-optional fallback), `faster-whisper` (with automatic Roman Hinglish support), free neural TTS (`edge-tts` + true offline Piper/OS speech fallback), copyright-safe CC0/procedural B-roll (`stock_media.py`), 12 procedural CC0 SFX (`sfx_forge.py`), pure-NumPy beat sync (`beat_sync.py`), deterministic 60fps Playwright/Chromium `window.seek(t)` motion capture with 7 built-in archetypes (`hero`, `chart`, `quote_doc`, `code`, `browser_ui`, `math_plot`, `three_orbit`), Remotion/HyperFrames, and optional Blender/Manim. Zero forced subscriptions.
 - **Pro Raw-Footage Director (`--director pro`) + 12 Parametric Motion Components:** Automatically plans & renders **text/graphics behind speaker** (`subject_matte.py` via `mediapipe`), **50/50 split screens**, push-in zooms, Anti-PPT dynamic cutaways across **12 built-in motion components** (`karaoke_captions`, `liquid_glass_follow`, `swiss_title_slam`, `creator_card_3d`, `stats_bento_dark`, `glass_music_card`, `before_after_slider`, `comment_to_dm`, `timeline_editor_ui`, `glass_lower_third`, `gradient_logo_draw`, `terminal_build_ui`), `9:16` `688px`/`Poppins Bold 77px`, `4:5` pill captions (`7` animation styles including `karaoke_box`), and interactive `storyboard_studio.html` moodboards before final encoding.
-- **Editor-Grade Video Watcher (`/watch`):** Powered locally by `scripts/watch_video.py` (scene-change keyframes, dense `0–10s` hook microscope, `cuts/min` pacing telemetry, `yt-dlp` URL support, and zero-API-key `faster-whisper` transcript reports).
+- **Editor-Grade Video Watcher & 7-Layer Forensics (`/watch`, `/rea-video`):** Native `scripts/watch_video.py` (scene-change frames, `0–10s` hook microscope, `cuts/min` pacing telemetry, offline `faster-whisper` transcript) + `scripts/analyze_reference.py` generating `VIDEO.md` 7-layer recipes (and delegating to `rea-video` when `--use-rea-video` is passed).
+- **3D Studio Physics, Blender 5.x Cutaways & Music Video Planner (`/3d-short`, `/music-video`):** `engines/three_studio.js` (`stretchCurve`, `squishCurve`, `gravityJump`, `apartLayers`, `cubicBezierCamera`, 8 3D looks), `scripts/blender_outro.py` (unlit photo-hook + cyan X-ray scanner + procedural 3D outro), `scripts/music_video_prep.py` (beat & lyric cut planner), plus `--max-mb` (`< 20 MB`) mobile export in `reframe_safe.py`.
 - **Self-Contained Per-Video Bundles (`/export-project`):** Collects footage, stems, SFX, fonts, native `.aep`/`.jsx`, linked Premiere/Resolve XML & FCPXML `<title>` layers, plus drag-and-drop `tweak.html` with direct browser MP4/WebM video download — **zero "Media Offline" links**.
 - **Speaks Your Language:** Chat, script, and caption naturally in English, Hindi, Hinglish, or any language you speak.
 - **Proactive Creative Partner:** Doesn't just drop an `.mp4` and disappear—automatically suggests thumbnails, `9:16` ↔ `16:9` reframes, safe-margin checks, YouTube chapters, and **Behance long-scroll PNG exports**.
@@ -73,11 +74,12 @@ python scripts/doctor.py --auto-install
 | `/brand` | Build or import your persistent Brand Design System (`brand/design.json`) |
 | `/edit` / `/reel` | Auto silence trim, Hinglish/multilingual word captions (`7` styles incl. `karaoke_box`), behind-subject cutouts, 12 motion components & `-14.5 LUFS` |
 | `/script` / `/broll` | Free TTS (online + offline OS/Piper) -> CC0/procedural B-roll -> `7` archetypes + `12` parametric components (`--component`) -> `audio_master.py` |
-| `/clone-style` | Reverse-engineer a reference clip's cut cadence, luma/saturation look & contrast captions into a reusable style |
+| `/clone-style` / `/rea-video` | Reverse-engineer all 7 layers (`VIDEO.md` + optional `rea-video` CLI), cut cadence, color look & ethical story arc |
+| `/3d-short` / `/music-video` | Blender 5.x photo-hook + X-ray scanner + 3D outro, `three_studio.js` physics & beat/lyric MV planner |
 | `/doc` | Long-form YouTube documentaries (Vox, Dhruv Rathee, Nitish Rajput, Ali Abdaal) |
 | `/brag` | Turn a codebase/website into a launch film |
 | `/behance` | Convert project slides/frames into a **1400px Behance Long-Scroll PNG** + `1080x1350` carousel |
-| `/reframe` | Convert `16:9 <-> 9:16 <-> 1:1` with automatic subject salience (`--mode face-track`) & safe margins |
+| `/reframe` | Convert `16:9 <-> 9:16 <-> 4:5 <-> 1:1` with salience tracking, safe margins & `--max-mb` (`<20MB`) cap |
 | `/sound` | 12 procedural CC0 SFX (`sfx_forge.py`), beat detection (`beat_sync.py`), 3-track sidechain ducking & separated stems (`audio_master.py`) |
 | `/thumbnail` | High-CTR `1280x720` YouTube Thumbnails & `1080x1920` Reel Covers |
 | `/export-project` | Collected `00_OPEN_PROJECT/`..`05_Fonts/` bundle: native `.aep`/`.jsx`, linked XML/FCPXML text layers & drag/download `tweak.html` |

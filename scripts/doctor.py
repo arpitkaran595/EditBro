@@ -289,6 +289,14 @@ def collect_report() -> dict:
         "blender": find_blender_executable(),
         "after_effects": find_after_effects_executable(),
         "whisper_cli": shutil.which("whisper-cli") or shutil.which("whisper-cli.exe"),
+        "rea_video_cli": shutil.which("rea-video") or next(
+            (str(p) for p in (
+                USER_HOME / "rea-video-venv" / "Scripts" / "rea-video.exe",
+                USER_HOME / "rea-video-venv" / "bin" / "rea-video",
+                USER_HOME / "bin" / "rea-video.cmd",
+            ) if p.exists()),
+            None,
+        ),
     }
 
     hf_cache = Path.home() / ".cache" / "huggingface" / "hub"

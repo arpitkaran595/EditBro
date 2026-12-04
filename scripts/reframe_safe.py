@@ -123,12 +123,36 @@ def render_safe_guide(src: Path, out_png: Path, platform: str, timestamp: float 
     )
 
 
+def compress_to_max_mb(src: Path, out: Path, max_mb: float) -> Path:
+    """Re-encode cleanly under a strict file-size budget (e.g., 18 MB for mobile/WhatsApp sharing)."""
+    ffmpeg, _ = find_ffmpeg_pair()
+    if not ffmpeg:
+        raise RuntimeError("ffmpeg not found.")
+    meta = probe_media(src)
+    dur = max(1.0, float(meta.get("duration") or 1.0))
+    total_kbps = max(250, int((max_mb * 8192.0 * 0.92) / dur))
+    a_kbps = 128 if meta.get("audio_codec") else 0
+    v_kbps = max(150, total_kbps - a_kbps)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    cmd = [
+        ffmpeg, "-y", "-v", "error", "-i", str(src),
+        "-c:v", "libx264", "-b:v", f"{v_kbps}k", "-maxrate", f"{int(v_kbps * 1.25)}k", "-bufsize", f"{v_kbps * 2}k",
+        "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+    ]
+    if meta.get("audio_codec"):
+        cmd.extend(["-c:a", "aac", "-b:a", f"{a_kbps}k"])
+    cmd.extend(["-movflags", "+faststart", str(out)])
+    subprocess.run(cmd, check=True)
+    return out
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Reframe video with optional subject salience tracking & inspect safe margins")
     parser.add_argument("--input", required=True, help="Input video file")
     parser.add_argument("--target", choices=list(TARGETS.keys()), default="9:16")
     parser.add_argument("--mode", choices=["smart-crop", "face-track", "blur-pad"], default="face-track")
     parser.add_argument("--out", help="Reframed MP4 output path")
+    parser.add_argument("--max-mb", type=float, help="Optional target size cap in MB (e.g. 18 for <20MB mobile/WhatsApp delivery)")
     parser.add_argument("--guide-overlay", help="Optional safe-zone check PNG output path")
     parser.add_argument("--platform", choices=list(SAFE_ZONES_9_16.keys()), default="universal")
     args = parser.parse_args()
@@ -137,9 +161,18 @@ def main() -> int:
     result: dict = {"input": str(src), "mode": args.mode}
     if args.out:
         out = Path(args.out).resolve()
-        reframe_video(src, out, args.target, args.mode)
+        if args.max_mb and args.max_mb > 0:
+            reframe_tmp = out.with_name(f"_precap_{out.name}")
+            reframe_video(src, reframe_tmp, args.target, args.mode)
+            compress_to_max_mb(reframe_tmp, out, args.max_mb)
+            if reframe_tmp.exists():
+                reframe_tmp.unlink()
+            result["max_mb_target"] = args.max_mb
+        else:
+            reframe_video(src, out, args.target, args.mode)
         result["reframed"] = str(out)
         result["media"] = probe_media(out)
+        result["size_mb"] = round(out.stat().st_size / (1024 * 1024), 2)
     if args.guide_overlay:
         guide = Path(args.guide_overlay).resolve()
         render_safe_guide(Path(result.get("reframed", src)), guide, args.platform)

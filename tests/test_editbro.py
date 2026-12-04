@@ -24,12 +24,14 @@ import analyze_reference
 import audio_master
 import beat_sync
 import behance_builder
+import blender_outro
 import doctor
 import edit_pipeline
 import export_project
 import init_project
 import install_skill
 import motion_render
+import music_video_prep
 import reframe_safe
 import sfx_forge
 import silence_cut
@@ -273,10 +275,11 @@ class EditBroSuiteTests(unittest.TestCase):
         self.assertTrue(converted["words"][0]["word"].isascii())
 
     def test_multinle_project_exporter_and_v2_manifest(self) -> None:
-        self.assertEqual(_common.get_version(), "3.1.0")
+        self.assertEqual(_common.get_version(), "3.2.0")
         self.assertIn("engines", install_skill.COPY_ITEMS)
         self.assertTrue((REPO / "engines" / "motion_core.js").exists())
         self.assertTrue((REPO / "engines" / "motion_components.js").exists())
+        self.assertTrue((REPO / "engines" / "three_studio.js").exists())
         self.assertTrue((REPO / "engines" / "README.md").exists())
         self.assertTrue((REPO / "scripts" / "frame_render.mjs").exists())
         self.assertTrue((REPO / "scripts" / "stock_media.py").exists())
@@ -499,10 +502,36 @@ class EditBroSuiteTests(unittest.TestCase):
             self.assertIn("hook_0_to_10s_cuts", w_res["pacing"])
             self.assertGreaterEqual(len(w_res["frames"]["scene_frames"]), 1)
 
-            # Verify analyze_reference exposes v3.1 pacing fields too
+            # Verify analyze_reference exposes v3.1 pacing fields + VIDEO.md 7-layer recipe
             a_res = analyze_reference.analyze(clip, td / "ref_out", summary_only=True)
             self.assertIn("cuts_first_10s", a_res["cut_cadence"])
             self.assertIn("pacing_profile", a_res["cut_cadence"])
+            self.assertTrue(Path(a_res["video_md"]).exists())
+            vmd_txt = Path(a_res["video_md"]).read_text(encoding="utf-8")
+            self.assertIn("7. Story", vmd_txt)
+
+            # Verify three_studio.js exports + music_video_prep + blender_outro CLI + reframe mobile cap
+            ts_txt = (REPO / "engines" / "three_studio.js").read_text(encoding="utf-8")
+            for sym in ("stretchCurve", "squishCurve", "gravityJump", "apartLayers", "cubicBezierCamera", "LOOK_PALETTES"):
+                self.assertIn(sym, ts_txt)
+
+            wav_mv = td / "song.wav"
+            with wave.open(str(wav_mv), "wb") as wf:
+                wf.setnchannels(1)
+                wf.setsampwidth(2)
+                wf.setframerate(22050)
+                wf.writeframes((np.zeros(22050 * 4, dtype=np.int16)).tobytes())
+            lyr = td / "lyrics.txt"
+            lyr.write_text("First line glows\nSecond line flows\n", encoding="utf-8")
+            mv = music_video_prep.build_music_video_plan(wav_mv, lyr, td / "mv_out", skip_transcribe=True)
+            self.assertEqual(mv["status"], "planned")
+            self.assertEqual(len(mv["clips"]), 2)
+            self.assertTrue((td / "mv_out" / "mv_plan.json").exists())
+
+            capped = td / "mobile_share.mp4"
+            reframe_safe.compress_to_max_mb(clip, capped, 5.0)
+            self.assertTrue(capped.exists())
+            self.assertLess(capped.stat().st_size, 5 * 1024 * 1024)
 
 
 if __name__ == "__main__":

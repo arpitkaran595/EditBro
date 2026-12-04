@@ -2,6 +2,18 @@
 
 All notable changes to **EditBro** are documented in this file.
 
+## [3.2.0] — 2026-12-04
+
+### Added
+- **7-Layer Viral Breakdown (`/rea-video` Bridge + `VIDEO.md` Recipe, `scripts/analyze_reference.py`):**
+  - Integrated structured 7-layer decomposition (`Audio`, `Cuts`, `Footage`, `Color`, `Text`, `Motion`, `Story/Narrative Arc`) writing a compact `VIDEO.md` recipe cleanly, plus automatic detection and `--use-rea-video` delegation to installed `rea-video` (`JuneYaooo/rea-video`, Apache-2.0).
+- **Three.js Studio Physics & Cinematography Engine (`engines/three_studio.js`):**
+  - Pure deterministic `t`-only physics helpers (`stretchCurve`, `squishCurve`, `gravityJump` under `9.81 m/s²`, `apartLayers`, `lockShake`), `cubicBezierCamera`, atmospheric dust motes, warm/cool jittered studio lighting, and 8 material/look presets (`lit`, `clay`, `paper`, `blueprint`, `toon`, `chrome`, `neon`, `voxel`).
+- **Blender 5.x Hybrid 3D Short & Outro Generator (`/3d-short`, `scripts/blender_outro.py`):**
+  - Clean Blender 5.x `--background --python-exit-code 1` script rendering Beat-1 unlit `ShaderNodeEmission` photo-hook + cyan `XRayScannerBar` (`--mode hook`) or an animated 3D chrome/gold emblem + nameplate CTA atop a procedural BlueprintGrid stage (`--mode outro`).
+- **Beat & Lyric Music Video Workflow + Mobile Delivery Cap (`/music-video`, `scripts/music_video_prep.py`, `scripts/reframe_safe.py`):**
+  - Added lyric-per-line + Whisper/beat shot planner (`mv_plan.json`, optional local `demucs` vocal stem isolation), `workflows/12-music-video-and-3d-shorts.md`, `--max-mb` (`< 20 MB`) mobile compression in `reframe_safe.py`, and phone-speaker `1–8 kHz` audio guidance in `modules/audio-and-foley-craft.md`.
+
 ## [3.1.0] — 2026-12-03
 
 ### Added

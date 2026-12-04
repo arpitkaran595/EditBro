@@ -5,16 +5,16 @@ Reverse-engineer **abstract style grammar** from a user-provided reference video
 ## Step 1: Verify Ownership / Lawful Reference Use
 Only analyze a video file provided locally by the user for learning layout, pacing, color mood, and typography structure. Never download watermarked/DRM streams or redistribute the reference video.
 
-## Step 2: Automated Technical & Visual Extraction
-Run the cross-platform analyzer:
+## Step 2: Automated Technical, Visual & 7-Layer `VIDEO.md` Extraction
+Run the cross-platform analyzer (add `--use-rea-video` when `rea-video` is installed for shot-level production-method forensics):
 ```bash
 python scripts/analyze_reference.py "<reference_video_path>" \
   --out-dir "<project>/work/ref_analysis" \
   --save-style "<style_slug>"
 ```
 This automatically measures and outputs:
-- Resolution, aspect ratio, FPS, duration
-- Scene-cut timestamps & cut cadence distribution (`min`, `median`, `max`, `cuts_first_3s`)
+- **`VIDEO.md` (7-Layer Recipe):** Audio loudness, Cuts/cadence, Footage dimensions/FPS, Color look + hex palette, Text rules, Motion pacing profile, and the **Story / Narrative Arc blueprint** (so you keep pacing & story structure while swapping topic, art style & footage).
+- Scene-cut timestamps & cut cadence distribution (`min`, `median`, `max`, `cuts_first_3s`, `cuts_first_10s`, `cuts_per_minute`, `pacing_profile`)
 - Audio loudness (`integrated_lufs`, `true_peak_dbtp`, `lra_lu`)
 - Sampled color palette hexes with luminance-aware contrast text & inferred FFmpeg color look (`avg_luma`, `avg_saturation`, `inferred_look_id`)
 - 4x2 Keyframe Contact Sheet (`contact_sheet.jpg`)

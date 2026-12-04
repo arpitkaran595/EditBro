@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shutil
 import statistics
 import subprocess
 import sys
@@ -18,6 +19,21 @@ from _common import (
     measure_loudness,
     probe_media,
 )
+
+
+def find_rea_video_cli() -> str | None:
+    """Locate installed rea-video CLI from PATH or isolated EditBro rea-video venv."""
+    on_path = shutil.which("rea-video") or shutil.which("rea-video.cmd")
+    if on_path:
+        return on_path
+    for cand in (
+        Path.home() / ".editbro" / "rea-video-venv" / "Scripts" / "rea-video.exe",
+        Path.home() / ".editbro" / "rea-video-venv" / "bin" / "rea-video",
+        Path.home() / ".editbro" / "bin" / "rea-video.cmd",
+    ):
+        if cand.exists():
+            return str(cand)
+    return None
 
 
 def detect_scene_cuts(video: Path, threshold: float = 0.30) -> list[float]:
@@ -99,7 +115,39 @@ def extract_palette_hexes(contact_sheet: Path | None) -> list[str]:
         return ["#121214", "#1E293B", "#FACC15"]
 
 
-def analyze(video: Path, out_dir: Path, save_style: str | None = None, summary_only: bool = False) -> dict:
+def _write_video_md(report: dict, out_md: Path) -> Path:
+    """Write 7-layer video recipe (VIDEO.md) separating cloneable structure/pacing from raw pixels."""
+    cad = report.get("cut_cadence", {})
+    vis = report.get("visual_metrics", {})
+    loud = report.get("loudness", {})
+    med = report.get("media", {})
+    pal = ", ".join(report.get("sampled_palette_hexes", []))
+    lines = [
+        f"# VIDEO.md — 7-Layer Breakdown (`{report.get('source_filename')}`)",
+        "",
+        "> Ethical Recipe Rule: Reuse story structure, cut timing, color tokens & audio dynamics — swap topic, footage & art style.",
+        "",
+        "| Layer | Extracted Telemetry & Recipe Note |",
+        "| :--- | :--- |",
+        f"| **1. Audio** | `{loud.get('integrated_lufs') or 'n/a'} LUFS` · Peak `{loud.get('true_peak_dbtp') or 'n/a'} dBTP` |",
+        f"| **2. Cuts** | `{report.get('scene_cuts_count')}` cuts (`{cad.get('cuts_per_minute')} cuts/min`, median `{cad.get('median_cut_sec')}s`) |",
+        f"| **3. Footage** | `{med.get('width')}x{med.get('height')}` @ `{med.get('fps')} fps` · Duration `{med.get('duration')}s` |",
+        f"| **4. Color** | Look `{vis.get('inferred_look_id')}` (Luma `{vis.get('avg_luma')}`, Sat `{vis.get('avg_saturation')}`) · Palette: `{pal}` |",
+        "| **5. Text** | Aspect-matched typography + contrast pill/banner captions |",
+        f"| **6. Motion** | Pacing profile `{cad.get('pacing_profile')}` · First-10s hook cuts `{cad.get('cuts_first_10s')}` |",
+        "| **7. Story (Hidden Layer)** | Map 0-10s hook -> tension -> mechanism/evidence -> resolution & CTA cleanly in storyboard |",
+    ]
+    out_md.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return out_md
+
+
+def analyze(
+    video: Path,
+    out_dir: Path,
+    save_style: str | None = None,
+    summary_only: bool = False,
+    use_rea_video: bool = False,
+) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     meta = probe_media(video)
     loud = measure_loudness(video)
@@ -149,6 +197,17 @@ def analyze(video: Path, out_dir: Path, save_style: str | None = None, summary_o
         "contact_sheet": str(sheet) if sheet else None,
     }
     (out_dir / "analysis.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    video_md = _write_video_md(report, out_dir / "VIDEO.md")
+    report["video_md"] = str(video_md)
+
+    rea_cli = find_rea_video_cli()
+    report["rea_video_cli"] = rea_cli
+    if use_rea_video and rea_cli:
+        rea_out = out_dir / "rea_video_full"
+        proc = subprocess.run([rea_cli, "decompose", str(video), "-o", str(rea_out), "--no-asr"], capture_output=True, text=True, check=False)
+        report["rea_video_decompose_rc"] = proc.returncode
+        if (rea_out / "VIDEO.md").exists():
+            report["rea_video_md"] = str(rea_out / "VIDEO.md")
 
     if save_style and not summary_only:
         slug = re.sub(r"[^a-z0-9\-]+", "-", save_style.lower()).strip("-") or "custom-style"
@@ -224,9 +283,10 @@ def main() -> int:
     parser.add_argument("--out-dir", required=True, help="Output folder for contact sheet and analysis.json")
     parser.add_argument("--save-style", help="Optional slug to save extracted style.json into ~/.editbro/styles/")
     parser.add_argument("--summary-only", action="store_true", help="Only inspect media and build contact sheet")
+    parser.add_argument("--use-rea-video", action="store_true", help="Invoke installed rea-video CLI for deep 7-layer shot decomposition")
     args = parser.parse_args()
 
-    res = analyze(Path(args.video).resolve(), Path(args.out_dir).resolve(), args.save_style, args.summary_only)
+    res = analyze(Path(args.video).resolve(), Path(args.out_dir).resolve(), args.save_style, args.summary_only, args.use_rea_video)
     print(json.dumps(res, indent=2))
     return 0
 

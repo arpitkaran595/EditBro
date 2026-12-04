@@ -19,7 +19,7 @@ When EditBro invokes external open-source software on your machine, each tool re
 - **Manim Community Edition** — MIT License.
 - **FoleyCrafter (OpenMMLab)** — Apache-2.0 License.
 - **yt-dlp** — Unlicense (optional URL downloader for `/watch`).
-- **Companion MIT Skill Inspirations:** `taoufik123-collab/claude-watch`, `bradautomates/claude-video`, `bangtutorial/bang-motion`, `CK42BB/vox-explainer-skill`, `Alisa0808/vox-director`, `alchaincyf/huashu-art-motion`, and `cloveric/claude-drawing-skill` (all MIT License).
+- **Companion MIT & Apache-2.0 Skill Inspirations:** `taoufik123-collab/claude-watch` (MIT), `bradautomates/claude-video` (MIT), `bangtutorial/bang-motion` (MIT), `CK42BB/vox-explainer-skill` (MIT), `Alisa0808/vox-director` (MIT), `alchaincyf/huashu-art-motion` (MIT), `cloveric/claude-drawing-skill` (MIT), `pandeymynk/hybrid-3d-explainer-shorts` (MIT), and `JuneYaooo/rea-video` (`Apache-2.0 License`, NOTICE: Copyright 2026 JuneYaooo).
 
 ## Style Profiles & Trademarks
 

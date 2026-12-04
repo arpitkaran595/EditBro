@@ -38,5 +38,8 @@ EditBro builds on open-source standards and acknowledges the pioneering creators
 | **vox-director** | `Alisa0808/vox-director` | Scrapbook mixed-media cutouts (`mg_scrapbook`), confetti passes & beat-layered A/B/C-roll assembly (MIT) |
 | **huashu-art-motion** | `alchaincyf/huashu-art-motion` | Narration-driven animation grammars, pure-code multi-style drawing principles & vocal cadence alignment (MIT) |
 | **claude-drawing-skill** | `cloveric/claude-drawing-skill` | Zero-model procedural painting texture patterns (paper, ink-wash, linocut, stained glass, CRT, watercolor) (MIT) |
+| **rea-video** | `JuneYaooo/rea-video` (shared via Priyaansh `aansh.ai`) | 7-layer viral breakdown architecture (`VIDEO.md`), shot-level forensics & ethical story-structure cloning (`Apache-2.0`, Copyright 2026 JuneYaooo) |
+| **hybrid-3d-explainer-shorts** | `pandeymynk/hybrid-3d-explainer-shorts` | Hybrid `9:16` Blender 5.x unlit photo-hook, X-ray scanner & animated 3D Subscribe outro workflow (`MIT`) |
+| **3D Studio Physics Inspiration** | `@holcdenis` | Conceptual inspiration for sub-frame camera/DoF shutter averaging, `CubicBezier` camera arcs & weighted object motion curves (`stretch`, `squish`, `jump`, `apart`) |
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for underlying open-source engines (`FFmpeg`, `Whisper`, `Remotion`, `HyperFrames`, `Blender`, `Manim`, `Playwright`, `Pillow`, `Edge-TTS`, `Piper`, `Kokoro`) and license notes.

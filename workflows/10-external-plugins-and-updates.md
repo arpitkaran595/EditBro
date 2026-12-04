@@ -3,6 +3,8 @@
 ## Part A: Plugging In Extra Skills & Installed Companion Ecosystem (`/plugin`)
 EditBro connects seamlessly with curated external skills (installed cleanly across `~/.agents/skills/` and `~/.editbro/external-skills/`):
 - `watch` (`claude-watch`) & `claude-video` — deep frame + 0–10s hook microscope + pacing/transcript inspection (also built natively into EditBro via `scripts/watch_video.py`).
+- `rea-video` (`JuneYaooo/rea-video`, Apache-2.0) — deep shot-level production forensics, stem isolation & `VIDEO.md` 7-layer decomposition (`~/.editbro/rea-video-venv` + invoked cleanly via `analyze_reference.py --use-rea-video`).
+- `hybrid-3d-explainer-shorts` (`pandeymynk`, MIT) — Blender 5.x `9:16` photo-hook + cyan X-ray cutaway + 3D Subscribe outro patterns (`scripts/blender_outro.py`).
 - `bang-motion` — Anti-PPT motion choreography, GSAP timing curves & multi-layer world-camera starters.
 - `vox-explainer` & `vox-director` — editorial archival collage scripts, scrapbook cutouts & mixed-media pacing.
 - `huashu-art-motion` & `claude-drawing` — narration-driven animation grammars and zero-model procedural painting/textures.
