@@ -21,11 +21,11 @@
 
 <div align="center">
 
-[![Watch EditBro v3.0 Official 2-Minute Launch Explainer](docs/assets/editbro-launch-poster.jpg)](https://arpitkaran595.github.io/EditBro/#launch-film)
+[![Watch EditBro Official 2-Minute Launch Explainer](docs/assets/editbro-launch-poster.jpg)](https://arpitkaran595.github.io/EditBro/#launch-film)
 
-**[Play in Interactive Web Theater (with Chapters)](https://arpitkaran595.github.io/EditBro/#launch-film)** · **[Download Raw 1080p 60fps MP4 (`11.4 MB`)](docs/assets/editbro-launch-film.mp4)**
+**[Play in Interactive Web Theater (with Chapters)](https://arpitkaran595.github.io/EditBro/#launch-film)** · **[Download Raw 1080p 60fps MP4 (`36.1 MB`)](docs/assets/editbro-launch-film.mp4)**
 
-*Why EditBro exists, 2-line `doctor.py` setup, live `/reel` behind-subject cutouts, 50/50 split screens, Hinglish/Hindi safe captions, `/script` 60fps showcases, interactive moodboard tweaking, and collected `/export-project` NLE bundles — built end-to-end with EditBro itself.*
+*Hinglish launch film built 100% inside EditBro itself — 2-line `doctor.py` setup, `/watch` 7-layer forensics, `/reel` behind-subject MediaPipe cutouts, `688px` multi-script safe captions, 12 parametric motion presets, Three.js WebGL & Blender 5.2 showcases, interactive HTML moodboard studio, `-14.6 LUFS` broadcast mix, and collected `/export-project` NLE bundles.*
 
 </div>
 
