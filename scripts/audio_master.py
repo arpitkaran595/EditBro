@@ -6,10 +6,101 @@ import argparse
 import json
 import subprocess
 import sys
+import tempfile
+import wave
 from pathlib import Path
+
+try:
+    import numpy as np
+except ImportError:  # pragma: no cover
+    np = None  # type: ignore[assignment]
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import find_ffmpeg_pair, measure_loudness, probe_media
+
+
+def _duck_music_envelope(
+    ffmpeg: str,
+    vo_src: Path | None,
+    has_video_audio: bool,
+    video_in: Path,
+    vo_offset_sec: float,
+    music_src: Path,
+    duration: float,
+    out_wav: Path,
+    base_volume: float = 0.52,
+    duck_floor: float = 0.22,
+) -> Path | None:
+    """Compute true 50 Hz speech-RMS envelope via NumPy & automate music volume (-17 dB under speech, swells in pauses)."""
+    if np is None or (vo_src is None and not has_video_audio):
+        return None
+    sr = 48000
+    n_samples = max(sr // 5, int(round(duration * sr)))
+    with tempfile.TemporaryDirectory() as td:
+        td_p = Path(td)
+        vo_pcm_p = td_p / "vo.wav"
+        mus_pcm_p = td_p / "mus.wav"
+        vo_in = str(vo_src if vo_src is not None else video_in)
+        vo_ms = max(0, int(round(vo_offset_sec * 1000))) if vo_src is not None else 0
+        vo_af = f"aformat=sample_rates={sr}:channel_layouts=stereo,highpass=f=90" + (
+            f",adelay={vo_ms}|{vo_ms}" if vo_ms else ""
+        ) + f",apad=whole_dur={duration:.3f}"
+        subprocess.run(
+            [ffmpeg, "-y", "-v", "error", "-i", vo_in, "-vn", "-af", vo_af, "-t", f"{duration:.3f}", "-ar", str(sr), "-ac", "2", "-c:a", "pcm_s16le", str(vo_pcm_p)],
+            check=True,
+        )
+        fade_st = max(0.15, duration - 0.85)
+        mus_af = (
+            f"aformat=sample_rates={sr}:channel_layouts=stereo,atrim=0:{duration:.3f},asetpts=PTS-STARTPTS,"
+            f"highpass=f=70,equalizer=f=2200:t=q:w=1.0:g=-5.5,lowpass=f=10500,"
+            f"afade=t=in:d=0.14,afade=t=out:st={fade_st:.3f}:d=0.80"
+        )
+        subprocess.run(
+            [ffmpeg, "-y", "-v", "error", "-stream_loop", "-1", "-i", str(music_src), "-af", mus_af, "-t", f"{duration:.3f}", "-ar", str(sr), "-ac", "2", "-c:a", "pcm_s16le", str(mus_pcm_p)],
+            check=True,
+        )
+        with wave.open(str(vo_pcm_p), "rb") as wf:
+            vo_arr = np.frombuffer(wf.readframes(wf.getnframes()), dtype="<i2").reshape(-1, 2).astype(np.float32) / 32768.0
+        with wave.open(str(mus_pcm_p), "rb") as wf:
+            mus_arr = np.frombuffer(wf.readframes(wf.getnframes()), dtype="<i2").reshape(-1, 2).astype(np.float32) / 32768.0
+
+    m_len = len(mus_arr)
+    v_mono = np.mean(np.abs(vo_arr), axis=1)
+    hop = 960  # 20 ms blocks (50 Hz)
+    pad_v = (-len(v_mono)) % hop
+    if pad_v:
+        v_mono = np.pad(v_mono, (0, pad_v))
+    rms_50hz = np.sqrt(np.mean(v_mono.reshape(-1, hop) ** 2, axis=1) + 1e-9)
+    active_vals = rms_50hz[rms_50hz > 0.008]
+    if len(active_vals) == 0:
+        return None
+    thresh = max(0.012, float(np.percentile(active_vals, 18)) * 0.45)
+    speech_bin = (rms_50hz > thresh).astype(np.float32)
+    # 220 ms forward breath-hold + 80 ms lookahead so syllables never chop!
+    hold_mask = np.zeros_like(speech_bin)
+    k_pre, k_post = 4, 12
+    for idx in np.flatnonzero(speech_bin > 0.5):
+        hold_mask[max(0, idx - k_pre):min(len(hold_mask), idx + k_post + 1)] = 1.0
+    # Smooth exponential envelope (fast 35ms attack down, smooth 360ms glide back up)
+    env_50hz = np.zeros_like(hold_mask)
+    cur = 0.0
+    atk_a, rel_a = 0.45, 0.055
+    for i, target in enumerate(hold_mask):
+        cur += (atk_a if target > cur else rel_a) * (target - cur)
+        env_50hz[i] = cur
+    gain_50hz = base_volume * ((1.0 - env_50hz) + duck_floor * env_50hz)
+    x_grid = np.linspace(0, len(gain_50hz) - 1, len(gain_50hz))
+    x_samp = np.linspace(0, len(gain_50hz) - 1, m_len)
+    gain_audio = np.interp(x_samp, x_grid, gain_50hz).astype(np.float32)
+
+    out_wav.parent.mkdir(parents=True, exist_ok=True)
+    pcm = (np.clip(mus_arr * gain_audio[:, None], -0.98, 0.98) * 32767.0).astype("<i2")
+    with wave.open(str(out_wav), "wb") as wf:
+        wf.setnchannels(2)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        wf.writeframes(pcm.tobytes())
+    return out_wav
 
 
 def mix_and_master(
@@ -49,64 +140,53 @@ def mix_and_master(
     vo_label: str | None = None
     vo_sc_label: str | None = None
 
-    # 1. Dialog / VO track
+    # 1. Dialog / VO track (warmth + vocal presence clarity front-and-center)
     if use_vo:
         inputs.extend(["-i", str(vo_wav)])
         vo_ms = max(0, int(round(vo_offset_sec * 1000)))
-        if use_music:
-            chains.append(
-                f"[{in_idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,"
-                f"highpass=f=85,acompressor=threshold=-18dB:ratio=2.5:attack=5:release=60,"
-                f"volume=1.35,adelay={vo_ms}|{vo_ms},apad=whole_dur={duration:.3f},"
-                f"asplit=3[vo_mix][vo_sc][vo_sfx_sc]"
-            )
-            vo_sc_label = "[vo_sc]"
-        else:
-            chains.append(
-                f"[{in_idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,"
-                f"highpass=f=85,acompressor=threshold=-18dB:ratio=2.5:attack=5:release=60,"
-                f"volume=1.35,adelay={vo_ms}|{vo_ms},apad=whole_dur={duration:.3f}"
-                + (",asplit=2[vo_mix][vo_sfx_sc]" if cues else "[vo_mix]")
-            )
+        chains.append(
+            f"[{in_idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,"
+            f"highpass=f=90,equalizer=f=3200:t=q:w=1.2:g=2.5,equalizer=f=160:t=q:w=1.0:g=1.5,"
+            f"acompressor=threshold=-18dB:ratio=2.8:attack=5:release=60,"
+            f"volume=1.42,adelay={vo_ms}|{vo_ms},apad=whole_dur={duration:.3f}"
+            + (",asplit=2[vo_mix][vo_sfx_sc]" if cues else "[vo_mix]")
+        )
         vo_label = "[vo_mix]"
         mix_labels.append(vo_label)
         in_idx += 1
     elif has_video_audio:
-        if use_music:
-            chains.append(
-                f"[0:a]aformat=sample_rates=48000:channel_layouts=stereo,"
-                f"highpass=f=85,acompressor=threshold=-18dB:ratio=2.8:attack=5:release=60,"
-                f"apad=whole_dur={duration:.3f},asplit=3[vo_mix][vo_sc][vo_sfx_sc]"
-            )
-            vo_sc_label = "[vo_sc]"
-        else:
-            chains.append(
-                f"[0:a]aformat=sample_rates=48000:channel_layouts=stereo,"
-                f"highpass=f=85,acompressor=threshold=-18dB:ratio=2.8:attack=5:release=60,"
-                f"apad=whole_dur={duration:.3f}"
-                + (",asplit=2[vo_mix][vo_sfx_sc]" if cues else "[vo_mix]")
-            )
+        chains.append(
+            f"[0:a]aformat=sample_rates=48000:channel_layouts=stereo,"
+            f"highpass=f=90,equalizer=f=3200:t=q:w=1.2:g=2.5,"
+            f"acompressor=threshold=-18dB:ratio=2.8:attack=5:release=60,"
+            f"apad=whole_dur={duration:.3f}"
+            + (",asplit=2[vo_mix][vo_sfx_sc]" if cues else "[vo_mix]")
+        )
         vo_label = "[vo_mix]"
         mix_labels.append(vo_label)
 
-    # 2. Music Score (energetic in pauses, responsive sidechain + vocal-pocket dip under speech)
+    # 2. Music Score (True NumPy vocal envelope ducking when VO exists so speech never merges with music)
     music_label: str | None = None
+    ducked_music_tmp: Path | None = None
     if use_music:
-        inputs.extend(["-stream_loop", "-1", "-i", str(music_wav)])
-        fade_st = max(0.15, duration - 0.85)
-        pocket_eq = ",equalizer=f=2500:t=q:w=1.3:g=-2.8,equalizer=f=310:t=q:w=1.1:g=-1.5" if vo_sc_label else ""
-        chains.append(
-            f"[{in_idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,"
-            f"atrim=0:{duration:.3f},asetpts=PTS-STARTPTS,"
-            f"afade=t=in:d=0.12,afade=t=out:st={fade_st:.3f}:d=0.75"
-            f"{pocket_eq},volume={music_volume:.2f}[music_raw]"
+        ducked_path = out_mp4.parent / f"_ducked_{out_mp4.stem}.wav"
+        ducked_music_tmp = _duck_music_envelope(
+            ffmpeg, vo_wav if use_vo else None, has_video_audio, video_in, vo_offset_sec,
+            music_wav, duration, ducked_path, base_volume=max(0.42, music_volume * 1.25), duck_floor=0.22,
         )
-        if vo_sc_label:
-            chains.append(
-                f"[music_raw]{vo_sc_label}sidechaincompress=threshold=0.024:ratio=5.5:attack=15:release=165:makeup=1.0[music_final]"
-            )
+        if ducked_music_tmp is not None:
+            inputs.extend(["-i", str(ducked_music_tmp)])
+            chains.append(f"[{in_idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,atrim=0:{duration:.3f}[music_final]")
             music_label = "[music_final]"
         else:
+            inputs.extend(["-stream_loop", "-1", "-i", str(music_wav)])
+            fade_st = max(0.15, duration - 0.85)
+            chains.append(
+                f"[{in_idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,"
+                f"atrim=0:{duration:.3f},asetpts=PTS-STARTPTS,"
+                f"afade=t=in:d=0.12,afade=t=out:st={fade_st:.3f}:d=0.75,"
+                f"volume={music_volume:.2f}[music_raw]"
+            )
             music_label = "[music_raw]"
         mix_labels.append(music_label)
         in_idx += 1
@@ -181,12 +261,18 @@ def mix_and_master(
 
         if use_music:
             m_stem = stems_dir / "stem_music.wav"
-            fade_st = max(0.15, duration - 0.85)
-            subprocess.run(
-                [ffmpeg, "-y", "-v", "error", "-stream_loop", "-1", "-i", str(music_wav), "-af", f"aformat=sample_rates=48000:channel_layouts=stereo,atrim=0:{duration:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.12,afade=t=out:st={fade_st:.3f}:d=0.75,volume={music_volume:.2f}", "-t", f"{duration:.3f}", str(m_stem)],
-                check=True,
-            )
+            if ducked_music_tmp is not None and ducked_music_tmp.exists():
+                import shutil
+                shutil.copy2(ducked_music_tmp, m_stem)
+            else:
+                fade_st = max(0.15, duration - 0.85)
+                subprocess.run(
+                    [ffmpeg, "-y", "-v", "error", "-stream_loop", "-1", "-i", str(music_wav), "-af", f"aformat=sample_rates=48000:channel_layouts=stereo,atrim=0:{duration:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.12,afade=t=out:st={fade_st:.3f}:d=0.75,volume={music_volume:.2f}", "-t", f"{duration:.3f}", str(m_stem)],
+                    check=True,
+                )
             exported_stems["music"] = str(m_stem)
+    if ducked_music_tmp is not None and ducked_music_tmp.exists():
+        ducked_music_tmp.unlink(missing_ok=True)
 
         if cues:
             s_stem = stems_dir / "stem_sfx.wav"

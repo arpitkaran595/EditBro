@@ -25,6 +25,40 @@ export function spring(t, w = 14, z = 0.78) {
   return 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + (z * w / wd) * Math.sin(wd * t));
 }
 
+/** Smooth SaaS CSS shape morphing via inset clip-path + border-radius interpolation. */
+export function morphInset(p, from = [0, 0, 0, 0, 0], to = [20, 20, 20, 20, 28]) {
+  const k = easeInOut(clamp(p));
+  const [t, r, b, l, rad] = [0, 1, 2, 3, 4].map((i) => lerp(from[i], to[i], k).toFixed(2));
+  return `inset(${t}% ${r}% ${b}% ${l}% round ${rad}px)`;
+}
+
+/** Deterministic SVG path coordinate morphing between matching point arrays. */
+export function morphPolygonPath(p, ptsA, ptsB, closed = true) {
+  const k = easeInOut(clamp(p));
+  const len = Math.min(ptsA.length, ptsB.length);
+  if (!len) return '';
+  let d = '';
+  for (let i = 0; i < len; i++) {
+    const x = lerp(ptsA[i][0], ptsB[i][0], k).toFixed(2);
+    const y = lerp(ptsA[i][1], ptsB[i][1], k).toFixed(2);
+    d += (i === 0 ? `M ${x} ${y}` : ` L ${x} ${y}`);
+  }
+  return closed ? d + ' Z' : d;
+}
+
+/** Smooth SaaS continuous ambient hover/float offset (prevents frozen cards). */
+export function continuousFloat(t, ampY = 6, ampRot = 0.6, freq = 1.6, phase = 0) {
+  const y = Math.sin(t * freq + phase) * ampY;
+  const r = Math.cos(t * (freq * 0.72) + phase) * ampRot;
+  return `translateY(${y.toFixed(2)}px) rotate(${r.toFixed(2)}deg)`;
+}
+
+/** Specular SaaS card light-sweep percentage (-40% to 140%). */
+export function shimmerSweep(t, period = 2.8, offset = 0) {
+  const u = ((t + offset) % period) / period;
+  return lerp(-45, 145, easeInOut(u));
+}
+
 export function rng(seed) {
   let s = seed | 0;
   return () => {

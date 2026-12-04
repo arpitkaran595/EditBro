@@ -23,9 +23,9 @@
 
 [![Watch EditBro Official 2-Minute Launch Explainer](docs/assets/editbro-launch-poster.jpg)](https://arpitkaran595.github.io/EditBro/#launch-film)
 
-**[Play in Interactive Web Theater (with Chapters)](https://arpitkaran595.github.io/EditBro/#launch-film)** · **[Download Raw 1080p 60fps MP4 (`35.6 MB`)](docs/assets/editbro-launch-film.mp4)**
+**[Play in Interactive Web Theater (with Chapters)](https://arpitkaran595.github.io/EditBro/#launch-film)** · **[Download Raw 1080p 60fps MP4 (`45.3 MB`)](docs/assets/editbro-launch-film.mp4)**
 
-*Hinglish launch film built 100% inside EditBro itself — 2-line `doctor.py` setup, `/watch` 7-layer forensics, `/reel` laser director + MediaPipe cutouts, `688px` multi-script safe captions, 12 parametric motion presets, Three.js WebGL & Blender 5.2 showcases, interactive HTML moodboard studio, curated CC0 SFX + vocal-ducked `Infraction - Dance` (CC BY 3.0) `-14.3 LUFS` broadcast mix, and collected `/export-project` NLE bundles.*
+*Hinglish launch film built 100% inside EditBro itself — 2-line `doctor.py` setup, `/watch` 7-layer forensics, `/reel` laser director + MediaPipe cutouts, `688px` multi-script safe captions, 12 parametric motion presets + SaaS shape morphs & match cuts, Three.js WebGL & Blender 5.2 showcases, interactive HTML moodboard studio, Mixkit + CC0 SFX with 50 Hz NumPy vocal-ducked Mixkit `Tech House vibes` `-14.6 LUFS` broadcast mix, and collected `/export-project` NLE bundles.*
 
 </div>
 
