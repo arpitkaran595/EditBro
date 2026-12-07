@@ -37,7 +37,7 @@ Beginners waste weeks hunting dozens of disconnected editing skills, wrestling b
 
 - **Works Everywhere:** Windows, macOS, and Linux. Antigravity, Claude Code, Codex, Cursor, Windsurf, Gemini CLI, and OpenCode.
 - **100% Free-First Built-In Core (Zero Extra Skills Required):** Built around `FFmpeg` (with FFprobe-optional fallback), `faster-whisper` (with automatic Roman Hinglish support), free neural TTS (`edge-tts` + true offline Piper/OS speech fallback), copyright-safe CC0/procedural B-roll (`stock_media.py`), **30 bundled CC0 real-world SFX (`assets/sfx_cc0/`) + 12 procedural stereo DSP kits (`sfx_forge.py`)**, pure-NumPy beat/onset tracking (`beat_sync.py`), deterministic 60fps Playwright/Chromium `window.seek(t)` motion capture with `7` archetypes + **12 built-in parametric components** + **Three.js 3D (`three_studio.js`)** + **SVG line-art walkers (`line_art_bridge.js`)**, and **14 style packs**. Zero forced subscriptions.
-- **Optional Power Extensions (Auto-Detected When Installed Separately):** Plug in specialized open-source tools whenever you want them (`doctor.py` detects them automatically): `Vibha-Ramprakash/claude-video-effects` (56 behind-head VFX), `Manim`, `Forma` 3D CAD, `@react-three/rapier` physics, `pixelfx`, `video-shotcraft`, `Librosa`, `Blender`, `FreeVideo` (>=8 GB VRAM local video gen), and companion motion suites (`herk-edit-kit`, `claude-animated-shorts`, `anything2explainer`, `video-talkcraft`) via `extensions/` & `*_bridge.py`.
+- **Optional Power Extensions (Auto-Detected When Installed Separately):** Plug in specialized open-source tools whenever you want them (`doctor.py` detects them automatically): `talsiach/take-one` (MIT studio launch workflow, local Review Room, visual edge/text gates, and code music generator), `Vibha-Ramprakash/claude-video-effects` (56 behind-head VFX), `Manim`, `Forma` 3D CAD, `@react-three/rapier` physics, `pixelfx`, `video-shotcraft`, `Librosa`, `Blender`, `FreeVideo` (>=8 GB VRAM local video gen), and companion motion suites (`herk-edit-kit`, `claude-animated-shorts`, `anything2explainer`, `video-talkcraft`) via `extensions/` & `*_bridge.py`.
 - **Pro Raw-Footage Director (`--director pro`):** Automatically plans & renders **text/graphics behind speaker** (`subject_matte.py` via `mediapipe`), **50/50 split screens**, push-in zooms, Anti-PPT dynamic cutaways across **12 built-in motion components** (`karaoke_captions`, `liquid_glass_follow`, `swiss_title_slam`, `creator_card_3d`, `stats_bento_dark`, `glass_music_card`, `before_after_slider`, `comment_to_dm`, `timeline_editor_ui`, `glass_lower_third`, `gradient_logo_draw`, `terminal_build_ui`), `9:16` `688px`/`Poppins Bold 77px`, `4:5` pill captions (`7` animation styles including `karaoke_box`), and interactive `storyboard_studio.html` moodboards before final encoding.
 - **Zero-Command Natural Chat Activation:** Just describe what you want in plain Hindi, Hinglish, or English—no slash commands needed.
 - **Editor-Grade Video Watcher & 7-Layer Forensics (`/watch`, `/rea-video`):** Native `scripts/watch_video.py` (scene-change frames, `0–10s` hook microscope, `cuts/min` pacing telemetry, offline `faster-whisper` transcript) + `scripts/analyze_reference.py` generating `VIDEO.md` 7-layer recipes (and delegating to `rea-video` when `--use-rea-video` is passed).
@@ -108,6 +108,18 @@ Also view the rendered demo reel at [docs/assets/sample-reel.mp4](docs/assets/sa
 - **Commercial, Real Estate & Brand:** `luxury-real-estate`, `saas-launch-cinema`, `cosmic-brand-spotlight`, `warm-paper-monograph`, `isometric-storybook`
 
 Browse full technical specs in [styles/README.md](styles/README.md).
+
+---
+
+## Hindi voices
+
+EditBro includes an isolated multi-engine Hindi voiceover adapter ([voice_engine.py](scripts/voice_engine.py)) + Devanagari narration preprocessor ([hindi_text_prep.py](scripts/hindi_text_prep.py)) outputting mono `48 kHz` WAV for the `-17 dB` ducking and loudness pipeline:
+
+- **Fallback order:** `indic_parler` (`ai4bharat/indic-parler-tts`) -> `indicf5` (if installed) -> `edge-tts` -> offline OS/Piper fallback. Each engine uses its own isolated virtual environment (`~/.editbro/venvs/<engine>` or configured `--voices-dir`).
+- **Install & smoke test:** Run `python scripts/doctor.py --voices` (reads `HF_TOKEN` from environment after accepting model card terms on Hugging Face; ~`3.505 GB` weights).
+- **Pick or lock a voice:** Named Indic Parler-TTS Hindi speakers (`Rohit`, `Divya`, `Aman`, `Rani`) accept styles (`calm cinematic`, `energetic friend`, `warm explainer`). Save a default user preference with `python scripts/voice_engine.py --set-default-voice Rohit "calm cinematic"`, or generate speaker auditions via `python scripts/voice_audition.py --generate` and lock a project voice into `voices/launch_voice.json`.
+- **Voice cloning from a clip:** Optional `ai4bharat/IndicF5` clones from a 3–10 second reference clip plus transcript (`--ref-audio` + `--ref-text`). **You must have explicit permission from the voice owner before cloning any voice.**
+- **Licenses:** Full model-card licenses, commercial-use status, and unclear/restricted notes are documented in [LICENSES/voices.md](LICENSES/voices.md) (`Indic Parler-TTS` Apache-2.0, `IndicF5` MIT + Terms of Use; `edge-tts` online service / Piper per-voice / OS speech commercial terms marked `unclear`; `Voxtral TTS` excluded).
 
 ---
 

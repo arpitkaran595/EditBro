@@ -58,5 +58,7 @@ EditBro builds on open-source standards and acknowledges the pioneering creators
 | **craft-anything** | `storytold/craft-anything` | Clean-room Rust software inspection & rebuild workflow (`scripts/extended_tools_bridge.py`, `MIT OR Apache-2.0`) |
 | **harness2** | `google-research/harness2` | Google Research recursive Propose-Probe-Compose agent harnessing (`scripts/extended_tools_bridge.py`, `Apache-2.0`) |
 | **FreeVideo** | `FlashML-org/FreeVideo` | Local MiniMax H3 Video DeltaNet ComfyUI inference engine (`scripts/extended_tools_bridge.py`, `Apache-2.0`) |
+| **take-one** | `talsiach/take-one` | 12-job launch film workflow, local Review Room, automated edge/text/render gates & code music engine (`scripts/take_one_bridge.py`, `MIT` Copyright 2026 Tal Siach, adapts `anidoodle` `Apache-2.0`) |
+| **Indic Parler-TTS & IndicF5** | `ai4bharat/indic-parler-tts`, `ai4bharat/IndicF5` | Open Hindi neural speech (`Apache-2.0`) & optional permitted voice cloning (`MIT` + Terms of Use) integrated via isolated venvs in `scripts/voice_engine.py` |
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for underlying open-source engines (`FFmpeg`, `Whisper`, `Remotion`, `HyperFrames`, `Blender`, `Manim`, `Playwright`, `Pillow`, `Edge-TTS`, `Piper`, `Kokoro`) and license notes.

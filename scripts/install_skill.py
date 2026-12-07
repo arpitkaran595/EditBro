@@ -27,6 +27,7 @@ COPY_ITEMS = [
     "LICENSE",
     "CREDITS.md",
     "THIRD_PARTY_NOTICES.md",
+    "LICENSES",
     "SECURITY.md",
     "DISCLAIMER.md",
     "README.md",

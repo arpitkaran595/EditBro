@@ -495,6 +495,14 @@ def find_freevideo_dir() -> Path | None:
     return find_external_skill_dir("freevideo")
 
 
+def find_take_one_dir() -> Path | None:
+    """Locate local talsiach/take-one checkout or installed skill."""
+    vs_dir = USER_HOME / "vendor_sources" / "take-one"
+    if (vs_dir / "SKILL.md").exists():
+        return vs_dir
+    return find_external_skill_dir("take-one")
+
+
 def load_user_profile() -> dict[str, Any]:
     """Load persisted local EditBro creator profile (~/.editbro/profile.json)."""
     if not USER_PROFILE_PATH.exists():

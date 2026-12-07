@@ -24,6 +24,8 @@ When EditBro invokes external open-source software on your machine, each tool re
 - **line-art-animation (`JDhruv14/line-art-animation`) & gemini-mcp (`RLabs-Inc/gemini-mcp`)** — MIT License.
 - **craft-anything (`storytold/craft-anything`)** — Dual-licensed `MIT OR Apache-2.0`.
 - **harness2 (`google-research/harness2`) & FreeVideo (`FlashML-org/FreeVideo`)** — Apache-2.0 License.
+- **take-one (`talsiach/take-one`)** — MIT License (Copyright 2026 Tal Siach); includes adapted music, audio-check, gate, and ink-wash modules from `anidoodle` (`Apache-2.0`) and timing guides from `ClaudeAnimationBase` (`MIT`).
+- **AI4Bharat Hindi Voice Engines** — See [LICENSES/voices.md](LICENSES/voices.md) for model-card licenses and gating terms (`indic-parler-tts` Apache-2.0, `IndicF5` MIT + permission Terms of Use, `IndicXlit` MIT).
 - **librosa** — ISC License.
 - **React Three Rapier (`pmndrs/react-three-rapier`)** & **Rapier (`@dimforge/rapier3d-compat`)** — MIT / Apache-2.0.
 - **FoleyCrafter (OpenMMLab)** — Apache-2.0 License.

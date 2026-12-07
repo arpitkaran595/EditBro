@@ -10,10 +10,12 @@ import platform
 import shutil
 import subprocess
 import sys
+import tempfile
 import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import voice_engine
 from _common import (
     CREDITS,
     USER_FONTS_DIR,
@@ -38,6 +40,7 @@ from _common import (
     find_line_art_skill_dir,
     find_motion_package,
     find_playwright_node_pkg,
+    find_take_one_dir,
     find_talkcraft_skill_dir,
     get_venv_python,
     get_version,
@@ -298,7 +301,77 @@ def auto_install_core(prewarm_whisper: bool = False, install_extras: bool = Fals
     return actions
 
 
+def install_voices_stack(voices_dir: str | None = None, run_smoke_test: bool = True) -> list[str]:
+    """Install Indic Parler-TTS in its own isolated venv & run a 5s Hindi smoke test with graceful fallback."""
+    actions: list[str] = []
+    if voices_dir:
+        vd = Path(voices_dir).resolve()
+        vd.mkdir(parents=True, exist_ok=True)
+        cfg = {"venvs_dir": str(vd / "venvs"), "src_dir": str(vd / "src"), "hf_home": str(vd / "hf_cache")}
+        voice_engine.VOICE_PATHS_FILE.parent.mkdir(parents=True, exist_ok=True)
+        voice_engine.VOICE_PATHS_FILE.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
+        actions.append(f"Configured isolated voice storage root -> {vd}")
+
+    paths = voice_engine.get_voice_storage_dirs()
+    parler_venv = paths["parler_venv"]
+    src_dir = paths["src_dir"]
+    hf_home = paths["hf_home"]
+    for d in (paths["venvs_dir"], src_dir, hf_home):
+        d.mkdir(parents=True, exist_ok=True)
+
+    uv = shutil.which("uv")
+    git_exe = shutil.which("git")
+    py_in_venv = (parler_venv / "Scripts" / "python.exe") if os.name == "nt" else (parler_venv / "bin" / "python")
+
+    if not voice_engine.is_indic_parler_installed():
+        if not py_in_venv.exists():
+            if uv:
+                subprocess.run([uv, "venv", str(parler_venv), "--python", "3.11"], check=False)
+            else:
+                subprocess.run([sys.executable, "-m", "venv", str(parler_venv)], check=False)
+            actions.append(f"Created isolated Indic Parler-TTS venv at {parler_venv}")
+
+        at_dir = src_dir / "audiotools"
+        pt_dir = src_dir / "parler-tts"
+        if git_exe:
+            if not at_dir.exists():
+                subprocess.run([git_exe, "-c", "filter.lfs.smudge=cat", "-c", "filter.lfs.process=", "-c", "filter.lfs.required=false", "clone", "--depth", "1", "https://github.com/descriptinc/audiotools.git", str(at_dir)], check=False)
+            if not pt_dir.exists():
+                subprocess.run([git_exe, "clone", "--depth", "1", "https://github.com/huggingface/parler-tts.git", str(pt_dir)], check=False)
+
+        if py_in_venv.exists() and at_dir.exists() and pt_dir.exists():
+            def _pip(*pkg_args: str) -> None:
+                cmd = ([uv, "pip", "install", "--python", str(py_in_venv), *pkg_args] if uv else [str(py_in_venv), "-m", "pip", "install", *pkg_args])
+                subprocess.run(cmd, check=False)
+
+            _pip("torch", "torchaudio")
+            _pip("-e", str(at_dir), "transformers==4.46.1", "sentencepiece==0.2.0", "protobuf>=4.0.0,<5.0.0", "soundfile", "numpy", "huggingface_hub", "einops", "accelerate")
+            _pip("--no-deps", "descript-audio-codec", "-e", str(pt_dir))
+            actions.append("Installed Indic Parler-TTS isolated dependencies")
+
+    if run_smoke_test:
+        smoke_txt = "नमस्ते, यह एडिटब्रो की नई हिंदी आवाज़ का पाँच सेकंड का परीक्षण है।"
+        with tempfile.TemporaryDirectory(prefix="editbro_vsmoke_") as td:
+            smoke_wav = Path(td) / "smoke.wav"
+            try:
+                res = voice_engine.synthesize(smoke_txt, "Rohit", "calm cinematic", smoke_wav, preferred_engine="indic_parler")
+                eng = res.get("engine")
+                if eng == "indic_parler":
+                    actions.append(f"5s Hindi smoke test PASSED via indic_parler ({res.get('duration_sec')}s audio, wall {res.get('total_wall_sec')}s)")
+                else:
+                    fail_notes = [f"{a['engine']}: {a.get('reason', 'failed')}" for a in res.get("attempts", []) if a.get("status") == "failed"]
+                    actions.append(
+                        f"5s Hindi smoke test fell back to {eng} ({res.get('duration_sec')}s audio). Reason: {'; '.join(fail_notes)}. "
+                        "Ensure access is accepted on https://huggingface.co/ai4bharat/indic-parler-tts and HF_TOKEN is set."
+                    )
+            except Exception as exc:
+                actions.append(f"5s Hindi smoke test failed cleanly: {exc}")
+
+    return actions
+
+
 COMPANION_CATALOG: list[dict] = [
+    {"id": "take-one", "url": "https://github.com/talsiach/take-one.git", "tier": "permissive", "license": "MIT", "skill_name": "take-one"},
     {"id": "pixelfx", "url": "https://github.com/patch-gg/pixelfx.git", "tier": "permissive", "license": "MIT", "skill_name": "pixelfx"},
     {"id": "video-shotcraft", "url": "https://github.com/Vincentwei1021/video-shotcraft.git", "tier": "permissive", "license": "Apache-2.0", "skill_name": "video-shotcraft"},
     {"id": "herk-edit-kit", "url": "https://github.com/nateherkai/herk-edit-kit.git", "tier": "permissive", "license": "MIT", "skill_name": None},
@@ -394,7 +467,7 @@ def install_companion_ecosystem(install_permissive: bool = False, install_noncom
                 ([uv, "pip", "install", "--python", str(venv_py), "-e", str(dest)] if uv else [str(venv_py), "-m", "pip", "install", "-e", str(dest)]),
                 check=False,
             )
-        elif spec["id"] == "line-art-animation" and npm_cmd and (dest / "package.json").exists() and not (dest / "node_modules").exists():
+        elif spec["id"] in ("line-art-animation", "take-one") and npm_cmd and (dest / "package.json").exists() and not (dest / "node_modules").exists():
             subprocess.run([npm_cmd, "install", "--no-audit", "--no-fund"], cwd=str(dest), check=False)
         elif spec["id"] == "gemini-mcp" and npm_cmd and (USER_MOTION_DIR / "package.json").exists():
             if not find_motion_package("@rlabs-inc/gemini-mcp"):
@@ -407,6 +480,75 @@ def install_companion_ecosystem(install_permissive: bool = False, install_noncom
                     wp = bin_dir / bn
                     wp.write_text(f'#!/usr/bin/env sh\nexec node "{USER_MOTION_DIR / "node_modules" / "@rlabs-inc" / "gemini-mcp" / "dist" / jsf}" "$@"\n', encoding="utf-8")
                     wp.chmod(0o755)
+
+    return actions
+
+
+def install_voices_stack(voices_dir: str | None = None, run_smoke_test: bool = True) -> list[str]:
+    """Install Indic Parler-TTS in its own isolated venv & run a 5s Hindi smoke test with graceful fallback."""
+    actions: list[str] = []
+    if voices_dir:
+        vd = Path(voices_dir).resolve()
+        vd.mkdir(parents=True, exist_ok=True)
+        cfg = {"venvs_dir": str(vd / "venvs"), "src_dir": str(vd / "src"), "hf_home": str(vd / "hf_cache")}
+        voice_engine.VOICE_PATHS_FILE.parent.mkdir(parents=True, exist_ok=True)
+        voice_engine.VOICE_PATHS_FILE.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
+        actions.append(f"Configured isolated voice storage root -> {vd}")
+
+    paths = voice_engine.get_voice_storage_dirs()
+    parler_venv = paths["parler_venv"]
+    src_dir = paths["src_dir"]
+    hf_home = paths["hf_home"]
+    for d in (paths["venvs_dir"], src_dir, hf_home):
+        d.mkdir(parents=True, exist_ok=True)
+
+    uv = shutil.which("uv")
+    git_exe = shutil.which("git")
+    py_in_venv = (parler_venv / "Scripts" / "python.exe") if os.name == "nt" else (parler_venv / "bin" / "python")
+
+    if not voice_engine.is_indic_parler_installed():
+        if not py_in_venv.exists():
+            if uv:
+                subprocess.run([uv, "venv", str(parler_venv), "--python", "3.11"], check=False)
+            else:
+                subprocess.run([sys.executable, "-m", "venv", str(parler_venv)], check=False)
+            actions.append(f"Created isolated Indic Parler-TTS venv at {parler_venv}")
+
+        at_dir = src_dir / "audiotools"
+        pt_dir = src_dir / "parler-tts"
+        if git_exe:
+            if not at_dir.exists():
+                subprocess.run([git_exe, "-c", "filter.lfs.smudge=cat", "-c", "filter.lfs.process=", "-c", "filter.lfs.required=false", "clone", "--depth", "1", "https://github.com/descriptinc/audiotools.git", str(at_dir)], check=False)
+            if not pt_dir.exists():
+                subprocess.run([git_exe, "clone", "--depth", "1", "https://github.com/huggingface/parler-tts.git", str(pt_dir)], check=False)
+
+        if py_in_venv.exists() and at_dir.exists() and pt_dir.exists():
+            def _pip(*pkg_args: str) -> None:
+                cmd = ([uv, "pip", "install", "--python", str(py_in_venv), *pkg_args] if uv else [str(py_in_venv), "-m", "pip", "install", *pkg_args])
+                subprocess.run(cmd, check=False)
+
+            _pip("torch", "torchaudio")
+            _pip("-e", str(at_dir), "transformers==4.46.1", "sentencepiece==0.2.0", "protobuf>=4.0.0,<5.0.0", "soundfile", "numpy", "huggingface_hub", "einops", "accelerate")
+            _pip("--no-deps", "descript-audio-codec", "-e", str(pt_dir))
+            actions.append("Installed Indic Parler-TTS isolated dependencies")
+
+    if run_smoke_test:
+        smoke_txt = "नमस्ते, यह एडिटब्रो की नई हिंदी आवाज़ का पाँच सेकंड का परीक्षण है।"
+        with tempfile.TemporaryDirectory(prefix="editbro_vsmoke_") as td:
+            smoke_wav = Path(td) / "smoke.wav"
+            try:
+                res = voice_engine.synthesize(smoke_txt, "Rohit", "calm cinematic", smoke_wav, preferred_engine="indic_parler")
+                eng = res.get("engine")
+                if eng == "indic_parler":
+                    actions.append(f"5s Hindi smoke test PASSED via indic_parler ({res.get('duration_sec')}s audio, wall {res.get('total_wall_sec')}s)")
+                else:
+                    fail_notes = [f"{a['engine']}: {a.get('reason', 'failed')}" for a in res.get("attempts", []) if a.get("status") == "failed"]
+                    actions.append(
+                        f"5s Hindi smoke test fell back to {eng} ({res.get('duration_sec')}s audio). Reason: {'; '.join(fail_notes)}. "
+                        "Ensure access is accepted on https://huggingface.co/ai4bharat/indic-parler-tts and HF_TOKEN is set."
+                    )
+            except Exception as exc:
+                actions.append(f"5s Hindi smoke test failed cleanly: {exc}")
 
     return actions
 
@@ -445,6 +587,7 @@ def collect_report() -> dict:
     gemini_mcp_cmd = find_gemini_mcp_command()
     craft_skill = find_craft_anything_dir()
     freevideo_dir = find_freevideo_dir()
+    take_one_dir = find_take_one_dir()
 
     tools = {
         "python": platform.python_version(),
@@ -469,6 +612,7 @@ def collect_report() -> dict:
         "gemini_mcp": " ".join(gemini_cmd) if (gemini_cmd := gemini_mcp_cmd) else None,
         "craft_anything_skill": str(craft_skill) if craft_skill else None,
         "freevideo": str(freevideo_dir) if freevideo_dir else None,
+        "take_one_skill": str(take_one_dir) if take_one_dir else None,
         "browser_headless": browser_exe,
         "blender": find_blender_executable(),
         "after_effects": find_after_effects_executable(),
@@ -495,6 +639,8 @@ def collect_report() -> dict:
         "platform": {"os": platform.system(), "release": platform.release(), "arch": platform.machine()},
         "core_ready": core_ready,
         "motion_60fps_ready": motion_60fps_ready,
+        "indic_parler_ready": voice_engine.is_indic_parler_installed(),
+        "indicf5_ready": voice_engine.is_indicf5_installed(),
         "whisper_model_cached": whisper_cached,
         "tools": tools,
         "python_modules": py_mods,
@@ -523,6 +669,8 @@ def main() -> int:
     parser.add_argument("--install-companions", action="store_true", help="Clone & wire permissive MIT/Apache companion skills into ~/.editbro/vendor_sources")
     parser.add_argument("--install-noncommercial", action="store_true", help="Also clone PolyForm Noncommercial / GPL companions (personal/non-commercial use)")
     parser.add_argument("--full", action="store_true", help="All-in-one permissive setup: --auto-install + --extras + --install-companions + --prewarm-whisper")
+    parser.add_argument("--voices", action="store_true", help="Install Indic Parler-TTS isolated venv & run 5s Hindi smoke test (needs ~3.5 GB HF model & HF_TOKEN)")
+    parser.add_argument("--voices-dir", help="Optional custom folder for isolated TTS venvs and HF weights cache (e.g. D:\\editbro_voices)")
     parser.add_argument("--prewarm-whisper", action="store_true", help="Also pre-download faster-whisper 'base' model (~140MB) for offline ASR")
     parser.add_argument("--about", action="store_true", help="Show creator credits and help links")
     parser.add_argument("--json", action="store_true", help="Output machine-readable JSON")
@@ -542,6 +690,8 @@ def main() -> int:
         actions.extend(auto_install_core(prewarm_whisper=do_whisper, install_extras=do_extras))
     if do_comp or args.install_noncommercial:
         actions.extend(install_companion_ecosystem(install_permissive=do_comp, install_noncommercial=args.install_noncommercial))
+    if args.voices:
+        actions.extend(install_voices_stack(voices_dir=args.voices_dir, run_smoke_test=True))
 
     report = collect_report()
     if actions:

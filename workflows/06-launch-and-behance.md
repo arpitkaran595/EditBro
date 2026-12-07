@@ -10,6 +10,10 @@ Turn any website, codebase, app, or portfolio into a polished launch film **AND*
    - **Beat 2–4 (Craft / Features Showcase):** Interactive UI cards, code/terminal reveal, real screenshots inside tilted device/browser frames, kinetic metrics.
    - **Beat 5 (Closer):** Brand signature / URL lockup + crisp call to action.
 3. **Render Engine:** Build HTML/CSS/GSAP/Canvas showcase (`1920x1080` @ 60fps or `1080x1920`) and render deterministically frame-by-frame via Chrome/Playwright/Remotion/HyperFrames, then apply sound pass (`scripts/sfx_forge.py` + beat-matched score).
+4. **Take One Review Room & Frame Gates (Optional Companion):** If `talsiach/take-one` is installed (`python scripts/take_one_bridge.py --status`), run deterministic `gate.mjs` / `edge-audit.mjs` visual checks and open the local Review Room so frame-pinned notes drive the next take:
+   ```bash
+   python scripts/take_one_bridge.py --review-room "<project>/renders" --port 4400
+   ```
 
 ## Part B: Behance Long-Scroll Page & Carousels (`/behance`)
 

@@ -39,3 +39,16 @@ desktop.ini
 *.log
 .vscode/
 .idea/
+
+# Voiceover Weights, Auditions & Reference Audio (Never Commit)
+voices/models/
+voices/reference/
+voices/auditions/
+voices/audition.html
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.ckpt
+*.onnx
+*.tflite

@@ -88,7 +88,7 @@ Load **only** the workflow and module files needed for the user's current intent
 | Long-form documentary / YouTube (`/doc`, `/youtube`) | `workflows/05-longform-documentary.md` | `scripts/transcribe.py`, `scripts/edit_pipeline.py` |
 | Project/app launch video + Behance PNG (`/brag`, `/behance`) | `workflows/06-launch-and-behance.md` | `scripts/behance_builder.py` |
 | Aspect reframe & safe margins (`/reframe`, `/export`) | `workflows/07-reframe-and-delivery.md` | `scripts/reframe_safe.py` |
-| Audio cleanup, beat-sync, CC0 music bed, 30 real CC0 SFX + DSP, stems, `-14.5 LUFS` (`/sound`) | `workflows/08-sound-design.md` | `assets/sfx_cc0/`, `scripts/sfx_forge.py`, `scripts/music_bed.py`, `scripts/beat_sync.py`, `scripts/audio_master.py` |
+| Audio cleanup, beat-sync, CC0 music bed, Hindi voiceover engine, 30 real CC0 SFX + DSP, stems, `-14.5 LUFS` (`/sound`) | `workflows/08-sound-design.md` | `assets/sfx_cc0/`, `scripts/voice_engine.py`, `scripts/hindi_text_prep.py`, `scripts/voice_audition.py`, `scripts/sfx_forge.py`, `scripts/music_bed.py`, `scripts/beat_sync.py`, `scripts/audio_master.py` |
 | Animated captions styling (`/captions`) | `modules/captions-and-typography.md` | `scripts/edit_pipeline.py` |
 | YouTube thumbnails & Reel covers (`/thumbnail`) | `workflows/09-thumbnails-and-covers.md` | `scripts/thumbnail_gen.py` |
 | Export editable AE `.jsx`, Premiere/Resolve XML, FCPXML, CapCut/JianYing & `tweak.html` (`/export-project`) | `workflows/11-project-export.md` | `scripts/export_project.py` |
@@ -99,7 +99,7 @@ Load **only** the workflow and module files needed for the user's current intent
 Never assume these are pre-installed on a fresh machine; check `python scripts/doctor.py` first and fall back to Tier 1 built-in tools seamlessly if absent:
 - **Behind-Head Talking VFX (56 effects):** `scripts/effects_bridge.py` (`Vibha-Ramprakash/claude-video-effects`, PolyForm Noncommercial).
 - **3D CAD / Math / Rigid Physics / Pixel VFX / Blender:** `scripts/forma_cad.py` (`forma`), `scripts/manim_render.py` (`manim`), `engines/rapier_studio.js` (`@react-three/rapier`), `engines/pixelfx_bridge.js` (`pixelfx`), `scripts/blender_outro.py` (`Blender`).
-- **Companion Video Suites & Shot Recipes:** `scripts/motion_suites_bridge.py` (`herk-edit-kit`, `claude-animated-shorts`, `anything2explainer`, `video-talkcraft`), `scripts/shotcraft_bridge.py` (`video-shotcraft` JianYing exporter).
+- **Companion Video Suites & Shot Recipes:** `scripts/take_one_bridge.py` (`talsiach/take-one` MIT — 12-job studio launch-film workflow, local frame-by-frame Review Room, `gate.mjs` / `edge-audit.mjs` / `text-audit.mjs` checks, `scripts/music/` generator), `scripts/motion_suites_bridge.py` (`herk-edit-kit`, `claude-animated-shorts`, `anything2explainer`, `video-talkcraft`), `scripts/shotcraft_bridge.py` (`video-shotcraft` JianYing exporter).
 - **Optional Local AI / Helper Bridges:** `scripts/extended_tools_bridge.py` (`FreeVideo` requiring >=8 GB VRAM, `gemini-mcp`, `craft-anything`, `harness2`).
 
 ### Deep Craft Modules (Read When Designing or Tuning)

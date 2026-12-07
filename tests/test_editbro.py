@@ -31,6 +31,7 @@ import effects_bridge
 import export_project
 import extended_tools_bridge
 import forma_cad
+import hindi_text_prep
 import init_project
 import install_skill
 import manim_render
@@ -46,9 +47,11 @@ import silence_cut
 import stock_media
 import storyboard_studio
 import subject_matte
+import take_one_bridge
 import thumbnail_gen
 import transcribe
 import tts_free
+import voice_engine
 import watch_video
 
 
@@ -598,8 +601,14 @@ class EditBroSuiteTests(unittest.TestCase):
             self.assertIn(fn, core_js)
         self.assertTrue((REPO / "modules" / "saas-explainer-and-scripts.md").exists())
         cat_ids = {c["id"] for c in doctor.COMPANION_CATALOG}
-        for req_id in ("pixelfx", "video-shotcraft", "herk-edit-kit", "line-art-animation", "FreeVideo", "forma"):
+        for req_id in ("take-one", "pixelfx", "video-shotcraft", "herk-edit-kit", "line-art-animation", "FreeVideo", "forma"):
             self.assertIn(req_id, cat_ids)
+        self.assertIn("take_one_skill", rep["tools"])
+        self.assertIn("indic_parler_ready", rep)
+        self.assertTrue((REPO / "LICENSES" / "voices.md").exists())
+        t1_st = take_one_bridge.status_report()
+        self.assertIn("license", t1_st)
+        self.assertIn("LICENSES", install_skill.COPY_ITEMS)
 
         with tempfile.TemporaryDirectory() as tmp:
             td = Path(tmp)
@@ -681,6 +690,52 @@ class EditBroSuiteTests(unittest.TestCase):
                 self.assertIn("Rohan", upd_payload["script"])
                 self.assertIn("3.3.0", upd_payload["script"])
                 self.assertIn("Hinglish Creator Reels", upd_payload["script"])
+
+    def test_hindi_text_prep_and_voice_engine_fallback(self) -> None:
+        raw_txt = "आज के 14.5 LUFS और -17 dB mix में, 3:30 बजे तक २ सौ क्लिप्स बहुत तेज़ी से एक्सपोर्ट होकर आपके चैनल को नया रूप देते हैं।"
+        segs = hindi_text_prep.prepare_hindi_segments(raw_txt, max_words=15)
+        self.assertTrue(len(segs) >= 2)
+        for seg in segs:
+            self.assertLessEqual(seg["word_count"], 15)
+        joined = " ".join(s["text"] for s in segs)
+        self.assertIn("चौदह दशमलव पाँच", joined)
+        self.assertIn("माइनस सत्रह", joined)
+        self.assertIn("साढ़े तीन", joined)
+        self.assertIn("दो सौ", joined)
+        self.assertIn("LUFS", joined)  # English preserved as-is by default
+        self.assertTrue(any(s["pause_after_ms"] == 160 for s in segs))
+        self.assertTrue(any(s["pause_after_ms"] in (280, 340) for s in segs))
+        vo_segs = hindi_text_prep.prepare_hindi_segments("EditBro कमाल है।", vo_respell=True)
+        self.assertIn("एडिट ब्रो", vo_segs[0]["text"])
+
+        # Test unified voice_engine registry & mono 48 kHz WAV fallback when Indic engines are absent
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            out_wav = td / "hi_out.wav"
+            with (
+                mock.patch.object(voice_engine, "is_indic_parler_installed", return_value=False),
+                mock.patch.object(voice_engine, "is_indicf5_installed", return_value=False),
+                mock.patch.dict(voice_engine.ENGINE_REGISTRY, {"edge-tts": mock.MagicMock(side_effect=RuntimeError("offline test"))}),
+            ):
+                res = voice_engine.synthesize("नमस्ते, EditBro 60 fps टेस्ट।", "Rohit", "calm cinematic", out_wav)
+            self.assertEqual(res["status"], "ok")
+            self.assertEqual(res["engine"], "offline")
+            self.assertEqual(res["sample_rate"], 48000)
+            self.assertEqual(res["channels"], 1)
+            self.assertEqual([a["engine"] for a in res["attempts"]], ["indic_parler", "indicf5", "edge-tts", "offline"])
+            self.assertTrue(out_wav.exists())
+            meta = _common.probe_media(out_wav)
+            self.assertEqual(meta["sample_rate"], 48000)
+            self.assertEqual(meta["channels"], 1)
+
+        cl_unrel = _common.parse_changelog_since("3.3.0")
+        self.assertTrue(any("Hindi" in h for h in cl_unrel.get("highlights", [])))
+        upd_hi = onboarding_demo.build_update_payload(
+            {"name": "Rohan", "video_type": "Reels", "language": "en"},
+            prev_version="3.3.0",
+            recent_context="Hindi talking-head Reels",
+        )
+        self.assertTrue(any("Hindi" in h for h in upd_hi.get("highlights", [])))
 
 
 if __name__ == "__main__":

@@ -2,6 +2,16 @@
 
 All notable changes to **EditBro** are documented in this file.
 
+## [Unreleased] — Suggested version: 3.4.0
+
+### Added
+- **Hindi Voiceover Engine & Audition Suite (`scripts/voice_engine.py`, `scripts/hindi_text_prep.py`, `scripts/voice_audition.py`, `LICENSES/voices.md`):**
+  - Unified `synthesize(text, voice_id, style, out_wav)` registry (`indic_parler -> indicf5 -> edge-tts -> offline`) in isolated per-engine virtual environments, outputting mono `48 kHz` WAV for existing ducking & mastering.
+  - Devanagari text preprocessing converting ASCII/Devanagari numerals to Hindi words, keeping English words intact (optional `IndicXlit` guard), splitting `<= 15`-word sentences with natural comma & stop pauses.
+  - Named Hindi speaker audition generator (`Rohit`, `Divya`, `Aman`, `Rani` × `calm cinematic`, `energetic friend`, `warm explainer` -> `voices/audition.html`), project voice locking (`voices/launch_voice.json`), user-level default setting, and `doctor.py --voices` 5s smoke-test setup.
+- **`take-one` Companion Integration (`scripts/take_one_bridge.py`, `workflows/06-launch-and-behance.md`):**
+  - Integrated `talsiach/take-one` (MIT) into companion detection & provisioning (`--install-companions`), adding local frame-pinned Review Room (`--review-room`) and automated frame/edge/text/audio self-checks.
+
 ## [3.3.0] — 2026-12-07
 
 ### Added

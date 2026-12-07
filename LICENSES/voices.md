@@ -1,0 +1,20 @@
+# Voice Engine Licenses & Terms of Use
+
+This file documents the license terms verified directly from each TTS / transliteration model card or upstream repository metadata. EditBro does not modify upstream model weights or grant rights beyond the upstream author's license.
+
+| Engine / Package | Upstream Source / Model ID | Stated License | Commercial Use Allowed? | Key Conditions, Gating & Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| **Indic Parler-TTS** | `ai4bharat/indic-parler-tts` (with `parler-tts` package) | **Apache-2.0** (*"This model is permissively licensed under the Apache 2.0 license."*) | **Yes** (Apache-2.0) | **Gated (`auto`)** on Hugging Face. Users must log in, accept conditions on the model card (`https://huggingface.co/ai4bharat/indic-parler-tts`), and provide `HF_TOKEN` in environment. Approx. `3.505 GB` weights (`F32`, ~938M params). Note on card recommends newer `Indic-Speak` for some workflows. |
+| **IndicF5** *(Optional)* | `ai4bharat/IndicF5` | **MIT** + Model Card **Terms of Use** | **Yes** (MIT, subject to Terms of Use) | **Gated (`auto`)** on Hugging Face (`https://huggingface.co/ai4bharat/IndicF5`). Terms of Use on card state: *"By using this model, you agree to only clone voices for which you have explicit permission. Unauthorized voice cloning is strictly prohibited."* Built on `F5-TTS` (approx. `1.31 GB` weights, 0.4B params). Requires explicit voice owner consent before cloning. |
+| **Maya 2 Native** *(Optional; skipped on <=4 GB VRAM / Windows)* | `maya-research/maya2-native` | **Apache-2.0** (model weights & inference code). Upstream components: `Qwen3-1.7B-Base` (**Apache-2.0**), `Kyutai Mimi` (**CC-BY-4.0**), `SpeechBrain ECAPA-TDNN` (**Apache-2.0**) | **Yes** (subject to preserving Apache-2.0 & CC-BY-4.0 notices/attribution) | Open (`gated: False`), ~`4.71 GB` / `5.0 GB` BF16 weights (`2.50B` params). Card specifies Linux, Python `3.10–3.12`, NVIDIA CUDA `12.8`, and `9.2–12+ GB VRAM` loading peak (`not` established for Windows or 4 GB VRAM GPUs). |
+| **edge-tts** *(Existing online fallback)* | `rany2/edge-tts` (Python library) -> Microsoft Edge online Read Aloud service | Library: **LGPL-3.0** (`srt.py` MIT); Service: **unofficial Microsoft Read Aloud consumer web endpoint** | **Unclear** (library code is LGPL-3.0, but Microsoft online consumer endpoint TOS forbids unauthorized automated/commercial scraping; use only with awareness of TOS limits) | No local model weights (`0 GB`), requires internet. Not equivalent to a paid Azure Speech commercial API key. Marked **unclear** for guaranteed commercial audio production. |
+| **Piper TTS** *(Existing offline fallback)* | `rhasspy/piper` (**MIT**) / `OHF-Voice/piper1-gpl` (**GPL-3.0**) + user-supplied `.onnx` voices | **Mixed / Per-Voice** (Engine GPL-3.0 / MIT; voice datasets vary—e.g., some Indic voices trace to **CC-BY-NC-SA** corpora like IndicTTS) | **Unclear** (depends on the exact `.onnx` voice `MODEL_CARD`; older academic Indic voices may be Non-Commercial `NC`) | Users must verify each downloaded `.onnx` voice's own `MODEL_CARD` before commercial distribution. |
+| **OS Native Speech** (`System.Speech` / `say` / `espeak-ng`) | Windows SAPI / macOS `say` / `espeak-ng` (**GPL-3.0**) | OS vendor EULA / **GPL-3.0** (`espeak-ng`) | **Unclear** for built-in OS voice redistribution (check OS vendor voice terms); GPL-3.0 for `espeak-ng` invocation | Zero download offline emergency fallback via subprocess. |
+| **IndicXlit** *(Optional transliteration)* | `AI4Bharat/IndicXlit` | **MIT** (*"The IndicXlit code (and models) are released under the MIT License."*) | **Yes** (MIT) | Used only when the optional Hinglish transliteration engine is installed. |
+| **Voxtral TTS** | *Explicitly excluded* | Non-commercial license | **No** — excluded | Do not add or invoke. |
+
+---
+
+## Voice Cloning Compliance Notice
+
+Zero-shot voice cloning (e.g., `IndicF5`) **must only be used with explicit permission from the owner of the reference voice clip**. Do not clone voices of third parties, actors, clients, or public figures without documented consent.
