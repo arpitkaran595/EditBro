@@ -457,3 +457,39 @@ def find_talkcraft_skill_dir() -> Path | None:
         or (USER_HOME / "vendor_sources" / "video-talkcraft" if (USER_HOME / "vendor_sources" / "video-talkcraft" / "SKILL.md").exists() else None)
     )
 
+
+def find_line_art_skill_dir() -> Path | None:
+    """Locate local JDhruv14/line-art-animation skill."""
+    return (
+        find_external_skill_dir("line-art-animation")
+        or (USER_HOME / "vendor_sources" / "line-art-animation" if (USER_HOME / "vendor_sources" / "line-art-animation" / "SKILL.md").exists() else None)
+    )
+
+
+def find_gemini_mcp_command() -> list[str] | None:
+    """Locate RLabs-Inc/gemini-mcp CLI/server entrypoint."""
+    gcli = USER_HOME / "bin" / ("gcli.cmd" if os.name == "nt" else "gcli")
+    if gcli.exists():
+        return [str(gcli)]
+    pkg = find_motion_package("@rlabs-inc/gemini-mcp")
+    node_exe = shutil.which("node")
+    if pkg and (pkg / "dist" / "index.js").exists() and node_exe:
+        return [node_exe, str(pkg / "dist" / "index.js")]
+    return None
+
+
+def find_craft_anything_dir() -> Path | None:
+    """Locate local storytold/craft-anything skill or repository."""
+    return (
+        find_external_skill_dir("craft-anything")
+        or (USER_HOME / "vendor_sources" / "craft-anything" if (USER_HOME / "vendor_sources" / "craft-anything" / "Cargo.toml").exists() else None)
+    )
+
+
+def find_freevideo_dir() -> Path | None:
+    """Locate local FlashML-org/FreeVideo checkout or skill."""
+    vs_dir = USER_HOME / "vendor_sources" / "FreeVideo"
+    if vs_dir.exists():
+        return vs_dir
+    return find_external_skill_dir("freevideo")
+

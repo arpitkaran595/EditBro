@@ -21,6 +21,9 @@ When EditBro invokes external open-source software on your machine, each tool re
 - **anything2explainer (`Vincentwei1021/anything2explainer`) & video-talkcraft (`Vincentwei1021/video-talkcraft`)** — **PolyForm Noncommercial License 1.0.0** (Required Notice: `Copyright (c) 2026 Vincent Wei`, non-commercial toolkit license). EditBro bundles zero files from these repositories; `scripts/motion_suites_bridge.py` routes to locally installed user copies cleanly.
 - **Manim Community Edition** — MIT License.
 - **herk-edit-kit (`nateherkai/herk-edit-kit`) & claude-animated-shorts (`mromidev/claude-animated-shorts`)** — MIT License (note: example AIS brand materials inside upstream `herk-edit-kit` remain property of AI Automation Society).
+- **line-art-animation (`JDhruv14/line-art-animation`) & gemini-mcp (`RLabs-Inc/gemini-mcp`)** — MIT License.
+- **craft-anything (`storytold/craft-anything`)** — Dual-licensed `MIT OR Apache-2.0`.
+- **harness2 (`google-research/harness2`) & FreeVideo (`FlashML-org/FreeVideo`)** — Apache-2.0 License.
 - **librosa** — ISC License.
 - **React Three Rapier (`pmndrs/react-three-rapier`)** & **Rapier (`@dimforge/rapier3d-compat`)** — MIT / Apache-2.0.
 - **FoleyCrafter (OpenMMLab)** — Apache-2.0 License.

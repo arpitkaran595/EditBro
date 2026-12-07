@@ -53,5 +53,10 @@ EditBro builds on open-source standards and acknowledges the pioneering creators
 | **claude-animated-shorts** | `mromidev/claude-animated-shorts` | Vertical 9:16 2D ink-outline cartoon characters in painted 3D Three.js+Remotion worlds (`scripts/motion_suites_bridge.py` external bridge, `MIT`) |
 | **anything2explainer** | `Vincentwei1021/anything2explainer` | Black-canvas Remotion narrated science/tech explainers (`scripts/motion_suites_bridge.py` external runner for locally installed copy; `PolyForm Noncommercial 1.0.0`) |
 | **video-talkcraft** | `Vincentwei1021/video-talkcraft` | Apple-paradigm voice-synced talking-head motion suite & 108 recipe cards (`scripts/motion_suites_bridge.py` external runner for locally installed copy; `PolyForm Noncommercial 1.0.0`) |
+| **line-art-animation** | `JDhruv14/line-art-animation` | Live ink-on-paper SVG walkers, gait solvers, and day/night cycle palettes (`engines/line_art_bridge.js`, `MIT`) |
+| **gemini-mcp** | `RLabs-Inc/gemini-mcp` | Gemini MCP server & `gcli` multimodal research/image/Veo bridge (`scripts/extended_tools_bridge.py`, `MIT`) |
+| **craft-anything** | `storytold/craft-anything` | Clean-room Rust software inspection & rebuild workflow (`scripts/extended_tools_bridge.py`, `MIT OR Apache-2.0`) |
+| **harness2** | `google-research/harness2` | Google Research recursive Propose-Probe-Compose agent harnessing (`scripts/extended_tools_bridge.py`, `Apache-2.0`) |
+| **FreeVideo** | `FlashML-org/FreeVideo` | Local MiniMax H3 Video DeltaNet ComfyUI inference engine (`scripts/extended_tools_bridge.py`, `Apache-2.0`) |
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for underlying open-source engines (`FFmpeg`, `Whisper`, `Remotion`, `HyperFrames`, `Blender`, `Manim`, `Playwright`, `Pillow`, `Edge-TTS`, `Piper`, `Kokoro`) and license notes.

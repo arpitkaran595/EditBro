@@ -29,6 +29,7 @@ import doctor
 import edit_pipeline
 import effects_bridge
 import export_project
+import extended_tools_bridge
 import forma_cad
 import init_project
 import install_skill
@@ -553,8 +554,16 @@ class EditBroSuiteTests(unittest.TestCase):
             "forma_cli", "react_three_rapier", "pixelfx", "video_shotcraft_skill",
             "claude_video_effects_skill", "herk_edit_kit", "claude_animated_shorts_skill",
             "anything2explainer_skill", "video_talkcraft_skill",
+            "line_art_animation", "gemini_mcp", "craft_anything_skill", "freevideo",
         ):
             self.assertIn(key, rep["tools"])
+        self.assertIn("harness2", rep["python_modules"])
+        la_js = (REPO / "engines" / "line_art_bridge.js").read_text(encoding="utf-8")
+        self.assertIn("sampleDayNight", la_js)
+        self.assertIn("computeWalkerPose", la_js)
+        ext_rep = extended_tools_bridge.status_report()
+        for sid in ("gemini-mcp", "craft-anything", "line-art-animation", "harness2", "FreeVideo"):
+            self.assertIn(sid, ext_rep)
 
         # Verify companion suite auto-routing
         routed = motion_suites_bridge.route_suite_from_prompt("make a cartoon 3d story short with bean head characters")

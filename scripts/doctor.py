@@ -24,13 +24,17 @@ from _common import (
     find_animated_shorts_skill_dir,
     find_blender_executable,
     find_browser_executable,
+    find_craft_anything_dir,
     find_effects_skill_dir,
     find_explainer_skill_dir,
     find_external_skill_dir,
     find_ffmpeg_pair,
     find_forma_command,
+    find_freevideo_dir,
+    find_gemini_mcp_command,
     find_hardware_h264_encoder,
     find_herk_kit_dir,
+    find_line_art_skill_dir,
     find_motion_package,
     find_playwright_node_pkg,
     find_talkcraft_skill_dir,
@@ -298,6 +302,7 @@ def collect_report() -> dict:
         "mediapipe": check_python_module(active_py, "mediapipe"),
         "manim": check_python_module(active_py, "manim"),
         "librosa": check_python_module(active_py, "librosa"),
+        "harness2": check_python_module(active_py, "harness2"),
     }
 
     pw_pkg = find_playwright_node_pkg()
@@ -313,6 +318,10 @@ def collect_report() -> dict:
     shorts_skill = find_animated_shorts_skill_dir()
     explainer_skill = find_explainer_skill_dir()
     talkcraft_skill = find_talkcraft_skill_dir()
+    line_art_skill = find_line_art_skill_dir()
+    gemini_mcp_cmd = find_gemini_mcp_command()
+    craft_skill = find_craft_anything_dir()
+    freevideo_dir = find_freevideo_dir()
 
     tools = {
         "python": platform.python_version(),
@@ -333,6 +342,10 @@ def collect_report() -> dict:
         "claude_animated_shorts_skill": str(shorts_skill) if shorts_skill else None,
         "anything2explainer_skill": str(explainer_skill) if explainer_skill else None,
         "video_talkcraft_skill": str(talkcraft_skill) if talkcraft_skill else None,
+        "line_art_animation": str(line_art_skill) if line_art_skill else None,
+        "gemini_mcp": " ".join(gemini_cmd) if (gemini_cmd := gemini_mcp_cmd) else None,
+        "craft_anything_skill": str(craft_skill) if craft_skill else None,
+        "freevideo": str(freevideo_dir) if freevideo_dir else None,
         "browser_headless": browser_exe,
         "blender": find_blender_executable(),
         "after_effects": find_after_effects_executable(),
