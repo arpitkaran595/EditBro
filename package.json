@@ -38,6 +38,7 @@
   },
   "files": [
     "SKILL.md",
+    "assets/",
     "workflows/",
     "modules/",
     "styles/",

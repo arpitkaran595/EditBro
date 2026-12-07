@@ -32,6 +32,7 @@ COPY_ITEMS = [
     "README.md",
     "package.json",
     "contracts",
+    "assets",
     "workflows",
     "modules",
     "styles",

@@ -288,6 +288,10 @@ class EditBroSuiteTests(unittest.TestCase):
     def test_multinle_project_exporter_and_v2_manifest(self) -> None:
         self.assertEqual(_common.get_version(), "3.2.0")
         self.assertIn("engines", install_skill.COPY_ITEMS)
+        self.assertIn("assets", install_skill.COPY_ITEMS)
+        pkg = json.loads((REPO / "package.json").read_text(encoding="utf-8"))
+        self.assertIn("assets/", pkg["files"])
+        self.assertTrue((REPO / "assets" / "sfx_cc0" / "LICENSES.md").exists())
         self.assertTrue((REPO / "engines" / "motion_core.js").exists())
         self.assertTrue((REPO / "engines" / "motion_components.js").exists())
         self.assertTrue((REPO / "engines" / "three_studio.js").exists())

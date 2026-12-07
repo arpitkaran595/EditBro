@@ -70,29 +70,35 @@ Before running any media edit on a new system or project:
 
 **NEVER force the user to type `/commands` (like `/reel`, `/effects`, or `/motion`) or ask them to pick scripts.** Whenever the user writes casually—even a vague line like *"bhai ye video ko motion me edit kro"*, *"make a 3D product showcase"*, *"cut dead air and put captions"*, or *"add orbit behind my head"*—automatically inspect their folder/media, classify intent, infer sensible creative defaults (`--director pro`, style preset, aspect ratio), and run the pipeline end-to-end. In voiceover scripts for promos/demos, **never speak literal `/slash` commands aloud** unless explicitly making a CLI tutorial.
 
-Load **only** the workflow and module files needed for the user's current intent:
+Load **only** the workflow and module files needed for the user's current intent. **Default to EditBro's Built-In Core Studio first**—it works 100% out of the box after `doctor.py --auto-install`. Only call an optional companion bridge if the user explicitly wants that specialized tool and `doctor.py` confirms it is installed locally.
 
-| Command / User Intent | Workflow to Read | Primary Script(s) |
+### Tier 1 — Built-In Core Studio (Works 100% Out of the Box)
+
+| Command / User Intent | Workflow to Read | Primary Built-In Script(s) |
 | :--- | :--- | :--- |
 | First time / check tools / fix setup (`/doctor`) | — | `scripts/doctor.py` |
 | Watch & dissect any video (`/watch`) — scene frames, 0–10s hook, pacing, transcript | `workflows/04-clone-style.md` | `scripts/watch_video.py` |
 | Build or import brand design system (`/brand`) | `workflows/01-brand-system.md` | `scripts/init_project.py` |
 | Edit talking-head video, Reel, Short (`/reel`, `/edit`) | `workflows/02-talking-head-reel.md` | `scripts/silence_cut.py`, `scripts/transcribe.py`, `scripts/subject_matte.py`, `scripts/edit_pipeline.py`, `scripts/storyboard_studio.py` |
-| 56 face-tracked & behind-head talking-head VFX (`orbit`, `spotlight`, `glass-widgets`, `apple-toggles`) | `workflows/02-talking-head-reel.md` | `scripts/effects_bridge.py` (`Vibha-Ramprakash/claude-video-effects` external bridge) |
-| HyperFrames/GSAP showreels, mistake cutting, cartoon 3D story shorts, black-canvas explainers, or Apple voice-synced motion cards | `workflows/03-script-to-video.md` | `scripts/motion_suites_bridge.py` (`herk-edit-kit`, `claude-animated-shorts`, `anything2explainer`, `video-talkcraft`) |
-| Ink-on-paper walking SVG characters, day/night cycles, Gemini MCP (`gcli`), clean-room craft, `harness2`, or local `FreeVideo` | `workflows/03-script-to-video.md` | `engines/line_art_bridge.js`, `scripts/extended_tools_bridge.py` |
-| Free neural / offline TTS, B-roll, 2D motion, 244 pixel effects (`pixelfx`), math (`manim`) | `workflows/03-script-to-video.md` | `scripts/tts_free.py`, `scripts/motion_render.py`, `scripts/manim_render.py`, `engines/pixelfx_bridge.js` |
+| Script-to-video, 60fps UI motion graphics, 12 parametric components, line-art ink walkers & free TTS (`/script`, `/broll`) | `workflows/03-script-to-video.md` | `scripts/tts_free.py`, `scripts/stock_media.py`, `scripts/motion_render.py`, `scripts/frame_render.mjs`, `engines/motion_components.js`, `engines/line_art_bridge.js` |
 | Clone style or 7-layer reverse-engineer (`/clone-style`, `/rea-video`) -> `VIDEO.md` | `workflows/04-clone-style.md` | `scripts/analyze_reference.py` (`--use-rea-video`) |
-| Hybrid Blender / Forma 3D CAD, Rapier physics, Manim & Music Videos (`/3d-short`, `/music-video`) | `workflows/12-music-video-and-3d-shorts.md` | `scripts/forma_cad.py`, `scripts/blender_outro.py`, `scripts/manim_render.py`, `scripts/music_video_prep.py`, `engines/three_studio.js`, `engines/rapier_studio.js` |
+| Three.js 3D motion scenes, procedural 3D, music video beat/lyric cut planner (`/3d-short`, `/music-video`) | `workflows/12-music-video-and-3d-shorts.md` | `engines/three_studio.js`, `scripts/music_video_prep.py` |
 | Long-form documentary / YouTube (`/doc`, `/youtube`) | `workflows/05-longform-documentary.md` | `scripts/transcribe.py`, `scripts/edit_pipeline.py` |
 | Project/app launch video + Behance PNG (`/brag`, `/behance`) | `workflows/06-launch-and-behance.md` | `scripts/behance_builder.py` |
 | Aspect reframe & safe margins (`/reframe`, `/export`) | `workflows/07-reframe-and-delivery.md` | `scripts/reframe_safe.py` |
-| Audio cleanup, Librosa/NumPy beat-sync, SFX, stems, LUFS (`/sound`) | `workflows/08-sound-design.md` | `scripts/sfx_forge.py`, `scripts/beat_sync.py`, `scripts/audio_master.py` |
+| Audio cleanup, beat-sync, 30 real CC0 SFX + DSP, stems, `-14.5 LUFS` (`/sound`) | `workflows/08-sound-design.md` | `assets/sfx_cc0/`, `scripts/sfx_forge.py`, `scripts/beat_sync.py`, `scripts/audio_master.py` |
 | Animated captions styling (`/captions`) | `modules/captions-and-typography.md` | `scripts/edit_pipeline.py` |
 | YouTube thumbnails & Reel covers (`/thumbnail`) | `workflows/09-thumbnails-and-covers.md` | `scripts/thumbnail_gen.py` |
-| Export editable AE / Premiere / Resolve / FCP / CapCut / JianYing / `tweak.html` project (`/export-project`) | `workflows/11-project-export.md` | `scripts/export_project.py`, `scripts/shotcraft_bridge.py` |
+| Export editable AE `.jsx`, Premiere/Resolve XML, FCPXML, CapCut/JianYing & `tweak.html` (`/export-project`) | `workflows/11-project-export.md` | `scripts/export_project.py` |
 | Connect external skill / update EditBro (`/plugin`, `/update`) | `workflows/10-external-plugins-and-updates.md` | `scripts/install_skill.py` |
 | Credits, creator links & help (`/credits`) | `CREDITS.md` | `python scripts/doctor.py --about` |
+
+### Tier 2 — Optional Companion Bridges (Auto-Detected When Installed Separately)
+Never assume these are pre-installed on a fresh machine; check `python scripts/doctor.py` first and fall back to Tier 1 built-in tools seamlessly if absent:
+- **Behind-Head Talking VFX (56 effects):** `scripts/effects_bridge.py` (`Vibha-Ramprakash/claude-video-effects`, PolyForm Noncommercial).
+- **3D CAD / Math / Rigid Physics / Pixel VFX / Blender:** `scripts/forma_cad.py` (`forma`), `scripts/manim_render.py` (`manim`), `engines/rapier_studio.js` (`@react-three/rapier`), `engines/pixelfx_bridge.js` (`pixelfx`), `scripts/blender_outro.py` (`Blender`).
+- **Companion Video Suites & Shot Recipes:** `scripts/motion_suites_bridge.py` (`herk-edit-kit`, `claude-animated-shorts`, `anything2explainer`, `video-talkcraft`), `scripts/shotcraft_bridge.py` (`video-shotcraft` JianYing exporter).
+- **Optional Local AI / Helper Bridges:** `scripts/extended_tools_bridge.py` (`FreeVideo` requiring >=8 GB VRAM, `gemini-mcp`, `craft-anything`, `harness2`).
 
 ### Deep Craft Modules (Read When Designing or Tuning)
 - `modules/captions-and-typography.md` — 7 built-in caption styles + safe-area geometry + Hinglish/multilingual handling.
