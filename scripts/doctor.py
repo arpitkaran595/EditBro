@@ -273,6 +273,15 @@ def auto_install_core(prewarm_whisper: bool = False, install_extras: bool = Fals
                     check=False,
                 )
                 actions.append(f"Attempted install of extended motion packages: {', '.join(missing_js)}")
+            if not find_motion_package("pixelfx"):
+                vendor_dir = USER_HOME / "vendor_sources"
+                vendor_dir.mkdir(parents=True, exist_ok=True)
+                pix_src = vendor_dir / "pixelfx"
+                if not pix_src.exists() and shutil.which("git"):
+                    subprocess.run(["git", "clone", "--depth", "1", "https://github.com/patch-gg/pixelfx.git", str(pix_src)], check=False)
+                if pix_src.exists():
+                    subprocess.run([npm_cmd, "install", "--no-audit", "--no-fund", f"file:{pix_src}"], cwd=str(USER_MOTION_DIR), check=False)
+                    actions.append("Installed pixelfx creative VFX package into motion-runtime")
 
     # 7. Optional Whisper base model pre-warm (~140MB) so first reel transcription runs offline later
     if prewarm_whisper and venv_py and check_python_module(str(venv_py), "faster_whisper"):
@@ -284,6 +293,119 @@ def auto_install_core(prewarm_whisper: bool = False, install_extras: bool = Fals
         )
         if res.returncode == 0:
             actions.append("Pre-cached faster-whisper 'base' model for offline transcription")
+
+    return actions
+
+
+COMPANION_CATALOG: list[dict] = [
+    {"id": "pixelfx", "url": "https://github.com/patch-gg/pixelfx.git", "tier": "permissive", "license": "MIT", "skill_name": "pixelfx"},
+    {"id": "video-shotcraft", "url": "https://github.com/Vincentwei1021/video-shotcraft.git", "tier": "permissive", "license": "Apache-2.0", "skill_name": "video-shotcraft"},
+    {"id": "herk-edit-kit", "url": "https://github.com/nateherkai/herk-edit-kit.git", "tier": "permissive", "license": "MIT", "skill_name": None},
+    {"id": "claude-animated-shorts", "url": "https://github.com/mromidev/claude-animated-shorts.git", "tier": "permissive", "license": "MIT", "skill_name": "claude-animated-shorts"},
+    {"id": "line-art-animation", "url": "https://github.com/JDhruv14/line-art-animation.git", "tier": "permissive", "license": "MIT", "skill_name": "line-art-animation"},
+    {"id": "gemini-mcp", "url": "https://github.com/RLabs-Inc/gemini-mcp.git", "tier": "permissive", "license": "MIT", "skill_name": None},
+    {"id": "craft-anything", "url": "https://github.com/storytold/craft-anything.git", "tier": "permissive", "license": "MIT OR Apache-2.0", "skill_name": "craft-anything"},
+    {"id": "harness2", "url": "https://github.com/google-research/harness2.git", "tier": "permissive", "license": "Apache-2.0", "skill_name": None},
+    {"id": "FreeVideo", "url": "https://github.com/FlashML-org/FreeVideo.git", "tier": "permissive", "license": "Apache-2.0", "skill_name": "freevideo"},
+    {"id": "claude-video-effects", "url": "https://github.com/Vibha-Ramprakash/claude-video-effects.git", "tier": "noncommercial", "license": "PolyForm-Noncommercial-1.0.0", "skill_name": "effects"},
+    {"id": "anything2explainer", "url": "https://github.com/Vincentwei1021/anything2explainer.git", "tier": "noncommercial", "license": "PolyForm-Noncommercial-1.0.0", "skill_name": "anything2explainer"},
+    {"id": "video-talkcraft", "url": "https://github.com/Vincentwei1021/video-talkcraft.git", "tier": "noncommercial", "license": "PolyForm-Noncommercial-1.0.0", "skill_name": "video-talkcraft"},
+    {"id": "forma", "url": "https://github.com/wrong-nebula/forma.git", "tier": "noncommercial", "license": "GPL-3.0-or-later", "skill_name": None},
+]
+
+
+def _detected_agent_skill_roots() -> list[Path]:
+    candidates = [
+        Path.home() / ".gemini/config/skills",
+        Path.home() / ".claude/skills",
+        Path.home() / ".codex/skills",
+        Path.home() / ".cursor/skills",
+        Path.home() / ".agents/skills",
+    ]
+    roots = [p for p in candidates if p.parent.exists()]
+    return roots or [Path.home() / ".agents/skills"]
+
+
+def _copy_skill_tree(src_dir: Path, skill_name: str, roots: list[Path]) -> None:
+    if not (src_dir / "SKILL.md").exists():
+        return
+    for root in roots:
+        dst = root / skill_name
+        dst.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(src_dir, dst, dirs_exist_ok=True, ignore=shutil.ignore_patterns(".git", "node_modules", "__pycache__"))
+
+
+def install_companion_ecosystem(install_permissive: bool = False, install_noncommercial: bool = False) -> list[str]:
+    """Shallow-clone companion tools into ~/.editbro/vendor_sources and wire detected agent skills."""
+    actions: list[str] = []
+    git_exe = shutil.which("git")
+    if not git_exe:
+        return ["Skipped companion repo provisioning (git binary not found on PATH)"]
+
+    vendor_dir = USER_HOME / "vendor_sources"
+    vendor_dir.mkdir(parents=True, exist_ok=True)
+    bin_dir = USER_HOME / "bin"
+    bin_dir.mkdir(parents=True, exist_ok=True)
+    roots = _detected_agent_skill_roots()
+    venv_py = get_venv_python()
+    uv = shutil.which("uv")
+    npm_cmd = shutil.which("npm.cmd" if os.name == "nt" else "npm")
+
+    for spec in COMPANION_CATALOG:
+        if spec["tier"] == "permissive" and not install_permissive:
+            continue
+        if spec["tier"] == "noncommercial" and not install_noncommercial:
+            continue
+
+        dest = vendor_dir / spec["id"]
+        if not dest.exists():
+            res = subprocess.run([git_exe, "clone", "--depth", "1", spec["url"], str(dest)], capture_output=True, text=True, check=False)
+            if res.returncode != 0:
+                actions.append(f"Companion clone skipped ({spec['id']}): git clone returned {res.returncode}")
+                continue
+            actions.append(f"Cloned {spec['id']} ({spec['license']}) -> {dest}")
+
+        # Wire companion skill folders when applicable
+        if spec["id"] == "herk-edit-kit" and (dest / ".claude" / "skills").exists():
+            for sub in (dest / ".claude" / "skills").iterdir():
+                if sub.is_dir() and (sub / "SKILL.md").exists():
+                    _copy_skill_tree(sub, sub.name, roots)
+        elif spec["id"] == "craft-anything" and (dest / "crates" / "setup" / "src" / "skill.md").exists():
+            for root in roots:
+                d = root / "craft-anything"
+                d.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(dest / "crates" / "setup" / "src" / "skill.md", d / "SKILL.md")
+        elif spec["id"] == "FreeVideo":
+            fv_skill = (
+                "---\nname: freevideo\ndescription: Local MiniMax H3 video generation (requires >= 8 GB VRAM NVIDIA GPU or Apple Silicon).\n---\n"
+                f"# FreeVideo (FlashML-org/FreeVideo)\nLocal checkout: `{dest}`\nCheck GPU readiness via `python scripts/extended_tools_bridge.py --status`.\n"
+            )
+            for root in roots:
+                d = root / "freevideo"
+                d.mkdir(parents=True, exist_ok=True)
+                (d / "SKILL.md").write_text(fv_skill, encoding="utf-8")
+        elif spec["skill_name"]:
+            _copy_skill_tree(dest, spec["skill_name"], roots)
+
+        # Tool-specific local runtime hookups
+        if spec["id"] == "harness2" and venv_py and not check_python_module(str(venv_py), "harness2"):
+            subprocess.run(
+                ([uv, "pip", "install", "--python", str(venv_py), "-e", str(dest)] if uv else [str(venv_py), "-m", "pip", "install", "-e", str(dest)]),
+                check=False,
+            )
+        elif spec["id"] == "line-art-animation" and npm_cmd and (dest / "package.json").exists() and not (dest / "node_modules").exists():
+            subprocess.run([npm_cmd, "install", "--no-audit", "--no-fund"], cwd=str(dest), check=False)
+        elif spec["id"] == "gemini-mcp" and npm_cmd and (USER_MOTION_DIR / "package.json").exists():
+            if not find_motion_package("@rlabs-inc/gemini-mcp"):
+                subprocess.run([npm_cmd, "install", "--no-audit", "--no-fund", "@rlabs-inc/gemini-mcp"], cwd=str(USER_MOTION_DIR), check=False)
+            if os.name == "nt":
+                (bin_dir / "gemini-mcp.cmd").write_text(f'@echo off\r\nnode "{USER_MOTION_DIR / "node_modules" / "@rlabs-inc" / "gemini-mcp" / "dist" / "index.js"}" %*\r\n', encoding="utf-8")
+                (bin_dir / "gcli.cmd").write_text(f'@echo off\r\nnode "{USER_MOTION_DIR / "node_modules" / "@rlabs-inc" / "gemini-mcp" / "dist" / "cli.js"}" %*\r\n', encoding="utf-8")
+            else:
+                for bn, jsf in (("gemini-mcp", "index.js"), ("gcli", "cli.js")):
+                    wp = bin_dir / bn
+                    wp.write_text(f'#!/usr/bin/env sh\nexec node "{USER_MOTION_DIR / "node_modules" / "@rlabs-inc" / "gemini-mcp" / "dist" / jsf}" "$@"\n', encoding="utf-8")
+                    wp.chmod(0o755)
 
     return actions
 
@@ -396,6 +518,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="EditBro environment doctor & auto-bootstrap")
     parser.add_argument("--auto-install", action="store_true", help="Install missing free core dependencies into ~/.editbro/venv")
     parser.add_argument("--extras", action="store_true", help="Also install optional librosa, manim, Rapier & PixelFX creative packages")
+    parser.add_argument("--install-companions", action="store_true", help="Clone & wire permissive MIT/Apache companion skills into ~/.editbro/vendor_sources")
+    parser.add_argument("--install-noncommercial", action="store_true", help="Also clone PolyForm Noncommercial / GPL companions (personal/non-commercial use)")
+    parser.add_argument("--full", action="store_true", help="All-in-one permissive setup: --auto-install + --extras + --install-companions + --prewarm-whisper")
     parser.add_argument("--prewarm-whisper", action="store_true", help="Also pre-download faster-whisper 'base' model (~140MB) for offline ASR")
     parser.add_argument("--about", action="store_true", help="Show creator credits and help links")
     parser.add_argument("--json", action="store_true", help="Output machine-readable JSON")
@@ -405,9 +530,16 @@ def main() -> int:
         print_about()
         return 0
 
+    do_core = args.auto_install or args.prewarm_whisper or args.extras or args.full
+    do_extras = args.extras or args.full
+    do_whisper = args.prewarm_whisper or args.full
+    do_comp = args.install_companions or args.full
+
     actions: list[str] = []
-    if args.auto_install or args.prewarm_whisper or args.extras:
-        actions = auto_install_core(prewarm_whisper=args.prewarm_whisper, install_extras=args.extras)
+    if do_core:
+        actions.extend(auto_install_core(prewarm_whisper=do_whisper, install_extras=do_extras))
+    if do_comp or args.install_noncommercial:
+        actions.extend(install_companion_ecosystem(install_permissive=do_comp, install_noncommercial=args.install_noncommercial))
 
     report = collect_report()
     if actions:

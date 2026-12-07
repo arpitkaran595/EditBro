@@ -59,6 +59,44 @@ export function shimmerSweep(t, period = 2.8, offset = 0) {
   return lerp(-45, 145, easeInOut(u));
 }
 
+/** Smooth continuous subtle camera push/breathe so shots never look dead or static. */
+export function microBreathe(t, minScale = 1.0, maxScale = 1.035, speed = 0.45) {
+  const wave = 0.5 - 0.5 * Math.cos(t * speed * Math.PI);
+  return lerp(minScale, maxScale, wave);
+}
+
+/** SaaS Zoom-Cut Matching: seamless velocity punch into/out of a transition cut boundary. */
+export function zoomMatchCut(t, cutTime, windowSec = 0.26, peakScale = 1.18) {
+  const dt = t - cutTime;
+  if (Math.abs(dt) >= windowSec) return 1.0;
+  const p = 1.0 - Math.abs(dt) / Math.max(0.001, windowSec);
+  return lerp(1.0, peakScale, easeInOut(p));
+}
+
+/** Geometric Match-Cut Portal: interpolate bounding card/pill geometry [x, y, w, h, rad] smoothly. */
+export function matchCutPortal(p, fromBox, toBox) {
+  const k = easeInOut(clamp(p));
+  const [x, y, w, h, r] = [0, 1, 2, 3, 4].map((i) => lerp(fromBox[i], toBox[i], k));
+  return {
+    transform: `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`,
+    width: `${w.toFixed(2)}px`,
+    height: `${h.toFixed(2)}px`,
+    borderRadius: `${r.toFixed(2)}px`,
+  };
+}
+
+/** Zero-Spoiler Word-Locked Reveal: strictly hidden until spoken Whisper timestamp targetTime. */
+export function wordReveal(t, targetTime, dur = 0.24) {
+  if (t < targetTime) return { opacity: 0, progress: 0, translateY: 16 };
+  const p = spring(t - targetTime, 15, 0.82);
+  const lin = clamp((t - targetTime) / Math.max(0.05, dur));
+  return {
+    opacity: clamp(lin * 1.15),
+    progress: p,
+    translateY: lerp(16, 0, clamp(p, 0, 1.08)),
+  };
+}
+
 export function rng(seed) {
   let s = seed | 0;
   return () => {

@@ -63,7 +63,8 @@ python scripts/install_skill.py
 python scripts/doctor.py --auto-install
 ```
 
-> **Zero manual setup:** `doctor.py --auto-install` detects your OS, installs Python tools (`Pillow`, `numpy`, `faster-whisper`, `edge-tts`) into an isolated `~/.editbro/venv`, bootstraps `playwright-core` + `three` into `~/.editbro/motion-runtime/`, and caches offline fonts in `~/.editbro/fonts/`.
+> **Zero manual setup:** `doctor.py --auto-install` detects your OS, installs Python tools (`Pillow`, `numpy`, `faster-whisper`, `edge-tts`) into an isolated `~/.editbro/venv`, bootstraps `playwright-core` + `three` into `~/.editbro/motion-runtime/`, and caches offline fonts in `~/.editbro/fonts/`.  
+> **Want the complete creative ecosystem in one shot?** Run `python scripts/doctor.py --full` (adds `librosa`, `manim`, `pixelfx`, `react-three-rapier`, Whisper `base` offline model, plus all permissive MIT/Apache companion skills into `~/.editbro/`). Add `--install-noncommercial` only for personal/non-commercial PolyForm/GPL companions (`claude-video-effects`, `anything2explainer`, `video-talkcraft`, `forma`).
 
 ---
 

@@ -21,7 +21,11 @@ Decodes **30 curated real-world `CC0 1.0` Freesound & Kenney takes** (`assets/sf
 - **Impacts & Risers (`"impact"`, `"riser"`):** `impact_soft.wav`, `impact_cine.wav`, `sub_impact_1..2.wav`, `sub_drop_deep.wav`, `riser_short.wav`, `riser_chromatic.wav` (end risers `30–250 ms` before hero hit)
 - **Companion Skill Bridge:** When `sound-effects` (`Barty-Bart/motion-graphics`) or `real-sound` (`cinetic/earshot`) skills are installed on the machine, EditBro pairs cleanly with their cue/licence QA gates while `sfx_forge.py` + `audio_master.py` run zero-setup on any OS.
 
-## Step 3: Beat-Grid Sync, Restrained SFX Level & Vocal-Pocket Ducking
+## Step 3: Beat-Grid Sync, CC0 Music Bed, Restrained SFX Level & Vocal-Pocket Ducking
+- **Instant Zero-Copyright Backing Track (When User Has No Music File):** Generate a 48 kHz stereo CC0 groove cleanly offline (`tech_house_groove`, `saas_synth_uplift`, `doc_pulse_warm`, `lofi_creator_chill`):
+  ```bash
+  python scripts/music_bed.py --mood tech_house_groove --duration 45 --out "<project>/assets/music.wav"
+  ```
 - **Mix Hierarchy (`VO > Music > SFX`):** Keep SFX restrained (`gain 0.08–0.18` typical, `0.20–0.28` hero drops) and gently ducked under dialogue. Carve `2.5 kHz` (`-2.8 dB`) on the music bus during speech with fast sidechain recovery (`attack=15ms`, `release=165ms`) so dialogue cuts through clearly while beats pump back up energetically in pauses.
 - **Detect Beats Automatically:** Run pure-NumPy onset & BPM analysis before snapping montage cuts:
   ```bash

@@ -36,6 +36,7 @@ import install_skill
 import manim_render
 import motion_render
 import motion_suites_bridge
+import music_bed
 import music_video_prep
 import reframe_safe
 import sfx_forge
@@ -588,12 +589,24 @@ class EditBroSuiteTests(unittest.TestCase):
         # Verify engine bridges exist with expected deterministic exports
         pfx_js = (REPO / "engines" / "pixelfx_bridge.js").read_text(encoding="utf-8")
         rap_js = (REPO / "engines" / "rapier_studio.js").read_text(encoding="utf-8")
+        core_js = (REPO / "engines" / "motion_core.js").read_text(encoding="utf-8")
         self.assertIn("createDeterministicFxPlayer", pfx_js)
         self.assertIn("buildDeterministicPhysicsTimeline", rap_js)
         self.assertIn("dist/rapier.mjs", rap_js)
+        for fn in ("zoomMatchCut", "matchCutPortal", "wordReveal", "microBreathe"):
+            self.assertIn(fn, core_js)
+        self.assertTrue((REPO / "modules" / "saas-explainer-and-scripts.md").exists())
+        cat_ids = {c["id"] for c in doctor.COMPANION_CATALOG}
+        for req_id in ("pixelfx", "video-shotcraft", "herk-edit-kit", "line-art-animation", "FreeVideo", "forma"):
+            self.assertIn(req_id, cat_ids)
 
         with tempfile.TemporaryDirectory() as tmp:
             td = Path(tmp)
+            # Test built-in CC0 background music bed synthesizer
+            bed_wav = music_bed.generate_cc0_music(td / "bed.wav", duration_sec=2.2, mood="tech_house_groove")
+            self.assertTrue(bed_wav.exists())
+            self.assertGreater(bed_wav.stat().st_size, 100000)
+
             # Test JianYing draft export in shotcraft_bridge
             tl_path = td / "timeline.json"
             clip = td / "shot.mp4"

@@ -58,7 +58,7 @@ Before running any media edit on a new system or project:
    ```bash
    python scripts/doctor.py --auto-install
    ```
-   *(Pass `--prewarm-whisper` if the user wants to pre-cache the ~140MB Whisper `base` model for offline transcription right away.)*
+   *(Pass `--prewarm-whisper` to pre-cache the ~140MB Whisper `base` model, `--full` to install core + `librosa`/`manim`/`pixelfx`/`rapier` + all permissive companion skills/tools into `~/.editbro/`, and `--install-noncommercial` only if opting into PolyForm Noncommercial / GPL companions for personal use.)*
    On first contact with a new user, greet them briefly with the **EditBro by Arpit Ak** banner (from `--about`) and let them know they can DM `@i_am__arpittt` on Instagram if they ever get stuck.
 3. **Free-First Always:** Use local `FFmpeg`, `whisper.cpp` / `faster-whisper`, free TTS (`edge-tts` online or Piper/OS speech `--offline`), local CPU human cutouts (`scripts/subject_matte.py` via `mediapipe` for graphics behind speakers), copyright-safe B-roll (`scripts/stock_media.py`), our bundled real-world CC0 SFX kit (`assets/sfx_cc0/`) + stereo studio DSP (`scripts/sfx_forge.py`), pure-NumPy beat detection (`scripts/beat_sync.py`), deterministic 60fps Playwright/Chrome `window.seek(t)` capture (`scripts/frame_render.mjs`), and visual drag-and-drop moodboards (`scripts/storyboard_studio.py`). Only use paid APIs if the user explicitly asks and provides keys.
 4. **Pro Director & Plan-First Visual Gate:** For raw video edits, behave like an experienced creative director by default (`--director pro`: behind-subject text, 50/50 split screens, dynamic push-ins, 7 subtitle animations including `karaoke_box`, `9:16` `688px`/`Poppins Bold 77px` & `4:5` pill defaults, plus dynamic cutaways from EditBro's **12 Built-In Parametric Motion Components**) — **always build `director_plan.json` + interactive `renders/storyboard_studio.html` first** (`--plan-only`) so the user can visually drag/resize/edit/retime layers or download directly before locking final encodes.
@@ -86,7 +86,7 @@ Load **only** the workflow and module files needed for the user's current intent
 | Long-form documentary / YouTube (`/doc`, `/youtube`) | `workflows/05-longform-documentary.md` | `scripts/transcribe.py`, `scripts/edit_pipeline.py` |
 | Project/app launch video + Behance PNG (`/brag`, `/behance`) | `workflows/06-launch-and-behance.md` | `scripts/behance_builder.py` |
 | Aspect reframe & safe margins (`/reframe`, `/export`) | `workflows/07-reframe-and-delivery.md` | `scripts/reframe_safe.py` |
-| Audio cleanup, beat-sync, 30 real CC0 SFX + DSP, stems, `-14.5 LUFS` (`/sound`) | `workflows/08-sound-design.md` | `assets/sfx_cc0/`, `scripts/sfx_forge.py`, `scripts/beat_sync.py`, `scripts/audio_master.py` |
+| Audio cleanup, beat-sync, CC0 music bed, 30 real CC0 SFX + DSP, stems, `-14.5 LUFS` (`/sound`) | `workflows/08-sound-design.md` | `assets/sfx_cc0/`, `scripts/sfx_forge.py`, `scripts/music_bed.py`, `scripts/beat_sync.py`, `scripts/audio_master.py` |
 | Animated captions styling (`/captions`) | `modules/captions-and-typography.md` | `scripts/edit_pipeline.py` |
 | YouTube thumbnails & Reel covers (`/thumbnail`) | `workflows/09-thumbnails-and-covers.md` | `scripts/thumbnail_gen.py` |
 | Export editable AE `.jsx`, Premiere/Resolve XML, FCPXML, CapCut/JianYing & `tweak.html` (`/export-project`) | `workflows/11-project-export.md` | `scripts/export_project.py` |
@@ -104,6 +104,7 @@ Never assume these are pre-installed on a fresh machine; check `python scripts/d
 - `modules/captions-and-typography.md` — 7 built-in caption styles + safe-area geometry + Hinglish/multilingual handling.
 - `modules/color-grading-and-looks.md` — Film looks, FFmpeg filter recipes, OKLCH palettes, Rec.709 color consistency.
 - `modules/motion-and-engines.md` — Choosing between FFmpeg, HTML/Playwright, Remotion, HyperFrames, Manim, and Blender + spring/bezier presets.
+- `modules/saas-explainer-and-scripts.md` — Anti-manual relatable scriptwriting, zero-spoiler Whisper reveals, shape morphs, match cuts & zoom-cut matching.
 - `modules/audio-and-foley-craft.md` — Free voiceover stack, beat-grid snapping, SFX cue sheets, `-14`/`-16 LUFS` mastering.
 - `modules/qa-and-visual-gates.md` — Mandatory approval contact sheets, safe-zone overlay checks, A/V sync & loudness verification.
 
