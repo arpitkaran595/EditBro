@@ -17,6 +17,7 @@ When EditBro invokes external open-source software on your machine, each tool re
 - **HyperFrames** — Check upstream HyperFrames package license and plan terms before commercial use.
 - **Blender** — GNU GPL v3.0.
 - **Forma (`wrong-nebula/forma` / `forma-3d`)** — GNU GPL v3.0-or-later. Invoked strictly via external standalone CLI/MCP (`scripts/forma_cad.py`).
+- **claude-video-effects (`Vibha-Ramprakash/claude-video-effects`)** — **PolyForm Noncommercial License 1.0.0** (Required Notice: `Copyright (c) 2026 Vibha Ramprakash`, strictly non-commercial / personal use unless licensed by `@vibha.in.progress`). EditBro does **not** bundle any files from `claude-video-effects`; `scripts/effects_bridge.py` optionally invokes the user's separately installed local copy via external subprocess.
 - **Manim Community Edition** — MIT License.
 - **librosa** — ISC License.
 - **React Three Rapier (`pmndrs/react-three-rapier`)** & **Rapier (`@dimforge/rapier3d-compat`)** — MIT / Apache-2.0.

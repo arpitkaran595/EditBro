@@ -6,7 +6,7 @@ Pick the right rendering engine for the job—never force Blender for simple tex
 
 | Task Type | Tier 1 (Default Free Local) | Tier 2 (When Installed / Needed) |
 | :--- | :--- | :--- |
-| **Talking-head cuts, reframe, color grade, ASS captions, audio mix** | `FFmpeg` + Python (`scripts/edit_pipeline.py`, `scripts/reframe_safe.py --mode face-track`) | Hardware `h264_nvenc` / `h264_videotoolbox` / `h264_qsv` / `h264_amf` (`find_hardware_h264_encoder`) |
+| **Talking-head cuts, reframe, color grade, behind-head VFX, captions, audio mix** | `FFmpeg` + Python (`scripts/edit_pipeline.py`, `scripts/reframe_safe.py --mode face-track`, `scripts/effects_bridge.py` external `claude-video-effects` bridge) | Hardware `h264_nvenc` / `h264_videotoolbox` / `h264_qsv` / `h264_amf` (`find_hardware_h264_encoder`) |
 | **2D Motion Graphics, UI Cards, Pixel Art VFX, Launch Films** | `engines/motion_core.js` + `engines/pixelfx_bridge.js` (`patch-gg/pixelfx`) + `scripts/frame_render.mjs` (`window.seek(t)` deterministic 60fps capture) | `Remotion` + `video-shotcraft` 124 shot recipe cards (`scripts/shotcraft_bridge.py`) |
 | **Math Equations, CS Algorithms, Animated Graphs** | `Manim` Community Edition (`scripts/manim_render.py`, `manim -qh`) | Deterministic Canvas2D + `engines/motion_core.js` |
 | **3D CAD Modeling, Rigid-Body Physics, Product Orbits** | `Forma` CAD CLI (`scripts/forma_cad.py` -> `.glb`/`.stl`/`.svg`), `engines/rapier_studio.js` (`@react-three/rapier` / `@dimforge/rapier3d-compat`), `engines/three_studio.js` or `Blender` | 2.5D CSS/Canvas Parallax |

@@ -27,6 +27,7 @@ import behance_builder
 import blender_outro
 import doctor
 import edit_pipeline
+import effects_bridge
 import export_project
 import forma_cad
 import init_project
@@ -547,8 +548,17 @@ class EditBroSuiteTests(unittest.TestCase):
         rep = doctor.collect_report()
         self.assertIn("librosa", rep["python_modules"])
         self.assertIn("manim", rep["python_modules"])
-        for key in ("forma_cli", "react_three_rapier", "pixelfx", "video_shotcraft_skill"):
+        for key in ("forma_cli", "react_three_rapier", "pixelfx", "video_shotcraft_skill", "claude_video_effects_skill"):
             self.assertIn(key, rep["tools"])
+
+        # Verify effects_bridge natural-language zero-command matching & local repo detection
+        matched = effects_bridge.match_effects_from_prompt("put a giant word behind my head with orbit and confetti")
+        matched_ids = [m["fx"] for m in matched]
+        self.assertIn("orbit", matched_ids)
+        self.assertIn("backdrop-word", matched_ids)
+        if effects_bridge.locate_effects_repo():
+            fx_list = effects_bridge.list_effects()
+            self.assertGreaterEqual(len(fx_list), 50)
 
         # Verify engine bridges exist with expected deterministic exports
         pfx_js = (REPO / "engines" / "pixelfx_bridge.js").read_text(encoding="utf-8")

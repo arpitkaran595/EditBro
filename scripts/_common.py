@@ -409,3 +409,18 @@ def find_external_skill_dir(skill_name: str) -> Path | None:
             return cand
     return None
 
+
+def find_effects_skill_dir() -> Path | None:
+    """Locate a user-installed Vibha-Ramprakash/claude-video-effects directory."""
+    direct = find_external_skill_dir("effects")
+    if direct and (direct / "scripts" / "fx.py").exists():
+        return direct
+    for cand in (
+        USER_HOME / "vendor_sources" / "claude-video-effects",
+        Path.home() / ".claude/skills/claude-video-effects",
+        Path.home() / ".gemini/config/skills/claude-video-effects",
+    ):
+        if (cand / "scripts" / "fx.py").exists():
+            return cand
+    return None
+

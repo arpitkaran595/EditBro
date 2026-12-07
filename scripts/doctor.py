@@ -23,6 +23,7 @@ from _common import (
     USER_VENV_DIR,
     find_blender_executable,
     find_browser_executable,
+    find_effects_skill_dir,
     find_external_skill_dir,
     find_ffmpeg_pair,
     find_forma_command,
@@ -287,6 +288,7 @@ def collect_report() -> dict:
     py_mods = {
         "pillow": check_python_module(active_py, "PIL"),
         "numpy": check_python_module(active_py, "numpy"),
+        "opencv": check_python_module(active_py, "cv2"),
         "faster_whisper": check_python_module(active_py, "faster_whisper"),
         "edge_tts": check_python_module(active_py, "edge_tts"),
         "mediapipe": check_python_module(active_py, "mediapipe"),
@@ -302,6 +304,7 @@ def collect_report() -> dict:
     rapier_pkg = find_motion_package("@react-three/rapier") or find_motion_package("@dimforge/rapier3d-compat")
     pixelfx_pkg = find_motion_package("pixelfx")
     shotcraft_skill = find_external_skill_dir("video-shotcraft")
+    effects_skill = find_effects_skill_dir()
 
     tools = {
         "python": platform.python_version(),
@@ -317,6 +320,7 @@ def collect_report() -> dict:
         "pixelfx": str(pixelfx_pkg) if pixelfx_pkg else None,
         "forma_cli": " ".join(forma_cmd) if forma_cmd else None,
         "video_shotcraft_skill": str(shotcraft_skill) if shotcraft_skill else None,
+        "claude_video_effects_skill": str(effects_skill) if effects_skill else None,
         "browser_headless": browser_exe,
         "blender": find_blender_executable(),
         "after_effects": find_after_effects_executable(),

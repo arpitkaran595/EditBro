@@ -1,18 +1,16 @@
 ---
 name: editbro
 description: >
-  EditBro by Arpit Ak — Complete free-first, cross-platform AI video editor,
-  motion designer, sound supervisor, thumbnail studio, reference style cloner,
-  video watcher, and agency delivery suite. Use whenever the user asks to watch a
-  video (/watch), edit a video, make a Reel/Short/TikTok, turn a script into
-  60fps motion graphics using built-in parametric components (--component), clone a
-  reference video's style, build a video design system, add animated captions, mix
-  SFX and music to LUFS targets, reframe 16:9/9:16/4:5/1:1 with safe margins,
-  make a YouTube thumbnail, create a /brag launch video, export a Behance
-  long-scroll case study PNG, export editable AE/Premiere/Resolve/FCP projects, or
-  invoke /watch, /edit, /reel, /doc, /script, /broll, /clone-style, /brand,
-  /captions, /reframe, /sound, /thumbnail, /brag, /behance, /export-project,
-  /rea-video, /3d-short, /music-video, /doctor, /update.
+  EditBro by Arpit Ak — Zero-command natural-language AI video editor, motion
+  director, 3D CAD/physics studio, talking-head VFX suite, sound supervisor,
+  thumbnail studio, style cloner, and agency delivery suite. Activates
+  automatically from ANY plain Hinglish, Hindi, or English request (even short
+  or underspecified prompts like "isko motion me edit kro", "add behind-head
+  text", "3D product video banao", "cut boring parts", or "fix audio") without
+  requiring any slash commands—while also supporting /watch, /edit, /reel,
+  /effects, /doc, /script, /broll, /clone-style, /brand, /captions, /reframe,
+  /sound, /thumbnail, /brag, /behance, /export-project, /rea-video, /3d-short,
+  /music-video, /doctor, and /update.
 author: "Arpit Ak (https://arpitkaran595.github.io/arpit-portfolio/)"
 co_creator: "Shubham Sachdeva (https://www.behance.net/shubhamsachdeva6)"
 version: "3.2.0"
@@ -68,9 +66,11 @@ Before running any media edit on a new system or project:
 
 ---
 
-## 4. Command Router (Progressive Disclosure)
+## 4. Zero-Command Auto-Router (Plain Language First)
 
-Load **only** the workflow and module files needed for the user's current task:
+**NEVER force the user to type `/commands` (like `/reel`, `/effects`, or `/motion`) or ask them to pick scripts.** Whenever the user writes casually—even a vague line like *"bhai ye video ko motion me edit kro"*, *"make a 3D product showcase"*, *"cut dead air and put captions"*, or *"add orbit behind my head"*—automatically inspect their folder/media, classify intent, infer sensible creative defaults (`--director pro`, style preset, aspect ratio), and run the pipeline end-to-end. In voiceover scripts for promos/demos, **never speak literal `/slash` commands aloud** unless explicitly making a CLI tutorial.
+
+Load **only** the workflow and module files needed for the user's current intent:
 
 | Command / User Intent | Workflow to Read | Primary Script(s) |
 | :--- | :--- | :--- |
@@ -78,6 +78,7 @@ Load **only** the workflow and module files needed for the user's current task:
 | Watch & dissect any video (`/watch`) — scene frames, 0–10s hook, pacing, transcript | `workflows/04-clone-style.md` | `scripts/watch_video.py` |
 | Build or import brand design system (`/brand`) | `workflows/01-brand-system.md` | `scripts/init_project.py` |
 | Edit talking-head video, Reel, Short (`/reel`, `/edit`) | `workflows/02-talking-head-reel.md` | `scripts/silence_cut.py`, `scripts/transcribe.py`, `scripts/subject_matte.py`, `scripts/edit_pipeline.py`, `scripts/storyboard_studio.py` |
+| 56 face-tracked & behind-head talking-head VFX (`orbit`, `spotlight`, `glass-widgets`, `apple-toggles`) | `workflows/02-talking-head-reel.md` | `scripts/effects_bridge.py` (`Vibha-Ramprakash/claude-video-effects` external bridge) |
 | Free neural / offline TTS, B-roll, 2D motion, 244 pixel effects (`pixelfx`), math (`manim`) | `workflows/03-script-to-video.md` | `scripts/tts_free.py`, `scripts/motion_render.py`, `scripts/manim_render.py`, `engines/pixelfx_bridge.js` |
 | Clone style or 7-layer reverse-engineer (`/clone-style`, `/rea-video`) -> `VIDEO.md` | `workflows/04-clone-style.md` | `scripts/analyze_reference.py` (`--use-rea-video`) |
 | Hybrid Blender / Forma 3D CAD, Rapier physics, Manim & Music Videos (`/3d-short`, `/music-video`) | `workflows/12-music-video-and-3d-shorts.md` | `scripts/forma_cad.py`, `scripts/blender_outro.py`, `scripts/manim_render.py`, `scripts/music_video_prep.py`, `engines/three_studio.js`, `engines/rapier_studio.js` |

@@ -48,5 +48,6 @@ EditBro builds on open-source standards and acknowledges the pioneering creators
 | **librosa** | `librosa/librosa` | MIR tempo, onset-strength & spectral centroid beat tracking in `scripts/beat_sync.py` (`ISC`) |
 | **video-shotcraft** | `Vincentwei1021/video-shotcraft` | 124+ shot recipe cards, beat-synced promo choreography & JianYing/CapCut draft export patterns (`scripts/shotcraft_bridge.py`, `Apache-2.0`) |
 | **forma** | `wrong-nebula/forma` | Pure-Rust headless CAD modeling CLI & B-rep `.glb`/`.stl`/`.png`/`.svg` generator (`scripts/forma_cad.py` external CLI wrapper, `GPL-3.0-or-later`) |
+| **claude-video-effects** | `Vibha-Ramprakash/claude-video-effects` (`@vibha.in.progress`) | 56 face-tracked & behind-your-head talking-head video effects (`scripts/effects_bridge.py` external runner for locally installed copy; `PolyForm Noncommercial 1.0.0`, personal/non-commercial use only) |
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for underlying open-source engines (`FFmpeg`, `Whisper`, `Remotion`, `HyperFrames`, `Blender`, `Manim`, `Playwright`, `Pillow`, `Edge-TTS`, `Piper`, `Kokoro`) and license notes.
