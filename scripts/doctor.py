@@ -21,15 +21,19 @@ from _common import (
     USER_MOTION_DIR,
     USER_STYLES_DIR,
     USER_VENV_DIR,
+    find_animated_shorts_skill_dir,
     find_blender_executable,
     find_browser_executable,
     find_effects_skill_dir,
+    find_explainer_skill_dir,
     find_external_skill_dir,
     find_ffmpeg_pair,
     find_forma_command,
     find_hardware_h264_encoder,
+    find_herk_kit_dir,
     find_motion_package,
     find_playwright_node_pkg,
+    find_talkcraft_skill_dir,
     get_venv_python,
     get_version,
     list_styles,
@@ -305,6 +309,10 @@ def collect_report() -> dict:
     pixelfx_pkg = find_motion_package("pixelfx")
     shotcraft_skill = find_external_skill_dir("video-shotcraft")
     effects_skill = find_effects_skill_dir()
+    herk_kit = find_herk_kit_dir()
+    shorts_skill = find_animated_shorts_skill_dir()
+    explainer_skill = find_explainer_skill_dir()
+    talkcraft_skill = find_talkcraft_skill_dir()
 
     tools = {
         "python": platform.python_version(),
@@ -321,6 +329,10 @@ def collect_report() -> dict:
         "forma_cli": " ".join(forma_cmd) if forma_cmd else None,
         "video_shotcraft_skill": str(shotcraft_skill) if shotcraft_skill else None,
         "claude_video_effects_skill": str(effects_skill) if effects_skill else None,
+        "herk_edit_kit": str(herk_kit) if herk_kit else None,
+        "claude_animated_shorts_skill": str(shorts_skill) if shorts_skill else None,
+        "anything2explainer_skill": str(explainer_skill) if explainer_skill else None,
+        "video_talkcraft_skill": str(talkcraft_skill) if talkcraft_skill else None,
         "browser_headless": browser_exe,
         "blender": find_blender_executable(),
         "after_effects": find_after_effects_executable(),

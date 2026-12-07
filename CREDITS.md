@@ -49,5 +49,9 @@ EditBro builds on open-source standards and acknowledges the pioneering creators
 | **video-shotcraft** | `Vincentwei1021/video-shotcraft` | 124+ shot recipe cards, beat-synced promo choreography & JianYing/CapCut draft export patterns (`scripts/shotcraft_bridge.py`, `Apache-2.0`) |
 | **forma** | `wrong-nebula/forma` | Pure-Rust headless CAD modeling CLI & B-rep `.glb`/`.stl`/`.png`/`.svg` generator (`scripts/forma_cad.py` external CLI wrapper, `GPL-3.0-or-later`) |
 | **claude-video-effects** | `Vibha-Ramprakash/claude-video-effects` (`@vibha.in.progress`) | 56 face-tracked & behind-your-head talking-head video effects (`scripts/effects_bridge.py` external runner for locally installed copy; `PolyForm Noncommercial 1.0.0`, personal/non-commercial use only) |
+| **herk-edit-kit** | `nateherkai/herk-edit-kit` | 15 HyperFrames/GSAP/cut-mistakes editing skills & 406 draft motion cards (`scripts/motion_suites_bridge.py` external bridge, `MIT`) |
+| **claude-animated-shorts** | `mromidev/claude-animated-shorts` | Vertical 9:16 2D ink-outline cartoon characters in painted 3D Three.js+Remotion worlds (`scripts/motion_suites_bridge.py` external bridge, `MIT`) |
+| **anything2explainer** | `Vincentwei1021/anything2explainer` | Black-canvas Remotion narrated science/tech explainers (`scripts/motion_suites_bridge.py` external runner for locally installed copy; `PolyForm Noncommercial 1.0.0`) |
+| **video-talkcraft** | `Vincentwei1021/video-talkcraft` | Apple-paradigm voice-synced talking-head motion suite & 108 recipe cards (`scripts/motion_suites_bridge.py` external runner for locally installed copy; `PolyForm Noncommercial 1.0.0`) |
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for underlying open-source engines (`FFmpeg`, `Whisper`, `Remotion`, `HyperFrames`, `Blender`, `Manim`, `Playwright`, `Pillow`, `Edge-TTS`, `Piper`, `Kokoro`) and license notes.

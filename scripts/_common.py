@@ -424,3 +424,36 @@ def find_effects_skill_dir() -> Path | None:
             return cand
     return None
 
+
+def find_herk_kit_dir() -> Path | None:
+    """Locate local nateherkai/herk-edit-kit checkout or installed skill pack."""
+    for cand in (USER_HOME / "vendor_sources" / "herk-edit-kit",):
+        if (cand / "package.json").exists() and (cand / ".claude" / "skills").exists():
+            return cand
+    return find_external_skill_dir("motion-showreel") or find_external_skill_dir("cut-mistakes")
+
+
+def find_animated_shorts_skill_dir() -> Path | None:
+    """Locate local mromidev/claude-animated-shorts skill."""
+    return (
+        find_external_skill_dir("claude-animated-shorts")
+        or find_external_skill_dir("cartoon-3d-short")
+        or (USER_HOME / "vendor_sources" / "claude-animated-shorts" if (USER_HOME / "vendor_sources" / "claude-animated-shorts" / "SKILL.md").exists() else None)
+    )
+
+
+def find_explainer_skill_dir() -> Path | None:
+    """Locate local Vincentwei1021/anything2explainer skill."""
+    return (
+        find_external_skill_dir("anything2explainer")
+        or (USER_HOME / "vendor_sources" / "anything2explainer" if (USER_HOME / "vendor_sources" / "anything2explainer" / "SKILL.md").exists() else None)
+    )
+
+
+def find_talkcraft_skill_dir() -> Path | None:
+    """Locate local Vincentwei1021/video-talkcraft skill."""
+    return (
+        find_external_skill_dir("video-talkcraft")
+        or (USER_HOME / "vendor_sources" / "video-talkcraft" if (USER_HOME / "vendor_sources" / "video-talkcraft" / "SKILL.md").exists() else None)
+    )
+

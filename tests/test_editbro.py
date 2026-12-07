@@ -34,6 +34,7 @@ import init_project
 import install_skill
 import manim_render
 import motion_render
+import motion_suites_bridge
 import music_video_prep
 import reframe_safe
 import sfx_forge
@@ -548,8 +549,19 @@ class EditBroSuiteTests(unittest.TestCase):
         rep = doctor.collect_report()
         self.assertIn("librosa", rep["python_modules"])
         self.assertIn("manim", rep["python_modules"])
-        for key in ("forma_cli", "react_three_rapier", "pixelfx", "video_shotcraft_skill", "claude_video_effects_skill"):
+        for key in (
+            "forma_cli", "react_three_rapier", "pixelfx", "video_shotcraft_skill",
+            "claude_video_effects_skill", "herk_edit_kit", "claude_animated_shorts_skill",
+            "anything2explainer_skill", "video_talkcraft_skill",
+        ):
             self.assertIn(key, rep["tools"])
+
+        # Verify companion suite auto-routing
+        routed = motion_suites_bridge.route_suite_from_prompt("make a cartoon 3d story short with bean head characters")
+        self.assertTrue(any(m["suite"] == "claude-animated-shorts" for m in routed["matches"]))
+        suite_status = motion_suites_bridge.status_report()
+        for sid in ("herk-edit-kit", "claude-animated-shorts", "anything2explainer", "video-talkcraft"):
+            self.assertIn(sid, suite_status)
 
         # Verify effects_bridge natural-language zero-command matching & local repo detection
         matched = effects_bridge.match_effects_from_prompt("put a giant word behind my head with orbit and confetti")
