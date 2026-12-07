@@ -42,5 +42,11 @@ EditBro builds on open-source standards and acknowledges the pioneering creators
 | **rea-video** | `JuneYaooo/rea-video` (shared via Priyaansh `aansh.ai`) | 7-layer viral breakdown architecture (`VIDEO.md`), shot-level forensics & ethical story-structure cloning (`Apache-2.0`, Copyright 2026 JuneYaooo) |
 | **hybrid-3d-explainer-shorts** | `pandeymynk/hybrid-3d-explainer-shorts` | Hybrid `9:16` Blender 5.x unlit photo-hook, X-ray scanner & animated 3D Subscribe outro workflow (`MIT`) |
 | **3D Studio Physics Inspiration** | `@holcdenis` | Conceptual inspiration for sub-frame camera/DoF shutter averaging, `CubicBezier` camera arcs & weighted object motion curves (`stretch`, `squish`, `jump`, `apart`) |
+| **react-three-rapier** | `pmndrs/react-three-rapier` | Rigid-body physics simulation engine in React Three Fiber / Three.js + Rapier WASM (`engines/rapier_studio.js`, `MIT`) |
+| **manim** | `ManimCommunity/manim` | Mathematical & programmatic theorem animation engine (`scripts/manim_render.py`, `MIT`) |
+| **pixelfx** | `patch-gg/pixelfx` | 244 code-driven pixel art VFX generators + deterministic canvas bridge (`engines/pixelfx_bridge.js`, `MIT`) |
+| **librosa** | `librosa/librosa` | MIR tempo, onset-strength & spectral centroid beat tracking in `scripts/beat_sync.py` (`ISC`) |
+| **video-shotcraft** | `Vincentwei1021/video-shotcraft` | 124+ shot recipe cards, beat-synced promo choreography & JianYing/CapCut draft export patterns (`scripts/shotcraft_bridge.py`, `Apache-2.0`) |
+| **forma** | `wrong-nebula/forma` | Pure-Rust headless CAD modeling CLI & B-rep `.glb`/`.stl`/`.png`/`.svg` generator (`scripts/forma_cad.py` external CLI wrapper, `GPL-3.0-or-later`) |
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for underlying open-source engines (`FFmpeg`, `Whisper`, `Remotion`, `HyperFrames`, `Blender`, `Manim`, `Playwright`, `Pillow`, `Edge-TTS`, `Piper`, `Kokoro`) and license notes.

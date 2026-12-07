@@ -367,3 +367,45 @@ def render_html_screenshot(html_file: Path, png_out: Path, width: int, height: i
         ]
         res = subprocess.run(cmd, capture_output=True, text=True)
         return res.returncode == 0 and png_out.exists()
+
+
+def find_forma_command() -> list[str] | None:
+    """Locate standalone Forma CLI binary or Node WASM entrypoint (~/.editbro/forma)."""
+    exe = shutil.which("forma") or shutil.which("forma-3d")
+    if exe:
+        return [exe]
+    cmd_wrapper = USER_HOME / "bin" / ("forma.cmd" if os.name == "nt" else "forma")
+    if cmd_wrapper.exists():
+        return [str(cmd_wrapper)]
+    wasm_cli = USER_HOME / "forma" / "bin" / "forma.mjs"
+    node_exe = shutil.which("node")
+    if wasm_cli.exists() and node_exe:
+        return [node_exe, str(wasm_cli)]
+    return None
+
+
+def find_motion_package(pkg_name: str) -> Path | None:
+    """Locate an npm package inside ~/.editbro/motion-runtime or repo node_modules."""
+    parts = [p for p in pkg_name.split("/") if p]
+    for base in (USER_MOTION_DIR / "node_modules", REPO_ROOT / "node_modules"):
+        cand = base.joinpath(*parts)
+        if cand.exists():
+            return cand
+    return None
+
+
+def find_external_skill_dir(skill_name: str) -> Path | None:
+    """Locate an installed companion skill folder across supported agent roots."""
+    roots = (
+        Path.home() / ".gemini/config/skills",
+        Path.home() / ".claude/skills",
+        Path.home() / ".codex/skills",
+        Path.home() / ".cursor/skills",
+        Path.home() / ".agents/skills",
+    )
+    for r in roots:
+        cand = r / skill_name
+        if (cand / "SKILL.md").exists():
+            return cand
+    return None
+

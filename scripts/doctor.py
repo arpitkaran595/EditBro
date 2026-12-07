@@ -23,8 +23,11 @@ from _common import (
     USER_VENV_DIR,
     find_blender_executable,
     find_browser_executable,
+    find_external_skill_dir,
     find_ffmpeg_pair,
+    find_forma_command,
     find_hardware_h264_encoder,
+    find_motion_package,
     find_playwright_node_pkg,
     get_venv_python,
     get_version,
@@ -98,7 +101,7 @@ def _write_local_fonts_css() -> None:
         (USER_FONTS_DIR / "fonts.css").write_text("\n".join(rules) + "\n", encoding="utf-8")
 
 
-def auto_install_core(prewarm_whisper: bool = False) -> list[str]:
+def auto_install_core(prewarm_whisper: bool = False, install_extras: bool = False) -> list[str]:
     actions: list[str] = []
     USER_HOME.mkdir(parents=True, exist_ok=True)
     USER_STYLES_DIR.mkdir(parents=True, exist_ok=True)
@@ -242,7 +245,27 @@ def auto_install_core(prewarm_whisper: bool = False) -> list[str]:
         except Exception:
             pass
 
-    # 6. Optional Whisper base model pre-warm (~140MB) so first reel transcription runs offline later
+    # 6. Optional extended creative stack (librosa, manim, rapier, pixelfx, esbuild)
+    if install_extras:
+        if venv_py:
+            extra_py = [pkg for pkg, mod in (("librosa", "librosa"), ("manim", "manim")) if not check_python_module(str(venv_py), mod)]
+            if extra_py:
+                subprocess.run(
+                    ([uv, "pip", "install", "--python", str(venv_py), *extra_py] if uv else [str(venv_py), "-m", "pip", "install", *extra_py]),
+                    check=False,
+                )
+                actions.append(f"Attempted install of extended Python modules: {', '.join(extra_py)}")
+        if npm_cmd and (USER_MOTION_DIR / "package.json").exists():
+            missing_js = [p for p in ("@react-three/rapier", "@dimforge/rapier3d-compat", "esbuild") if not find_motion_package(p)]
+            if missing_js:
+                subprocess.run(
+                    [npm_cmd, "install", "--no-audit", "--no-fund", "react", "react-dom", "@react-three/fiber", *missing_js],
+                    cwd=str(USER_MOTION_DIR),
+                    check=False,
+                )
+                actions.append(f"Attempted install of extended motion packages: {', '.join(missing_js)}")
+
+    # 7. Optional Whisper base model pre-warm (~140MB) so first reel transcription runs offline later
     if prewarm_whisper and venv_py and check_python_module(str(venv_py), "faster_whisper"):
         res = subprocess.run(
             [str(venv_py), "-c", "from faster_whisper import WhisperModel; WhisperModel('base', device='cpu', compute_type='int8')"],
@@ -268,12 +291,17 @@ def collect_report() -> dict:
         "edge_tts": check_python_module(active_py, "edge_tts"),
         "mediapipe": check_python_module(active_py, "mediapipe"),
         "manim": check_python_module(active_py, "manim"),
+        "librosa": check_python_module(active_py, "librosa"),
     }
 
     pw_pkg = find_playwright_node_pkg()
     hw_enc = find_hardware_h264_encoder(ffmpeg)[0] if ffmpeg else None
     browser_exe = find_browser_executable()
     node_exe = shutil.which("node")
+    forma_cmd = find_forma_command()
+    rapier_pkg = find_motion_package("@react-three/rapier") or find_motion_package("@dimforge/rapier3d-compat")
+    pixelfx_pkg = find_motion_package("pixelfx")
+    shotcraft_skill = find_external_skill_dir("video-shotcraft")
 
     tools = {
         "python": platform.python_version(),
@@ -285,6 +313,10 @@ def collect_report() -> dict:
         "node": node_exe,
         "npx": shutil.which("npx.cmd" if os.name == "nt" else "npx"),
         "playwright_runtime": str(pw_pkg) if pw_pkg else None,
+        "react_three_rapier": str(rapier_pkg) if rapier_pkg else None,
+        "pixelfx": str(pixelfx_pkg) if pixelfx_pkg else None,
+        "forma_cli": " ".join(forma_cmd) if forma_cmd else None,
+        "video_shotcraft_skill": str(shotcraft_skill) if shotcraft_skill else None,
         "browser_headless": browser_exe,
         "blender": find_blender_executable(),
         "after_effects": find_after_effects_executable(),
@@ -334,6 +366,7 @@ def print_about() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description="EditBro environment doctor & auto-bootstrap")
     parser.add_argument("--auto-install", action="store_true", help="Install missing free core dependencies into ~/.editbro/venv")
+    parser.add_argument("--extras", action="store_true", help="Also install optional librosa, manim, Rapier & PixelFX creative packages")
     parser.add_argument("--prewarm-whisper", action="store_true", help="Also pre-download faster-whisper 'base' model (~140MB) for offline ASR")
     parser.add_argument("--about", action="store_true", help="Show creator credits and help links")
     parser.add_argument("--json", action="store_true", help="Output machine-readable JSON")
@@ -344,8 +377,8 @@ def main() -> int:
         return 0
 
     actions: list[str] = []
-    if args.auto_install or args.prewarm_whisper:
-        actions = auto_install_core(prewarm_whisper=args.prewarm_whisper)
+    if args.auto_install or args.prewarm_whisper or args.extras:
+        actions = auto_install_core(prewarm_whisper=args.prewarm_whisper, install_extras=args.extras)
 
     report = collect_report()
     if actions:

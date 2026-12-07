@@ -16,10 +16,13 @@ When EditBro invokes external open-source software on your machine, each tool re
 - **Remotion** — Remotion License (free for individuals and qualifying small teams; check https://www.remotion.dev/license for enterprise/team thresholds).
 - **HyperFrames** — Check upstream HyperFrames package license and plan terms before commercial use.
 - **Blender** — GNU GPL v3.0.
+- **Forma (`wrong-nebula/forma` / `forma-3d`)** — GNU GPL v3.0-or-later. Invoked strictly via external standalone CLI/MCP (`scripts/forma_cad.py`).
 - **Manim Community Edition** — MIT License.
+- **librosa** — ISC License.
+- **React Three Rapier (`pmndrs/react-three-rapier`)** & **Rapier (`@dimforge/rapier3d-compat`)** — MIT / Apache-2.0.
 - **FoleyCrafter (OpenMMLab)** — Apache-2.0 License.
 - **yt-dlp** — Unlicense (optional URL downloader for `/watch`).
-- **Companion MIT & Apache-2.0 Skill Inspirations:** `taoufik123-collab/claude-watch` (MIT), `bradautomates/claude-video` (MIT), `bangtutorial/bang-motion` (MIT), `CK42BB/vox-explainer-skill` (MIT), `Alisa0808/vox-director` (MIT), `alchaincyf/huashu-art-motion` (MIT), `cloveric/claude-drawing-skill` (MIT), `pandeymynk/hybrid-3d-explainer-shorts` (MIT), and `JuneYaooo/rea-video` (`Apache-2.0 License`, NOTICE: Copyright 2026 JuneYaooo).
+- **Companion MIT & Apache-2.0 Skill Inspirations:** `taoufik123-collab/claude-watch` (MIT), `bradautomates/claude-video` (MIT), `bangtutorial/bang-motion` (MIT), `CK42BB/vox-explainer-skill` (MIT), `Alisa0808/vox-director` (MIT), `alchaincyf/huashu-art-motion` (MIT), `cloveric/claude-drawing-skill` (MIT), `pandeymynk/hybrid-3d-explainer-shorts` (MIT), `patch-gg/pixelfx` (MIT), `Vincentwei1021/video-shotcraft` (Apache-2.0), and `JuneYaooo/rea-video` (`Apache-2.0 License`, NOTICE: Copyright 2026 JuneYaooo).
 
 ## Style Profiles & Trademarks
 

@@ -28,12 +28,15 @@ import blender_outro
 import doctor
 import edit_pipeline
 import export_project
+import forma_cad
 import init_project
 import install_skill
+import manim_render
 import motion_render
 import music_video_prep
 import reframe_safe
 import sfx_forge
+import shotcraft_bridge
 import silence_cut
 import stock_media
 import storyboard_studio
@@ -537,6 +540,55 @@ class EditBroSuiteTests(unittest.TestCase):
             reframe_safe.compress_to_max_mb(clip, capped, 5.0)
             self.assertTrue(capped.exists())
             self.assertLess(capped.stat().st_size, 5 * 1024 * 1024)
+
+    def test_extended_integrations_librosa_forma_manim_shotcraft_pixelfx_rapier(self) -> None:
+        ffmpeg, _ = _common.find_ffmpeg_pair()
+        self.assertIsNotNone(ffmpeg)
+        rep = doctor.collect_report()
+        self.assertIn("librosa", rep["python_modules"])
+        self.assertIn("manim", rep["python_modules"])
+        for key in ("forma_cli", "react_three_rapier", "pixelfx", "video_shotcraft_skill"):
+            self.assertIn(key, rep["tools"])
+
+        # Verify engine bridges exist with expected deterministic exports
+        pfx_js = (REPO / "engines" / "pixelfx_bridge.js").read_text(encoding="utf-8")
+        rap_js = (REPO / "engines" / "rapier_studio.js").read_text(encoding="utf-8")
+        self.assertIn("createDeterministicFxPlayer", pfx_js)
+        self.assertIn("buildDeterministicPhysicsTimeline", rap_js)
+        self.assertIn("dist/rapier.mjs", rap_js)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            # Test JianYing draft export in shotcraft_bridge
+            tl_path = td / "timeline.json"
+            clip = td / "shot.mp4"
+            subprocess.run(
+                [ffmpeg, "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=#111318:s=320x180:d=1.0:r=30", "-c:v", "libx264", "-pix_fmt", "yuv420p", str(clip)],
+                check=True,
+            )
+            tl_path.write_text(json.dumps({
+                "project_name": "TestDraft",
+                "duration_sec": 1.0,
+                "fps": 30,
+                "resolution": {"width": 1920, "height": 1080},
+                "tracks": {
+                    "cuts": [{"id": "c1", "path": str(clip), "in_sec": 0.0, "out_sec": 1.0, "duration_sec": 1.0}],
+                    "music": [], "sfx": [],
+                    "captions": [{"start": 0.1, "end": 0.9, "text": "Hello"}],
+                },
+            }), encoding="utf-8")
+            draft = shotcraft_bridge.export_jianying_draft(tl_path, td / "jy_draft")
+            self.assertTrue((draft / "draft_content.json").exists())
+            self.assertTrue((draft / "Resources" / "shot.mp4").exists())
+
+            # Test Forma CAD eval if installed on host
+            if _common.find_forma_command():
+                glb = td / "gear.glb"
+                png = td / "gear.png"
+                out_log = forma_cad.eval_forma('g = gear(12, module=0.2, h=0.4)', out_model=glb, render_png=png, size=256)
+                self.assertIn("OK", out_log)
+                self.assertTrue(glb.exists())
+                self.assertTrue(png.exists())
 
 
 if __name__ == "__main__":

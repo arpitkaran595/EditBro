@@ -96,6 +96,10 @@ const MIME = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.svg': 'image/svg+xml',
+  '.glb': 'model/gltf-binary',
+  '.gltf': 'model/gltf+json',
+  '.bin': 'application/octet-stream',
+  '.wasm': 'application/wasm',
 };
 
 const server = http.createServer((req, res) => {
@@ -106,7 +110,7 @@ const server = http.createServer((req, res) => {
   } else if (reqPath.startsWith('/__editbro_fonts__/')) {
     filePath = path.join(userFontsDir, path.normalize(reqPath.slice('/__editbro_fonts__/'.length)).replace(/^(\.\.[/\\])+/, ''));
   } else if (reqPath.startsWith('/__editbro_runtime__/')) {
-    filePath = path.join(path.dirname(path.dirname(path.dirname(pwEntry))), path.normalize(reqPath.slice('/__editbro_runtime__/'.length)).replace(/^(\.\.[/\\])+/, ''));
+    filePath = path.join(path.dirname(path.dirname(pwEntry)), path.normalize(reqPath.slice('/__editbro_runtime__/'.length)).replace(/^(\.\.[/\\])+/, ''));
   } else {
     const safePath = path.normalize(reqPath).replace(/^(\.\.[/\\])+/, '');
     filePath = path.join(serveRoot, safePath === '/' ? htmlRel : safePath);

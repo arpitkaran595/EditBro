@@ -78,16 +78,16 @@ Load **only** the workflow and module files needed for the user's current task:
 | Watch & dissect any video (`/watch`) — scene frames, 0–10s hook, pacing, transcript | `workflows/04-clone-style.md` | `scripts/watch_video.py` |
 | Build or import brand design system (`/brand`) | `workflows/01-brand-system.md` | `scripts/init_project.py` |
 | Edit talking-head video, Reel, Short (`/reel`, `/edit`) | `workflows/02-talking-head-reel.md` | `scripts/silence_cut.py`, `scripts/transcribe.py`, `scripts/subject_matte.py`, `scripts/edit_pipeline.py`, `scripts/storyboard_studio.py` |
-| Script/idea only — no raw video (`/script`, `/broll`) | `workflows/03-script-to-video.md` | `scripts/tts_free.py`, `scripts/stock_media.py`, `scripts/motion_render.py`, `scripts/audio_master.py`, `scripts/sfx_forge.py` |
+| Free neural / offline TTS, B-roll, 2D motion, 244 pixel effects (`pixelfx`), math (`manim`) | `workflows/03-script-to-video.md` | `scripts/tts_free.py`, `scripts/motion_render.py`, `scripts/manim_render.py`, `engines/pixelfx_bridge.js` |
 | Clone style or 7-layer reverse-engineer (`/clone-style`, `/rea-video`) -> `VIDEO.md` | `workflows/04-clone-style.md` | `scripts/analyze_reference.py` (`--use-rea-video`) |
-| Hybrid Blender 3D Shorts & Music Videos (`/3d-short`, `/music-video`) | `workflows/12-music-video-and-3d-shorts.md` | `scripts/blender_outro.py`, `scripts/music_video_prep.py`, `engines/three_studio.js` |
+| Hybrid Blender / Forma 3D CAD, Rapier physics, Manim & Music Videos (`/3d-short`, `/music-video`) | `workflows/12-music-video-and-3d-shorts.md` | `scripts/forma_cad.py`, `scripts/blender_outro.py`, `scripts/manim_render.py`, `scripts/music_video_prep.py`, `engines/three_studio.js`, `engines/rapier_studio.js` |
 | Long-form documentary / YouTube (`/doc`, `/youtube`) | `workflows/05-longform-documentary.md` | `scripts/transcribe.py`, `scripts/edit_pipeline.py` |
 | Project/app launch video + Behance PNG (`/brag`, `/behance`) | `workflows/06-launch-and-behance.md` | `scripts/behance_builder.py` |
 | Aspect reframe & safe margins (`/reframe`, `/export`) | `workflows/07-reframe-and-delivery.md` | `scripts/reframe_safe.py` |
-| Audio cleanup, beat-sync, SFX, stems, LUFS (`/sound`) | `workflows/08-sound-design.md` | `scripts/sfx_forge.py`, `scripts/beat_sync.py`, `scripts/audio_master.py` |
+| Audio cleanup, Librosa/NumPy beat-sync, SFX, stems, LUFS (`/sound`) | `workflows/08-sound-design.md` | `scripts/sfx_forge.py`, `scripts/beat_sync.py`, `scripts/audio_master.py` |
 | Animated captions styling (`/captions`) | `modules/captions-and-typography.md` | `scripts/edit_pipeline.py` |
 | YouTube thumbnails & Reel covers (`/thumbnail`) | `workflows/09-thumbnails-and-covers.md` | `scripts/thumbnail_gen.py` |
-| Export editable AE / Premiere / Resolve / FCP / `tweak.html` project (`/export-project`) | `workflows/11-project-export.md` | `scripts/export_project.py` |
+| Export editable AE / Premiere / Resolve / FCP / CapCut / JianYing / `tweak.html` project (`/export-project`) | `workflows/11-project-export.md` | `scripts/export_project.py`, `scripts/shotcraft_bridge.py` |
 | Connect external skill / update EditBro (`/plugin`, `/update`) | `workflows/10-external-plugins-and-updates.md` | `scripts/install_skill.py` |
 | Credits, creator links & help (`/credits`) | `CREDITS.md` | `python scripts/doctor.py --about` |
 
