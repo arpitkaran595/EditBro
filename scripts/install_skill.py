@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import CREDITS, REPO_ROOT, USER_HOME, USER_STYLES_DIR, get_version
+from _common import CREDITS, REPO_ROOT, USER_HOME, USER_STYLES_DIR, check_onboarding_state, get_version
 
 AGENT_SKILL_DIRS = {
     "antigravity": Path.home() / ".gemini/config/skills/editbro",
@@ -96,12 +96,15 @@ def main() -> int:
         sync_skill_to_target(dest)
         installed.append(f"{t}: {dest}")
 
+    onboard = check_onboarding_state()
     print(json.dumps({
         "name": f"EditBro v{get_version()} by {CREDITS['creator']['name']}",
         "co_creator": CREDITS["co_creator"]["name"],
         "custom_styles_preserved": str(USER_STYLES_DIR),
         "update": update_info,
         "installed": installed,
+        "onboarding_state": onboard["state"],
+        "suggested_prompts": onboard.get("suggested_prompts", []),
     }, indent=2))
     return 0
 

@@ -21,6 +21,7 @@ from _common import (
     USER_MOTION_DIR,
     USER_STYLES_DIR,
     USER_VENV_DIR,
+    check_onboarding_state,
     find_animated_shorts_skill_dir,
     find_blender_executable,
     find_browser_executable,
@@ -499,6 +500,7 @@ def collect_report() -> dict:
         "python_modules": py_mods,
         "fonts_cached": fonts_cached,
         "styles_available": list_styles(),
+        "onboarding": check_onboarding_state(),
     }
 
 
@@ -565,6 +567,10 @@ def main() -> int:
             print("Bootstrap   :")
             for a in actions:
                 print(f"  * {a}")
+        ob = report.get("onboarding") or {}
+        if ob.get("suggested_prompts"):
+            print("Next Step   :")
+            print(f"  State: {ob.get('state')} — try asking in chat: " + " | ".join(f'\"{p}\"' for p in ob["suggested_prompts"]))
     return 0 if report["core_ready"] else 1
 
 

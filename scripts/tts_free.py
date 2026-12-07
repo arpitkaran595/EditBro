@@ -174,6 +174,53 @@ def synthesize_offline(text: str, out_wav: Path, rate: str = "+0%", piper_model:
                 p.unlink()
 
 
+def generate_voiceover(
+    text: str,
+    out_wav: Path,
+    lang: str = "en",
+    voice: str | None = None,
+    rate: str = "+0%",
+    offline: bool = False,
+    piper_model: Path | None = None,
+) -> dict:
+    """Synthesize speech WAV + SRT + word timings with automatic offline fallback."""
+    out_wav = Path(out_wav).resolve()
+    out_wav.parent.mkdir(parents=True, exist_ok=True)
+    chosen_voice = voice or DEFAULT_VOICES.get(lang.lower(), "en-US-AndrewNeural")
+
+    tmp_mp3 = out_wav.with_suffix(".tmp.mp3")
+    srt_path = out_wav.with_suffix(".srt")
+    words_path = out_wav.with_suffix(".words.json")
+    engine_label = f"edge-tts:{chosen_voice}"
+    words_data: dict | None = None
+
+    if not offline:
+        try:
+            synthesize_edge_tts(text, chosen_voice, tmp_mp3, srt_path, rate)
+            mp3_to_wav(tmp_mp3, out_wav)
+            words_data = srt_to_words_json(srt_path)
+        except Exception:
+            words_data = None
+        finally:
+            if tmp_mp3.exists():
+                tmp_mp3.unlink()
+
+    if words_data is None:
+        engine_label = synthesize_offline(text, out_wav, rate=rate, piper_model=piper_model)
+        words_data = estimate_words_json_from_wav(text, out_wav, srt_path)
+
+    words_path.write_text(json.dumps(words_data, indent=2, ensure_ascii=False), encoding="utf-8")
+    return {
+        "status": "ok",
+        "engine": engine_label,
+        "voice": chosen_voice,
+        "wav": str(out_wav),
+        "srt": str(srt_path),
+        "words_json": str(words_path),
+        "words": words_data.get("words", []),
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Free neural voiceover synthesis + word timing (Edge-TTS + Offline fallback)")
     src = parser.add_mutually_exclusive_group(required=True)
@@ -188,35 +235,16 @@ def main() -> int:
     args = parser.parse_args()
 
     text = args.text if args.text else Path(args.text_file).read_text(encoding="utf-8").strip()
-    out_wav = Path(args.out).resolve()
-    out_wav.parent.mkdir(parents=True, exist_ok=True)
-    voice = args.voice or DEFAULT_VOICES.get(args.lang.lower(), "en-US-AndrewNeural")
-
-    tmp_mp3 = out_wav.with_suffix(".tmp.mp3")
-    srt_path = out_wav.with_suffix(".srt")
-    words_path = out_wav.with_suffix(".words.json")
-    engine_label = f"edge-tts:{voice}"
-    words_data: dict | None = None
-
-    if not args.offline:
-        try:
-            synthesize_edge_tts(text, voice, tmp_mp3, srt_path, args.rate)
-            mp3_to_wav(tmp_mp3, out_wav)
-            words_data = srt_to_words_json(srt_path)
-        except Exception:
-            words_data = None
-        finally:
-            if tmp_mp3.exists():
-                tmp_mp3.unlink()
-
-    if words_data is None:
-        engine_label = synthesize_offline(
-            text, out_wav, rate=args.rate, piper_model=Path(args.piper_model).resolve() if args.piper_model else None
-        )
-        words_data = estimate_words_json_from_wav(text, out_wav, srt_path)
-
-    words_path.write_text(json.dumps(words_data, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(json.dumps({"status": "ok", "engine": engine_label, "voice": voice, "wav": str(out_wav), "srt": str(srt_path), "words_json": str(words_path)}, indent=2))
+    res = generate_voiceover(
+        text,
+        Path(args.out),
+        lang=args.lang,
+        voice=args.voice,
+        rate=args.rate,
+        offline=args.offline,
+        piper_model=Path(args.piper_model).resolve() if args.piper_model else None,
+    )
+    print(json.dumps({k: v for k, v in res.items() if k != "words"}, indent=2))
     return 0
 
 

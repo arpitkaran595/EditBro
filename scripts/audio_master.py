@@ -196,7 +196,7 @@ def mix_and_master(
     for ci, cue in enumerate(cues):
         sf_path = Path(cue["path"])
         gain = float(cue.get("gain", 0.16))
-        ts_ms = max(0, int(round(float(cue.get("time_sec", 0.0)) * 1000)))
+        ts_ms = max(0, int(round(float(cue.get("time_sec", cue.get("at_sec", 0.0))) * 1000)))
         inputs.extend(["-i", str(sf_path)])
         lbl = f"[sx{ci}]"
         chains.append(
@@ -271,8 +271,6 @@ def mix_and_master(
                     check=True,
                 )
             exported_stems["music"] = str(m_stem)
-    if ducked_music_tmp is not None and ducked_music_tmp.exists():
-        ducked_music_tmp.unlink(missing_ok=True)
 
         if cues:
             s_stem = stems_dir / "stem_sfx.wav"
@@ -280,7 +278,7 @@ def mix_and_master(
             s_chains: list[str] = []
             s_lbls: list[str] = []
             for ci, cue in enumerate(cues):
-                ts_ms = max(0, int(round(float(cue.get("time_sec", 0.0)) * 1000)))
+                ts_ms = max(0, int(round(float(cue.get("time_sec", cue.get("at_sec", 0.0))) * 1000)))
                 gain = float(cue.get("gain", 0.16))
                 s_inputs.extend(["-i", str(cue["path"])])
                 s_chains.append(f"[{ci}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={gain:.2f},adelay={ts_ms}|{ts_ms},apad=whole_dur={duration:.3f}[sf{ci}]")
@@ -291,6 +289,9 @@ def mix_and_master(
                 check=True,
             )
             exported_stems["sfx"] = str(s_stem)
+
+    if ducked_music_tmp is not None and ducked_music_tmp.exists():
+        ducked_music_tmp.unlink(missing_ok=True)
 
     loud = measure_loudness(out_mp4)
     return {

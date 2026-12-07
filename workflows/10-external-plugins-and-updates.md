@@ -31,4 +31,12 @@ To update EditBro cleanly to the latest GitHub release:
   ```bash
   python scripts/doctor.py
   ```
-Check `VERSION` and `CHANGELOG.md` and summarize newly added styles/workflows for the user.
+- **Context-Aware Personalized Update Video:**
+  Whenever `doctor.py` or `install_skill.py --update` reports `onboarding_state: "updated"`, immediately invite the user to ask: **"Show me what's changed"** or **"What is this update for?"**.
+  When they ask:
+  1. Read `~/.editbro/profile.json` + their current chat/editing context (recent videos, Reels, styles, or pain points you've already worked on together) + `CHANGELOG.md` delta.
+  2. Render a personalized `"What's Changed For YOU"` demo video tailored to their name, niche, and actual editing use case:
+     ```bash
+     python scripts/onboarding_demo.py --mode update --context "<summary of user's ongoing edits>" --out "<project>/deliverables/editbro_update_for_you.mp4"
+     ```
+  Show them clearly how the newly added skills/tricks upgrade the exact videos they are making!

@@ -38,6 +38,7 @@ import motion_render
 import motion_suites_bridge
 import music_bed
 import music_video_prep
+import onboarding_demo
 import reframe_safe
 import sfx_forge
 import shotcraft_bridge
@@ -287,7 +288,7 @@ class EditBroSuiteTests(unittest.TestCase):
         self.assertTrue(converted["words"][0]["word"].isascii())
 
     def test_multinle_project_exporter_and_v2_manifest(self) -> None:
-        self.assertEqual(_common.get_version(), "3.2.0")
+        self.assertEqual(_common.get_version(), "3.3.0")
         self.assertIn("engines", install_skill.COPY_ITEMS)
         self.assertIn("assets", install_skill.COPY_ITEMS)
         pkg = json.loads((REPO / "package.json").read_text(encoding="utf-8"))
@@ -637,6 +638,49 @@ class EditBroSuiteTests(unittest.TestCase):
                 self.assertIn("OK", out_log)
                 self.assertTrue(glb.exists())
                 self.assertTrue(png.exists())
+
+    def test_personalized_onboarding_and_context_update_demo(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            fake_profile = td / "profile.json"
+            with mock.patch.object(_common, "USER_PROFILE_PATH", fake_profile):
+                fresh = _common.check_onboarding_state()
+                self.assertEqual(fresh["state"], "fresh_install")
+                self.assertIn("Show me what is EditBro", fresh["suggested_prompts"])
+
+                welcome = onboarding_demo.build_welcome_payload(
+                    "Rohan", "Talking-Head Instagram Reels", "manual pause cutting and captions", lang="hinglish"
+                )
+                self.assertIn("Rohan", welcome["script"])
+                self.assertEqual(welcome["niche_key"], "reels")
+
+                # Render real personalized welcome MP4 using offline TTS + Chromium + audio_master
+                out_mp4 = td / "rohan_welcome.mp4"
+                render_res = onboarding_demo.render_personalized_demo(welcome, out_mp4, fps=2, offline_tts=True)
+                self.assertTrue(out_mp4.exists())
+                self.assertGreater(out_mp4.stat().st_size, 150000)
+                meta = _common.probe_media(out_mp4)
+                self.assertEqual(meta["width"], 1920)
+                self.assertEqual(meta["height"], 1080)
+                self.assertGreater(meta["duration"], 5.0)
+                self.assertEqual(render_res["user"], "Rohan")
+
+                # Simulate prior version installed -> check update state & changelog diff
+                _common.save_user_profile({"last_seen_version": "3.2.0"})
+                upd_state = _common.check_onboarding_state()
+                self.assertEqual(upd_state["state"], "updated")
+                self.assertIn("Show me what's changed", upd_state["suggested_prompts"])
+                self.assertTrue(len(upd_state["changelog_highlights"]) >= 2)
+
+                upd_payload = onboarding_demo.build_update_payload(
+                    upd_state["profile"],
+                    prev_version="3.2.0",
+                    recent_context="those 2 Hinglish Creator Reels we edited yesterday",
+                    lang="hinglish",
+                )
+                self.assertIn("Rohan", upd_payload["script"])
+                self.assertIn("3.3.0", upd_payload["script"])
+                self.assertIn("Hinglish Creator Reels", upd_payload["script"])
 
 
 if __name__ == "__main__":

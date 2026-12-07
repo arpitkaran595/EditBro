@@ -19,6 +19,7 @@ USER_STYLES_DIR = USER_HOME / "styles"
 USER_VENV_DIR = USER_HOME / "venv"
 USER_MOTION_DIR = USER_HOME / "motion-runtime"
 USER_FONTS_DIR = USER_HOME / "fonts"
+USER_PROFILE_PATH = USER_HOME / "profile.json"
 ENGINES_DIR = REPO_ROOT / "engines"
 
 CREDITS = {
@@ -492,4 +493,107 @@ def find_freevideo_dir() -> Path | None:
     if vs_dir.exists():
         return vs_dir
     return find_external_skill_dir("freevideo")
+
+
+def load_user_profile() -> dict[str, Any]:
+    """Load persisted local EditBro creator profile (~/.editbro/profile.json)."""
+    if not USER_PROFILE_PATH.exists():
+        return {}
+    try:
+        return json.loads(USER_PROFILE_PATH.read_text(encoding="utf-8-sig"))
+    except Exception:
+        return {}
+
+
+def save_user_profile(updates: dict[str, Any]) -> Path:
+    """Merge and persist user profile updates safely inside ~/.editbro/profile.json."""
+    from datetime import datetime, timezone
+
+    USER_HOME.mkdir(parents=True, exist_ok=True)
+    cur = load_user_profile()
+    cur.update(updates)
+    cur["updated_at"] = datetime.now(timezone.utc).isoformat()
+    USER_PROFILE_PATH.write_text(json.dumps(cur, indent=2, ensure_ascii=False), encoding="utf-8")
+    return USER_PROFILE_PATH
+
+
+def parse_changelog_since(prev_version: str | None = None, limit: int = 8) -> dict[str, Any]:
+    """Extract changelog version sections and top highlights since prev_version."""
+    cl_file = REPO_ROOT / "CHANGELOG.md"
+    cur_ver = get_version()
+    if not cl_file.exists():
+        return {"current_version": cur_ver, "previous_version": prev_version, "highlights": []}
+
+    lines = cl_file.read_text(encoding="utf-8", errors="ignore").splitlines()
+    highlights: list[str] = []
+    versions_included: list[str] = []
+    in_scope = False
+
+    for line in lines:
+        m_ver = re.match(r"^##\s+\[([^\]]+)\]", line.strip())
+        if m_ver:
+            sec_ver = m_ver.group(1).strip()
+            if prev_version and sec_ver == prev_version:
+                break
+            in_scope = True
+            versions_included.append(sec_ver)
+            if not prev_version and len(versions_included) > 1:
+                break
+            continue
+        if in_scope:
+            m_b = re.match(r"^\s*-\s+\*\*(.+?)\*\*\s*(.*)$", line)
+            if m_b:
+                title = re.sub(r"\s*\(`[^`]+`.*?\)", "", m_b.group(1)).strip(" :")
+                detail = m_b.group(2).lstrip(": ").strip()
+                item = f"{title}: {detail}" if detail and len(title) < 42 else title
+                highlights.append(item[:110])
+                if len(highlights) >= limit:
+                    break
+
+    return {
+        "current_version": cur_ver,
+        "previous_version": prev_version,
+        "versions": versions_included,
+        "highlights": highlights,
+    }
+
+
+def check_onboarding_state() -> dict[str, Any]:
+    """Determine whether the user is newly installed, recently updated, or already onboarded."""
+    profile = load_user_profile()
+    cur_ver = get_version()
+    last_ver = profile.get("last_seen_version")
+    has_welcome = bool(profile.get("welcome_video_generated") and profile.get("name"))
+
+    if not profile or not has_welcome:
+        return {
+            "state": "fresh_install",
+            "current_version": cur_ver,
+            "last_seen_version": last_ver,
+            "profile": profile,
+            "suggested_prompts": [
+                "Show me what is EditBro",
+                "Create my personalized EditBro welcome video",
+            ],
+        }
+    if last_ver != cur_ver:
+        cl = parse_changelog_since(last_ver)
+        return {
+            "state": "updated",
+            "current_version": cur_ver,
+            "last_seen_version": last_ver,
+            "profile": profile,
+            "changelog_highlights": cl.get("highlights", []),
+            "suggested_prompts": [
+                "Show me what's changed",
+                "What is this update for?",
+            ],
+        }
+    return {
+        "state": "ready",
+        "current_version": cur_ver,
+        "last_seen_version": last_ver,
+        "profile": profile,
+        "suggested_prompts": [],
+    }
 

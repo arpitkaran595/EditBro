@@ -5,7 +5,7 @@
 
 **One open-source, free-first AI video studio skill. From raw clip or plain script to 60fps motion graphics, edited Reels, Documentaries, Multi-Software Editable Projects (AE / Premiere / Resolve / FCP), Thumbnails, and Behance Case Studies.**
 
-[![Version](https://img.shields.io/badge/version-3.2.0-C4943A?style=flat-square)](VERSION)
+[![Version](https://img.shields.io/badge/version-3.3.0-C4943A?style=flat-square)](VERSION)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1A1A1A?style=flat-square)](LICENSE)
 [![CI](https://github.com/arpitkaran595/EditBro/actions/workflows/ci.yml/badge.svg)](https://github.com/arpitkaran595/EditBro/actions/workflows/ci.yml)
 [![Platforms](https://img.shields.io/badge/Windows%20%7C%20macOS%20%7C%20Linux-2563EB?style=flat-square)](#quick-install)

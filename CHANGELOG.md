@@ -2,6 +2,17 @@
 
 All notable changes to **EditBro** are documented in this file.
 
+## [3.3.0] — 2026-12-07
+
+### Added
+- **Personalized Per-User Welcome & Context-Aware Update Demo Videos (`scripts/onboarding_demo.py`):**
+  - Fresh installs suggest *"Show me what is EditBro"*, collect Name, Video Niche, Pain Point, and Language into `~/.editbro/profile.json`, and render a custom 60fps showcase calling the creator by name and solving their exact workflow.
+  - Skill updates detect version bumps (`last_seen_version -> 3.3.0`), suggest *"Show me what's changed"* / *"What is this update for?"*, and render a personalized update demo applying new changelog features to their actual chat & editing context.
+- **Zero-Setup CC0 Stereo Music Generator (`scripts/music_bed.py`):**
+  - Synthesizes 4 vocal-friendly 48 kHz CC0 instrumental backing moods (`tech_house_groove`, `saas_synth_uplift`, `doc_pulse_warm`, `lofi_creator_chill`) offline + optional Wikimedia Commons audio fetch.
+- **SaaS Motion Choreography & Anti-Manual Script Playbook (`engines/motion_core.js`, `modules/saas-explainer-and-scripts.md`):**
+  - Added `zoomMatchCut`, `matchCutPortal`, `wordReveal`, and `microBreathe` helpers alongside `morphInset` and `morphPolygonPath`, plus complete packaging of `assets/sfx_cc0/` and one-command `doctor.py --full` companion provisioning.
+
 ## [3.2.0] — 2026-12-04
 
 ### Added

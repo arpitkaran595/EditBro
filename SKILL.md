@@ -13,7 +13,7 @@ description: >
   /music-video, /doctor, and /update.
 author: "Arpit Ak (https://arpitkaran595.github.io/arpit-portfolio/)"
 co_creator: "Shubham Sachdeva (https://www.behance.net/shubhamsachdeva6)"
-version: "3.2.0"
+version: "3.3.0"
 license: "MIT"
 ---
 
@@ -59,7 +59,9 @@ Before running any media edit on a new system or project:
    python scripts/doctor.py --auto-install
    ```
    *(Pass `--prewarm-whisper` to pre-cache the ~140MB Whisper `base` model, `--full` to install core + `librosa`/`manim`/`pixelfx`/`rapier` + all permissive companion skills/tools into `~/.editbro/`, and `--install-noncommercial` only if opting into PolyForm Noncommercial / GPL companions for personal use.)*
-   On first contact with a new user, greet them briefly with the **EditBro by Arpit Ak** banner (from `--about`) and let them know they can DM `@i_am__arpittt` on Instagram if they ever get stuck.
+   6. **Personalized First-Install Welcome & Update Video Flow (Check `doctor.py --json` -> `onboarding.state`):**
+   - **On First Install (`state == "fresh_install"` — after install/doctor finishes):** Greet with the **EditBro by Arpit Ak** banner and proactively suggest quick next prompts such as **"Show me what is EditBro"** (or *"Make my personalized welcome video"*). If the user asks for it, run a quick, friendly 3-question intake—**(1) Your Name**, **(2) What type of videos you make**, **(3) Your biggest editing headache / goal right now** (plus Hinglish/Hindi/English preference)—then run `python scripts/onboarding_demo.py --mode welcome --name ... --video-type ... --pain ... --lang ... --out ...` to render a custom 60fps welcome video tailored to *their name, niche, and exact problem*, saving `~/.editbro/profile.json`.
+   - **After Any Update (`state == "updated"`):** Highlight that EditBro upgraded (`last_seen_version -> current_version`) and suggest **"Show me what's changed"** or **"What is this update for?"**. When asked, read `~/.editbro/profile.json`, `CHANGELOG.md`, and their **current chat/editing context** (the videos/workflows they have already done with EditBro), and run `python scripts/onboarding_demo.py --mode update --context "<recent edits summary>" --out ...` so the demo video proves how the newly added skills/tricks directly upgrade *their* real workflow.
 3. **Free-First Always:** Use local `FFmpeg`, `whisper.cpp` / `faster-whisper`, free TTS (`edge-tts` online or Piper/OS speech `--offline`), local CPU human cutouts (`scripts/subject_matte.py` via `mediapipe` for graphics behind speakers), copyright-safe B-roll (`scripts/stock_media.py`), our bundled real-world CC0 SFX kit (`assets/sfx_cc0/`) + stereo studio DSP (`scripts/sfx_forge.py`), pure-NumPy beat detection (`scripts/beat_sync.py`), deterministic 60fps Playwright/Chrome `window.seek(t)` capture (`scripts/frame_render.mjs`), and visual drag-and-drop moodboards (`scripts/storyboard_studio.py`). Only use paid APIs if the user explicitly asks and provides keys.
 4. **Pro Director & Plan-First Visual Gate:** For raw video edits, behave like an experienced creative director by default (`--director pro`: behind-subject text, 50/50 split screens, dynamic push-ins, 7 subtitle animations including `karaoke_box`, `9:16` `688px`/`Poppins Bold 77px` & `4:5` pill defaults, plus dynamic cutaways from EditBro's **12 Built-In Parametric Motion Components**) — **always build `director_plan.json` + interactive `renders/storyboard_studio.html` first** (`--plan-only`) so the user can visually drag/resize/edit/retime layers or download directly before locking final encodes.
 5. **Anti-PPT Motion Law & Audio-Locked Progressive Reveal (Mandatory — Zero Early Spoilers):** Never output static dark-card PowerPoint slides, and **NEVER show checklist rows, badges, swatches, icons, or punchlines before the voiceover actually speaks them**. Lock every item's reveal timestamp (`window.seek(t)`) to exact Whisper word timestamps so interest builds beat by beat (`Row 1 -> Row 2 -> Punchline`). Every shot follows crisp motion-design craft: **1 statement per beat (`<= 5` words outside UI mockups)**, continuous subtle camera breathing or depth parallax, clear shot-size contrast, dark/paper polarity shifts, and **non-repeating real CC0 SFX (`pick_variation`, soft tactile bed under energetic ducked music, `sound-effects` / `real-sound` grammar)**.
@@ -76,7 +78,7 @@ Load **only** the workflow and module files needed for the user's current intent
 
 | Command / User Intent | Workflow to Read | Primary Built-In Script(s) |
 | :--- | :--- | :--- |
-| First time / check tools / fix setup (`/doctor`) | — | `scripts/doctor.py` |
+| First time / check tools / fix setup / personalized intro or update video (`/doctor`) | `workflows/10-external-plugins-and-updates.md` | `scripts/doctor.py`, `scripts/onboarding_demo.py` |
 | Watch & dissect any video (`/watch`) — scene frames, 0–10s hook, pacing, transcript | `workflows/04-clone-style.md` | `scripts/watch_video.py` |
 | Build or import brand design system (`/brand`) | `workflows/01-brand-system.md` | `scripts/init_project.py` |
 | Edit talking-head video, Reel, Short (`/reel`, `/edit`) | `workflows/02-talking-head-reel.md` | `scripts/silence_cut.py`, `scripts/transcribe.py`, `scripts/subject_matte.py`, `scripts/edit_pipeline.py`, `scripts/storyboard_studio.py` |
