@@ -27,6 +27,7 @@ from _common import (
     find_animated_shorts_skill_dir,
     find_blender_executable,
     find_browser_executable,
+    find_companion_dir,
     find_craft_anything_dir,
     find_effects_skill_dir,
     find_explainer_skill_dir,
@@ -372,9 +373,35 @@ def install_voices_stack(voices_dir: str | None = None, run_smoke_test: bool = T
 
 COMPANION_CATALOG: list[dict] = [
     {"id": "take-one", "url": "https://github.com/talsiach/take-one.git", "tier": "permissive", "license": "MIT", "skill_name": "take-one"},
+    {"id": "huashu-motion", "url": "https://github.com/alchaincyf/huashu-motion.git", "tier": "permissive", "license": "MIT", "skill_name": "huashu-motion", "skill_subpath": "skills/huashu-motion"},
+    {"id": "rossark-motion-skill", "url": "https://github.com/rossark0/rossark-motion-skill.git", "tier": "permissive", "license": "MIT", "skill_name": "rossark-motion-skill", "skill_subpath": "."},
+    {"id": "reanimate", "url": "https://github.com/NiazMorshed2007/reanimate.git", "tier": "permissive", "license": "MIT", "skill_name": "reanimate", "skill_subpath": "skills/reanimate"},
+    {"id": "argo", "url": "https://github.com/shreyaskarnik/argo.git", "tier": "permissive", "license": "MIT", "skill_name": "argo-guide", "skill_subpath": "skills/argo-guide"},
+    {"id": "explainroo", "url": "https://github.com/vincentsch/explainroo.git", "tier": "permissive", "license": "MIT", "skill_name": "explainroo", "skill_subpath": "skills/explainroo"},
+    {"id": "video-director", "url": "https://github.com/win4r/video-director.git", "tier": "permissive", "license": "MIT", "skill_name": "video-director", "skill_subpath": "video-director"},
+    {"id": "motion-design-skill", "url": "https://github.com/lottiefiles/motion-design-skill.git", "tier": "permissive", "license": "MIT", "skill_name": "motion-design", "skill_subpath": "skills/motion-design"},
+    {"id": "papercraft", "url": "https://github.com/xikhar/papercraft.git", "tier": "permissive", "license": "MIT", "skill_name": "papercraft", "skill_subpath": "skills/papercraft"},
+    {"id": "mg-styles-15", "url": "https://github.com/Vincentwei1021/mg-styles-15.git", "tier": "permissive", "license": "MIT", "skill_name": None, "sparse_exclude": ["demos/", "assets/"]},
+    {"id": "earshot", "url": "https://github.com/Leonxlnx/earshot.git", "tier": "permissive", "license": "MIT", "skill_name": "earshot", "skill_subpath": "skills/earshot", "extra_skills": {"real-sound": "skills/real-sound"}},
+    {"id": "humanizer", "url": "https://github.com/blader/humanizer.git", "tier": "permissive", "license": "MIT", "skill_name": "humanizer", "skill_subpath": "."},
+    {"id": "i-have-adhd", "url": "https://github.com/ayghri/i-have-adhd.git", "tier": "permissive", "license": "MIT", "skill_name": "i-have-adhd", "skill_subpath": "skills/i-have-adhd"},
+    {"id": "marketingskills", "url": "https://github.com/coreyhaines31/marketingskills.git", "tier": "permissive", "license": "MIT", "skill_name": None, "subskills_dir": "skills"},
+    {"id": "gsap-skills", "url": "https://github.com/greensock/gsap-skills.git", "tier": "permissive", "license": "MIT", "skill_name": None, "subskills_dir": "skills"},
+    {"id": "emilkowalski-skills", "url": "https://github.com/emilkowalski/skills.git", "tier": "permissive", "license": "MIT", "skill_name": None, "subskills_dir": "skills"},
+    {"id": "hyperframes", "url": "https://github.com/heygen-com/hyperframes.git", "tier": "permissive", "license": "Apache-2.0", "skill_name": None, "subskills_dir": "skills", "sparse_include": ["skills", "LICENSE"], "disable_lfs": True},
+    {"id": "davinci-resolve-skills", "url": "https://github.com/ChaiWithJai/davinci-resolve-claude-skills.git", "tier": "permissive", "license": "MIT", "skill_name": None, "subskills_dir": "skills"},
+    {"id": "vladmdgolam-agent-skills", "url": "https://github.com/vladmdgolam/agent-skills.git", "tier": "permissive", "license": "MIT", "skill_name": "blender-mcp", "skill_subpath": "skills/blender-mcp", "extra_skills": {"cinema4d-mcp": "skills/cinema4d-mcp", "threejs-perf-loading": "skills/threejs-perf-loading", "fluid-interfaces": "skills/fluid-interfaces"}},
+    {"id": "atlas-agent-teams", "url": "https://github.com/monumentalsystems/atlas-agent-teams.git", "tier": "permissive", "license": "MIT", "skill_name": "blender-3d-workflow", "skill_subpath": "teams/3d-design/skills/blender", "sparse_include": ["teams/3d-design/skills/blender", "LICENSE"]},
+    {"id": "ecc-motion", "url": "https://github.com/affaan-m/everything-claude-code.git", "tier": "permissive", "license": "MIT", "skill_name": None, "subskills_dir": "skills", "sparse_include": ["skills/blender-motion-state-inspection", "skills/motion-advanced", "skills/motion-patterns", "skills/video-editing", "LICENSE"]},
+    {"id": "cut-video", "url": "https://github.com/louisedesadeleer/cut-video.git", "tier": "permissive", "license": "MIT", "skill_name": "cut-video", "skill_subpath": "."},
+    {"id": "daymade-video-skills", "url": "https://github.com/daymade/claude-code-skills.git", "tier": "permissive", "license": "MIT", "skill_name": "video-comparer", "skill_subpath": "video-comparer", "sparse_include": ["video-comparer", "asr-transcribe-to-text", "youtube-downloader", "LICENSE"]},
+    {"id": "01coder-agent-skills", "url": "https://github.com/sugarforever/01coder-agent-skills.git", "tier": "permissive", "license": "MIT", "skill_name": "subtitle-correction", "skill_subpath": "skills/subtitle-correction", "extra_skills": {"producing-video": "skills/producing-video", "slides-video": "skills/slides-video", "video-planner": "skills/video-planner"}},
+    {"id": "alirezarezvani-video", "url": "https://github.com/alirezarezvani/claude-skills.git", "tier": "permissive", "license": "MIT", "skill_name": "demo-video", "skill_subpath": "engineering/demo-video/skills/demo-video", "extra_skills": {"video-animatic": "video/skills/video-animatic", "video-beat-board": "video/skills/video-beat-board", "video-conform": "video/skills/video-conform"}, "sparse_include": ["engineering/demo-video", "video", "LICENSE"]},
+    {"id": "claude-code-video-toolkit", "url": "https://github.com/digitalsamba/claude-code-video-toolkit.git", "tier": "permissive", "license": "MIT", "skill_name": "video-toolkit", "skill_subpath": "skills/video-toolkit", "subskills_dir": ".claude/skills", "sparse_exclude": ["demos/", "examples/", "assets/"]},
+    {"id": "motion-graphics-skills", "url": "https://github.com/charlie947/motion-graphics-skills.git", "tier": "permissive", "license": "MIT", "skill_name": None, "subskills_dir": "skills"},
     {"id": "pixelfx", "url": "https://github.com/patch-gg/pixelfx.git", "tier": "permissive", "license": "MIT", "skill_name": "pixelfx"},
     {"id": "video-shotcraft", "url": "https://github.com/Vincentwei1021/video-shotcraft.git", "tier": "permissive", "license": "Apache-2.0", "skill_name": "video-shotcraft"},
-    {"id": "herk-edit-kit", "url": "https://github.com/nateherkai/herk-edit-kit.git", "tier": "permissive", "license": "MIT", "skill_name": None},
+    {"id": "herk-edit-kit", "url": "https://github.com/nateherkai/herk-edit-kit.git", "tier": "permissive", "license": "MIT", "skill_name": None, "subskills_dir": ".claude/skills"},
     {"id": "claude-animated-shorts", "url": "https://github.com/mromidev/claude-animated-shorts.git", "tier": "permissive", "license": "MIT", "skill_name": "claude-animated-shorts"},
     {"id": "line-art-animation", "url": "https://github.com/JDhruv14/line-art-animation.git", "tier": "permissive", "license": "MIT", "skill_name": "line-art-animation"},
     {"id": "gemini-mcp", "url": "https://github.com/RLabs-Inc/gemini-mcp.git", "tier": "permissive", "license": "MIT", "skill_name": None},
@@ -433,15 +460,27 @@ def install_companion_ecosystem(install_permissive: bool = False, install_noncom
 
         dest = vendor_dir / spec["id"]
         if not dest.exists():
-            res = subprocess.run([git_exe, "clone", "--depth", "1", spec["url"], str(dest)], capture_output=True, text=True, check=False)
+            lfs_flags = ["-c", "filter.lfs.smudge=cat", "-c", "filter.lfs.process=", "-c", "filter.lfs.required=false"] if spec.get("disable_lfs") else []
+            if spec.get("sparse_exclude") or spec.get("sparse_include"):
+                res = subprocess.run([git_exe, *lfs_flags, "clone", "--depth", "1", "--filter=blob:none", "--no-checkout", spec["url"], str(dest)], capture_output=True, text=True, check=False)
+                if res.returncode == 0:
+                    if spec.get("sparse_exclude"):
+                        excludes = [f"!{e}" for e in spec["sparse_exclude"]]
+                        subprocess.run([git_exe, "-C", str(dest), "sparse-checkout", "set", "--no-cone", "/*", *excludes], capture_output=True, check=False)
+                    else:
+                        subprocess.run([git_exe, "-C", str(dest), "sparse-checkout", "set", *spec["sparse_include"]], capture_output=True, check=False)
+                    subprocess.run([git_exe, "-C", str(dest), *lfs_flags, "checkout"], capture_output=True, check=False)
+            else:
+                res = subprocess.run([git_exe, *lfs_flags, "clone", "--depth", "1", spec["url"], str(dest)], capture_output=True, text=True, check=False)
             if res.returncode != 0:
                 actions.append(f"Companion clone skipped ({spec['id']}): git clone returned {res.returncode}")
                 continue
             actions.append(f"Cloned {spec['id']} ({spec['license']}) -> {dest}")
 
-        # Wire companion skill folders when applicable
-        if spec["id"] == "herk-edit-kit" and (dest / ".claude" / "skills").exists():
-            for sub in (dest / ".claude" / "skills").iterdir():
+        # Wire companion skill folders cleanly via catalog metadata
+        subskills_dir = spec.get("subskills_dir")
+        if subskills_dir and (dest / subskills_dir).exists():
+            for sub in (dest / subskills_dir).iterdir():
                 if sub.is_dir() and (sub / "SKILL.md").exists():
                     _copy_skill_tree(sub, sub.name, roots)
         elif spec["id"] == "craft-anything" and (dest / "crates" / "setup" / "src" / "skill.md").exists():
@@ -459,7 +498,12 @@ def install_companion_ecosystem(install_permissive: bool = False, install_noncom
                 d.mkdir(parents=True, exist_ok=True)
                 (d / "SKILL.md").write_text(fv_skill, encoding="utf-8")
         elif spec["skill_name"]:
-            _copy_skill_tree(dest, spec["skill_name"], roots)
+            subpath = spec.get("skill_subpath", ".")
+            skill_src = dest if subpath == "." else (dest / subpath)
+            _copy_skill_tree(skill_src, spec["skill_name"], roots)
+
+        for extra_name, extra_rel in (spec.get("extra_skills") or {}).items():
+            _copy_skill_tree(dest / extra_rel, extra_name, roots)
 
         # Tool-specific local runtime hookups
         if spec["id"] == "harness2" and venv_py and not check_python_module(str(venv_py), "harness2"):
@@ -467,6 +511,18 @@ def install_companion_ecosystem(install_permissive: bool = False, install_noncom
                 ([uv, "pip", "install", "--python", str(venv_py), "-e", str(dest)] if uv else [str(venv_py), "-m", "pip", "install", "-e", str(dest)]),
                 check=False,
             )
+        elif spec["id"] == "earshot" and venv_py and not check_python_module(str(venv_py), "earshot"):
+            subprocess.run(
+                ([uv, "pip", "install", "--python", str(venv_py), "-e", str(dest)] if uv else [str(venv_py), "-m", "pip", "install", "-e", str(dest)]),
+                check=False,
+            )
+            actions.append("Installed zero-model earshot SFX engine into EditBro isolated venv")
+            if os.name == "nt":
+                (bin_dir / "earshot.cmd").write_text(f'@echo off\r\n"{venv_py}" -m earshot %*\r\n', encoding="utf-8")
+            else:
+                wp = bin_dir / "earshot"
+                wp.write_text(f'#!/usr/bin/env sh\nexec "{venv_py}" -m earshot "$@"\n', encoding="utf-8")
+                wp.chmod(0o755)
         elif spec["id"] in ("line-art-animation", "take-one") and npm_cmd and (dest / "package.json").exists() and not (dest / "node_modules").exists():
             subprocess.run([npm_cmd, "install", "--no-audit", "--no-fund"], cwd=str(dest), check=False)
         elif spec["id"] == "gemini-mcp" and npm_cmd and (USER_MOTION_DIR / "package.json").exists():
@@ -568,6 +624,7 @@ def collect_report() -> dict:
         "manim": check_python_module(active_py, "manim"),
         "librosa": check_python_module(active_py, "librosa"),
         "harness2": check_python_module(active_py, "harness2"),
+        "earshot": check_python_module(active_py, "earshot"),
     }
 
     pw_pkg = find_playwright_node_pkg()
@@ -613,6 +670,32 @@ def collect_report() -> dict:
         "craft_anything_skill": str(craft_skill) if craft_skill else None,
         "freevideo": str(freevideo_dir) if freevideo_dir else None,
         "take_one_skill": str(take_one_dir) if take_one_dir else None,
+        "huashu_motion_skill": str(p) if (p := find_companion_dir("huashu-motion", "huashu-motion", "skills/huashu-motion")) else None,
+        "rossark_motion_skill": str(p) if (p := find_companion_dir("rossark-motion-skill", "rossark-motion-skill")) else None,
+        "reanimate_skill": str(p) if (p := find_companion_dir("reanimate", "reanimate", "skills/reanimate")) else None,
+        "argo_guide_skill": str(p) if (p := find_companion_dir("argo", "argo-guide", "skills/argo-guide")) else None,
+        "explainroo_skill": str(p) if (p := find_companion_dir("explainroo", "explainroo", "skills/explainroo")) else None,
+        "video_director_skill": str(p) if (p := find_companion_dir("video-director", "video-director", "video-director")) else None,
+        "motion_design_skill": str(p) if (p := find_companion_dir("motion-design-skill", "motion-design", "skills/motion-design")) else None,
+        "papercraft_skill": str(p) if (p := find_companion_dir("papercraft", "papercraft", "skills/papercraft")) else None,
+        "mg_styles_15": str(p) if (p := find_companion_dir("mg-styles-15")) else None,
+        "earshot_skill": str(p) if (p := find_companion_dir("earshot", "earshot", "skills/earshot")) else None,
+        "humanizer_skill": str(p) if (p := find_companion_dir("humanizer", "humanizer")) else None,
+        "i_have_adhd_skill": str(p) if (p := find_companion_dir("i-have-adhd", "i-have-adhd", "skills/i-have-adhd")) else None,
+        "marketingskills": str(p) if (p := find_companion_dir("marketingskills", "marketing-ideas")) else None,
+        "gsap_skills": str(p) if (p := find_companion_dir("gsap-skills", "gsap-core", "skills/gsap-core")) else None,
+        "emilkowalski_skills": str(p) if (p := find_companion_dir("emilkowalski-skills", "choreograph", "skills/choreograph")) else None,
+        "hyperframes_skills": str(p) if (p := find_companion_dir("hyperframes", "hyperframes", "skills/hyperframes")) else None,
+        "davinci_resolve_skills": str(p) if (p := find_companion_dir("davinci-resolve-skills", "davinci-resolve-color-grade-webcam", "skills/davinci-resolve-color-grade-webcam")) else None,
+        "blender_mcp_skill": str(p) if (p := find_companion_dir("vladmdgolam-agent-skills", "blender-mcp", "skills/blender-mcp")) else None,
+        "blender_3d_workflow": str(p) if (p := find_companion_dir("atlas-agent-teams", "blender-3d-workflow", "teams/3d-design/skills/blender")) else None,
+        "ecc_motion_skills": str(p) if (p := find_companion_dir("ecc-motion", "blender-motion-state-inspection", "skills/blender-motion-state-inspection")) else None,
+        "cut_video_skill": str(p) if (p := find_companion_dir("cut-video", "cut-video")) else None,
+        "video_comparer_skill": str(p) if (p := find_companion_dir("daymade-video-skills", "video-comparer", "video-comparer")) else None,
+        "subtitle_correction_skill": str(p) if (p := find_companion_dir("01coder-agent-skills", "subtitle-correction", "skills/subtitle-correction")) else None,
+        "demo_video_skills": str(p) if (p := find_companion_dir("alirezarezvani-video", "demo-video", "engineering/demo-video/skills/demo-video")) else None,
+        "claude_code_video_toolkit": str(p) if (p := find_companion_dir("claude-code-video-toolkit", "video-toolkit", "skills/video-toolkit")) else None,
+        "motion_graphics_skills": str(p) if (p := find_companion_dir("motion-graphics-skills", "apple-launch-film", "skills/apple-launch-film")) else None,
         "browser_headless": browser_exe,
         "blender": find_blender_executable(),
         "after_effects": find_after_effects_executable(),

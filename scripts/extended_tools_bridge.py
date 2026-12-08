@@ -1,4 +1,4 @@
-"""EditBro unified bridge for gemini-mcp, craft-anything, line-art-animation, harness2, and FreeVideo."""
+"""EditBro unified bridge for optional permissive & specialized companion tools and skills."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import json
 import subprocess
 
 from _common import (
+    find_companion_dir,
     find_craft_anything_dir,
     find_freevideo_dir,
     find_gemini_mcp_command,
@@ -40,6 +41,188 @@ TOOLS_META = {
         "license": "Apache-2.0",
         "summary": "Local MiniMax H3 video generation (requires >= 8 GB VRAM NVIDIA GPU or Apple Silicon)",
     },
+    "huashu-motion": {
+        "repo": "https://github.com/alchaincyf/huashu-motion",
+        "license": "MIT",
+        "skill_name": "huashu-motion",
+        "subpath": "skills/huashu-motion",
+        "summary": "Commercial launch film generator with GSAP timeline & click-on-frame interactive studio",
+    },
+    "rossark-motion-skill": {
+        "repo": "https://github.com/rossark0/rossark-motion-skill",
+        "license": "MIT",
+        "skill_name": "rossark-motion-skill",
+        "subpath": ".",
+        "summary": "Calm, believable 60 fps SVG & React Native / SwiftUI animation principles and templates",
+    },
+    "reanimate": {
+        "repo": "https://github.com/NiazMorshed2007/reanimate",
+        "license": "MIT",
+        "skill_name": "reanimate",
+        "subpath": "skills/reanimate",
+        "summary": "Frame-by-frame animation reverse engineering and motion-faithful pixel comparison",
+    },
+    "argo": {
+        "repo": "https://github.com/shreyaskarnik/argo",
+        "license": "MIT",
+        "skill_name": "argo-guide",
+        "subpath": "skills/argo-guide",
+        "summary": "Turn Playwright demo scripts into narrated product demo MP4s with animated overlays",
+    },
+    "explainroo": {
+        "repo": "https://github.com/vincentsch/explainroo",
+        "license": "MIT",
+        "skill_name": "explainroo",
+        "subpath": "skills/explainroo",
+        "summary": "Code-drawn canvas explainer video studio with local Kokoro TTS & Whisper word sync",
+    },
+    "video-director": {
+        "repo": "https://github.com/win4r/video-director",
+        "license": "MIT",
+        "skill_name": "video-director",
+        "subpath": "video-director",
+        "summary": "Gated directing workflow, timeline validation & critic review rubric for coded videos",
+    },
+    "motion-design-skill": {
+        "repo": "https://github.com/lottiefiles/motion-design-skill",
+        "license": "MIT",
+        "skill_name": "motion-design",
+        "subpath": "skills/motion-design",
+        "summary": "LottieFiles universal UI motion timing, easing, choreography & Disney principles",
+    },
+    "papercraft": {
+        "repo": "https://github.com/xikhar/papercraft",
+        "license": "MIT",
+        "skill_name": "papercraft",
+        "subpath": "skills/papercraft",
+        "summary": "Handcrafted pop-up diorama & cardstock 3D/Canvas motion aesthetic",
+    },
+    "mg-styles-15": {
+        "repo": "https://github.com/Vincentwei1021/mg-styles-15",
+        "license": "MIT",
+        "skill_name": None,
+        "subpath": ".",
+        "summary": "15 code-rendered motion design style prompts, harnesses & reference rubrics",
+    },
+    "earshot": {
+        "repo": "https://github.com/Leonxlnx/earshot",
+        "license": "MIT",
+        "skill_name": "earshot",
+        "subpath": "skills/earshot",
+        "summary": "Zero-model code-rendered sound effects & real-sound synthesis + audio measurement CLI",
+    },
+    "humanizer": {
+        "repo": "https://github.com/blader/humanizer",
+        "license": "MIT",
+        "skill_name": "humanizer",
+        "subpath": ".",
+        "summary": "Remove AI-generated writing tells from scripts, captions & launch copy",
+    },
+    "i-have-adhd": {
+        "repo": "https://github.com/ayghri/i-have-adhd",
+        "license": "MIT",
+        "skill_name": "i-have-adhd",
+        "subpath": "skills/i-have-adhd",
+        "summary": "ADHD-friendly concise action-first formatting & clear state summaries",
+    },
+    "marketingskills": {
+        "repo": "https://github.com/coreyhaines31/marketingskills",
+        "license": "MIT",
+        "skill_name": "marketing-ideas",
+        "subpath": "skills",
+        "summary": "53 agent marketing skills (launch, video, copywriting, CRO, SEO, social & growth)",
+    },
+    "gsap-skills": {
+        "repo": "https://github.com/greensock/gsap-skills",
+        "license": "MIT",
+        "skill_name": "gsap-core",
+        "subpath": "skills/gsap-core",
+        "summary": "Official GSAP motion skills (core, timeline, scrolltrigger, react, performance)",
+    },
+    "emilkowalski-skills": {
+        "repo": "https://github.com/emilkowalski/skills",
+        "license": "MIT",
+        "skill_name": "choreograph",
+        "subpath": "skills/choreograph",
+        "summary": "UI motion choreography, animation vocabulary, spring taste & review skills",
+    },
+    "hyperframes": {
+        "repo": "https://github.com/heygen-com/hyperframes",
+        "license": "Apache-2.0",
+        "skill_name": "hyperframes",
+        "subpath": "skills/hyperframes",
+        "summary": "HTML-to-video HyperFrames skills (style-sampling, reverse-any-video, media-use)",
+    },
+    "davinci-resolve-skills": {
+        "repo": "https://github.com/ChaiWithJai/davinci-resolve-claude-skills",
+        "license": "MIT",
+        "skill_name": "davinci-resolve-color-grade-webcam",
+        "subpath": "skills/davinci-resolve-color-grade-webcam",
+        "summary": "DaVinci Resolve color grading, audio cleanup, screen-recording cut & multi-platform export",
+    },
+    "vladmdgolam-agent-skills": {
+        "repo": "https://github.com/vladmdgolam/agent-skills",
+        "license": "MIT",
+        "skill_name": "blender-mcp",
+        "subpath": "skills/blender-mcp",
+        "summary": "3D & shader skills (blender-mcp, cinema4d-mcp, threejs-perf-loading, fluid-interfaces)",
+    },
+    "atlas-agent-teams": {
+        "repo": "https://github.com/monumentalsystems/atlas-agent-teams",
+        "license": "MIT",
+        "skill_name": "blender-3d-workflow",
+        "subpath": "teams/3d-design/skills/blender",
+        "summary": "Blender 3D pipeline workflow skill (modeling, rigging, shading & export)",
+    },
+    "ecc-motion": {
+        "repo": "https://github.com/affaan-m/everything-claude-code",
+        "license": "MIT",
+        "skill_name": "blender-motion-state-inspection",
+        "subpath": "skills/blender-motion-state-inspection",
+        "summary": "Blender motion-state inspection, advanced motion patterns & video-editing skills",
+    },
+    "cut-video": {
+        "repo": "https://github.com/louisedesadeleer/cut-video",
+        "license": "MIT",
+        "skill_name": "cut-video",
+        "subpath": ".",
+        "summary": "Tighten talking-head recordings cleanly by cutting silences, fillers & dead air",
+    },
+    "daymade-video-skills": {
+        "repo": "https://github.com/daymade/claude-code-skills",
+        "license": "MIT",
+        "skill_name": "video-comparer",
+        "subpath": "video-comparer",
+        "summary": "Frame-by-frame video comparison QA (`video-comparer`) and reference downloaders",
+    },
+    "01coder-agent-skills": {
+        "repo": "https://github.com/sugarforever/01coder-agent-skills",
+        "license": "MIT",
+        "skill_name": "subtitle-correction",
+        "subpath": "skills/subtitle-correction",
+        "summary": "Subtitle/caption proofreading (`subtitle-correction`), video planner & slides-video",
+    },
+    "alirezarezvani-video": {
+        "repo": "https://github.com/alirezarezvani/claude-skills",
+        "license": "MIT",
+        "skill_name": "demo-video",
+        "subpath": "engineering/demo-video/skills/demo-video",
+        "summary": "Product demo video, animatic, beat-board & conform workflow skills",
+    },
+    "claude-code-video-toolkit": {
+        "repo": "https://github.com/digitalsamba/claude-code-video-toolkit",
+        "license": "MIT",
+        "skill_name": "video-toolkit",
+        "subpath": "skills/video-toolkit",
+        "summary": "Modular agent video production skills (`video-toolkit`, `video-design`, `moviepy`)",
+    },
+    "motion-graphics-skills": {
+        "repo": "https://github.com/charlie947/motion-graphics-skills",
+        "license": "MIT",
+        "skill_name": "apple-launch-film",
+        "subpath": "skills/apple-launch-film",
+        "summary": "15 launch-grade code-rendered motion skills (`apple-launch-film`, `title-sequence-3d`, `animated-chart`, `reference-to-motion`)",
+    },
 }
 
 
@@ -67,7 +250,7 @@ def status_report() -> dict[str, dict]:
     has_harness2 = importlib.util.find_spec("harness2") is not None
     vram_gb = check_nvidia_vram_gb()
 
-    return {
+    report: dict[str, dict] = {
         "gemini-mcp": {**TOOLS_META["gemini-mcp"], "installed": gemini_cmd is not None, "command": gemini_cmd},
         "craft-anything": {**TOOLS_META["craft-anything"], "installed": craft_dir is not None, "path": str(craft_dir) if craft_dir else None},
         "line-art-animation": {**TOOLS_META["line-art-animation"], "installed": line_dir is not None, "path": str(line_dir) if line_dir else None},
@@ -80,6 +263,15 @@ def status_report() -> dict[str, dict]:
             "meets_min_8gb_vram": (vram_gb is not None and vram_gb >= 7.5),
         },
     }
+    for key, meta in TOOLS_META.items():
+        if key in report:
+            continue
+        p = find_companion_dir(key, meta.get("skill_name"), meta.get("subpath", "."))
+        entry = {**meta, "installed": p is not None, "path": str(p) if p else None}
+        if key == "earshot":
+            entry["python_module_ready"] = importlib.util.find_spec("earshot") is not None
+        report[key] = entry
+    return report
 
 
 def main() -> int:

@@ -59,6 +59,25 @@ EditBro builds on open-source standards and acknowledges the pioneering creators
 | **harness2** | `google-research/harness2` | Google Research recursive Propose-Probe-Compose agent harnessing (`scripts/extended_tools_bridge.py`, `Apache-2.0`) |
 | **FreeVideo** | `FlashML-org/FreeVideo` | Local MiniMax H3 Video DeltaNet ComfyUI inference engine (`scripts/extended_tools_bridge.py`, `Apache-2.0`) |
 | **take-one** | `talsiach/take-one` | 12-job launch film workflow, local Review Room, automated edge/text/render gates & code music engine (`scripts/take_one_bridge.py`, `MIT` Copyright 2026 Tal Siach, adapts `anidoodle` `Apache-2.0`) |
+| **huashu-motion** | `alchaincyf/huashu-motion` | Commercial launch film generator, GSAP runtime & click-on-frame interactive studio (`MIT`) |
+| **rossark-motion-skill** | `rossark0/rossark-motion-skill` | Calm, believable 60 fps SVG, React Native & SwiftUI animation principles (`MIT`) |
+| **reanimate** | `NiazMorshed2007/reanimate` | Frame-by-frame animation reverse engineering & motion-faithful pixel comparison (`MIT`) |
+| **argo** | `shreyaskarnik/argo` | Playwright demo script to narrated product video CLI & overlay pipeline (`MIT`) |
+| **explainroo** | `vincentsch/explainroo` | Canvas explainer video studio with local Kokoro TTS & Whisper word sync (`MIT`) |
+| **video-director** | `win4r/video-director` | Gated directing workflow, timeline validation & critic review rubric for coded videos (`MIT`) |
+| **motion-design-skill** | `lottiefiles/motion-design-skill` | LottieFiles UI motion timing, easing, choreography & Disney principles (`MIT`) |
+| **papercraft** | `xikhar/papercraft` | Handcrafted pop-up diorama & cardstock 3D/Canvas motion aesthetic (`MIT`) |
+| **mg-styles-15** | `Vincentwei1021/mg-styles-15` | 15 code-rendered motion design style prompts, harnesses & rubrics (`MIT`) |
+| **earshot** | `Leonxlnx/earshot` | Zero-model code-synthesized sound effects (`922` designs), real-sound bank & audio measurement CLI (`MIT`) |
+| **humanizer** | `blader/humanizer` | Removes AI writing tells from scripts, captions & launch copy (`MIT`) |
+| **i-have-adhd** | `ayghri/i-have-adhd` | Action-first concise formatting & clear progress summaries (`MIT`) |
+| **marketingskills** | `coreyhaines31/marketingskills` | 53 marketing, launch, video, CRO, copywriting & social distribution skills (`MIT`) |
+| **gsap-skills & emilkowalski/skills** | `greensock/gsap-skills`, `emilkowalski/skills` | Official GSAP skill pack (`gsap-core`, `gsap-scrolltrigger`) & UI animation choreography/taste skills (`MIT`) |
+| **HyperFrames** | `heygen-com/hyperframes` | HTML-to-video composition, `style-sampling`, `reverse-any-video` & `media-use` skills (`Apache-2.0`) |
+| **davinci-resolve-claude-skills** | `ChaiWithJai/davinci-resolve-claude-skills` | DaVinci Resolve color grading, audio cleanup, screen-recording cut & multi-platform export skills (`MIT`) |
+| **Blender & 3D Motion Companions** | `vladmdgolam/agent-skills`, `monumentalsystems/atlas-agent-teams`, `affaan-m/everything-claude-code` | `blender-mcp`, `cinema4d-mcp`, `blender-3d-workflow`, `blender-motion-state-inspection` & `motion-advanced`/`motion-patterns` (`MIT`) |
+| **Video Editing & QA Skill Packs** | `louisedesadeleer/cut-video`, `daymade/claude-code-skills`, `sugarforever/01coder-agent-skills`, `alirezarezvani/claude-skills`, `digitalsamba/claude-code-video-toolkit` | `cut-video`, `video-comparer`, `subtitle-correction`, `demo-video`, `video-animatic`, `video-beat-board`, `video-conform`, `video-toolkit` (`MIT`) |
+| **motion-graphics-skills (Charlie Hills)** | `charlie947/motion-graphics-skills` | 15 code-rendered motion skills (`apple-launch-film`, `title-sequence-3d`, `animated-chart`, `reference-to-motion`, `reel-export`, `brand-intake`) (`MIT`) |
 | **Indic Parler-TTS & IndicF5** | `ai4bharat/indic-parler-tts`, `ai4bharat/IndicF5` | Open Hindi neural speech (`Apache-2.0`) & optional permitted voice cloning (`MIT` + Terms of Use) integrated via isolated venvs in `scripts/voice_engine.py` |
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for underlying open-source engines (`FFmpeg`, `Whisper`, `Remotion`, `HyperFrames`, `Blender`, `Manim`, `Playwright`, `Pillow`, `Edge-TTS`, `Piper`, `Kokoro`) and license notes.

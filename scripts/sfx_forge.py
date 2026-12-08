@@ -352,6 +352,19 @@ def forge_all(out_dir: Path) -> dict[str, str]:
 
 def pick_variation(sfx_dir: Path, family: str, index: int = 0) -> Path:
     """Cycle cleanly through non-repeating real CC0 + studio pitch/timbre variations."""
+    aliases = {
+        "ui_click": "tap",
+        "shutter_snap": "tap",
+        "digital_blip": "pop",
+        "pop_bubble": "pop",
+        "sub_impact": "impact",
+        "paper_slide": "whoosh",
+        "whoosh_soft": "whoosh",
+        "whoosh_whip": "whoosh",
+        "riser_tension": "riser",
+        "ui_chime": "chime",
+    }
+    family = aliases.get(family, family)
     families = {
         "whoosh": [
             "swipe_clean.wav", "whoosh_quick.wav", "whoosh_air.wav", "whoosh_organic.wav",

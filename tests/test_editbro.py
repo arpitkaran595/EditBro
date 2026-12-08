@@ -737,6 +737,40 @@ class EditBroSuiteTests(unittest.TestCase):
         )
         self.assertTrue(any("Hindi" in h for h in upd_hi.get("highlights", [])))
 
+    def test_expanded_companion_catalog_and_sfx_aliases(self) -> None:
+        ids = {spec["id"]: spec for spec in doctor.COMPANION_CATALOG}
+        expected = (
+            "huashu-motion", "rossark-motion-skill", "reanimate", "argo",
+            "explainroo", "video-director", "motion-design-skill", "papercraft",
+            "mg-styles-15", "earshot", "humanizer", "i-have-adhd", "marketingskills",
+            "gsap-skills", "emilkowalski-skills", "davinci-resolve-skills",
+            "vladmdgolam-agent-skills", "atlas-agent-teams", "ecc-motion",
+            "cut-video", "daymade-video-skills", "01coder-agent-skills",
+            "alirezarezvani-video", "claude-code-video-toolkit", "motion-graphics-skills",
+        )
+        for key in expected:
+            self.assertIn(key, ids)
+            self.assertEqual(ids[key]["tier"], "permissive")
+            self.assertEqual(ids[key]["license"], "MIT")
+        self.assertIn("hyperframes", ids)
+        self.assertEqual(ids["hyperframes"]["license"], "Apache-2.0")
+
+        ext_rep = extended_tools_bridge.status_report()
+        for key in (*expected, "hyperframes"):
+            self.assertIn(key, ext_rep)
+            self.assertIn("installed", ext_rep[key])
+
+        doc_rep = doctor.collect_report()
+        self.assertIn("earshot", doc_rep["python_modules"])
+        self.assertIn("earshot_skill", doc_rep["tools"])
+        self.assertIn("huashu_motion_skill", doc_rep["tools"])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            sfx_dir = Path(tmp) / "sfx"
+            sfx_forge.forge_all(sfx_dir)
+            tap_p = sfx_forge.pick_variation(sfx_dir, "ui_click", 0)
+            self.assertNotEqual(tap_p.name, "whoosh_soft.wav")
+
 
 if __name__ == "__main__":
     unittest.main()

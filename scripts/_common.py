@@ -503,6 +503,21 @@ def find_take_one_dir() -> Path | None:
     return find_external_skill_dir("take-one")
 
 
+def find_companion_dir(vendor_id: str, skill_name: str | None = None, skill_subpath: str = ".") -> Path | None:
+    """Locate an installed companion skill folder or vendor_sources checkout uniformly."""
+    if skill_name:
+        ext = find_external_skill_dir(skill_name)
+        if ext is not None:
+            return ext
+    vs_dir = USER_HOME / "vendor_sources" / vendor_id
+    if vs_dir.exists():
+        sub = (vs_dir / skill_subpath).resolve() if skill_subpath != "." else vs_dir
+        if sub.exists():
+            return sub
+        return vs_dir
+    return None
+
+
 def load_user_profile() -> dict[str, Any]:
     """Load persisted local EditBro creator profile (~/.editbro/profile.json)."""
     if not USER_PROFILE_PATH.exists():

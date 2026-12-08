@@ -8,6 +8,17 @@ EditBro connects seamlessly with curated external skills (installed cleanly acro
 - `bang-motion` — Anti-PPT motion choreography, GSAP timing curves & multi-layer world-camera starters.
 - `vox-explainer` & `vox-director` — editorial archival collage scripts, scrapbook cutouts & mixed-media pacing.
 - `huashu-art-motion` & `claude-drawing` — narration-driven animation grammars and zero-model procedural painting/textures.
+- `huashu-motion` (`alchaincyf/huashu-motion`, MIT) & `video-director` (`win4r/video-director`, MIT) — gated launch-film treatments, GSAP click-on-frame interactive studio, and critic review rubrics.
+- `rossark-motion-skill` (MIT), `motion-design` (`lottiefiles/motion-design-skill`, MIT), `papercraft` (`xikhar/papercraft`, MIT), & `mg-styles-15` (MIT) — 60 fps SVG alive motion, Disney/UI easing rules, handcrafted cardstock dioramas, and 15 MG style harnesses.
+- `reanimate` (`NiazMorshed2007/reanimate`, MIT) — frame-by-frame reference animation cloning and motion-faithful verification.
+- `argo-guide` (`shreyaskarnik/argo`, MIT) & `explainroo` (`vincentsch/explainroo`, MIT) — Playwright-to-narrated-demo CLI and Kokoro/Whisper/Canvas explainer studio.
+- `earshot` + `real-sound` (`Leonxlnx/earshot`, MIT) — zero-model code-synthesized SFX (`922` designs) and audio critique/measurement inside EditBro's isolated venv.
+- `humanizer` (`blader/humanizer`, MIT), `i-have-adhd` (`ayghri/i-have-adhd`, MIT), & `marketingskills` (`coreyhaines31/marketingskills`, MIT) — clean natural launch copywriting, distraction-free concise output, and 53 go-to-market skills.
+- `gsap-core`..`gsap-scrolltrigger` (`greensock/gsap-skills`, MIT), `choreograph`/`animate`/`animation-vocabulary` (`emilkowalski/skills`, MIT), & `hyperframes` (`heygen-com/hyperframes`, Apache-2.0) — official GSAP timelines, Emil Kowalski motion choreography & HTML-to-video skills.
+- `davinci-resolve-color-grade-webcam`..`davinci-resolve-export-multi-platform` (`ChaiWithJai/davinci-resolve-claude-skills`, MIT) — DaVinci Resolve color grading, podcast audio cleanup, and multi-platform export workflows.
+- `blender-mcp` / `cinema4d-mcp` (`vladmdgolam/agent-skills`, MIT), `blender-3d-workflow` (`monumentalsystems/atlas-agent-teams`, MIT), & `blender-motion-state-inspection` (`affaan-m/everything-claude-code`, MIT) — 3D scene control, motion state inspection, and shader performance.
+- `cut-video` (`louisedesadeleer/cut-video`, MIT), `video-comparer` (`daymade/claude-code-skills`, MIT), `subtitle-correction` (`sugarforever/01coder-agent-skills`, MIT), `demo-video` / `video-animatic` / `video-beat-board` (`alirezarezvani/claude-skills`, MIT), & `video-toolkit` / `moviepy` (`digitalsamba/claude-code-video-toolkit`, MIT) — talking-head cutting, A/B frame comparison, caption proofreading & animatic planning.
+- `charlie947/motion-graphics-skills` (MIT) — 15 launch-grade code motion skills (`apple-launch-film`, `title-sequence-3d`, `animated-chart`, `reference-to-motion`, `milestone-reveal`, `model-showdown`, `reel-export`).
 
 If the user installs another specialized skill (for example: an anime shader skill, a custom voice model, a Three.js scene generator, or a Canva/Figma connector):
 1. Read `extensions/EXTENSION_GUIDE.md`.

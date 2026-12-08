@@ -19,7 +19,7 @@ Decodes **30 curated real-world `CC0 1.0` Freesound & Kenney takes** (`assets/sf
 - **Real & Tuned Musical Pops (`"pop"`):** `pop_in.wav`, `pop_plop.wav`, `pop_mouth.wav`, `pop_drop1..3.wav`, `pop_warm_1..5.wav` (climb across progressive card/row reveals)
 - **Tactile Micro-Clicks & Taps (`"tap"`):** `tick_crisp.wav`, `select_1..2.wav`, `tick_ui.wav`, `click_classic.wav`, `ui_tap_1..4.wav`
 - **Impacts & Risers (`"impact"`, `"riser"`):** `impact_soft.wav`, `impact_cine.wav`, `sub_impact_1..2.wav`, `sub_drop_deep.wav`, `riser_short.wav`, `riser_chromatic.wav` (end risers `30–250 ms` before hero hit)
-- **Companion Skill Bridge:** When `sound-effects` (`Barty-Bart/motion-graphics`) or `real-sound` (`cinetic/earshot`) skills are installed on the machine, EditBro pairs cleanly with their cue/licence QA gates while `sfx_forge.py` + `audio_master.py` run zero-setup on any OS.
+- **Companion Skill Bridge:** When `earshot` (`Leonxlnx/earshot`, MIT — installed isolated in `~/.editbro/venv` via `doctor.py --install-companions`) or `sound-effects` (`Barty-Bart/motion-graphics`) are available, use `earshot make "WORDS" -o ...` / `earshot sfx` for custom zero-model Foley/SFX or `earshot critique` audio checks, while `sfx_forge.py` + `audio_master.py` run zero-setup on any OS.
 
 ## Step 3: Beat-Grid Sync, CC0 Music Bed, Restrained SFX Level & Vocal-Pocket Ducking
 - **Instant Zero-Copyright Backing Track (When User Has No Music File):** Generate a 48 kHz stereo CC0 groove cleanly offline (`tech_house_groove`, `saas_synth_uplift`, `doc_pulse_warm`, `lofi_creator_chill`):
