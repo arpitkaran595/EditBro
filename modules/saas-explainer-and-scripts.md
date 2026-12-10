@@ -1,6 +1,6 @@
 # Craft Module — SaaS Explainer Motion, Scriptwriting & Prompt Playbook
 
-This module captures EditBro's battle-tested creative direction formulas so any user gets top-notch storytelling, zero-spoiler reveal pacing, and modern SaaS motion polish from plain prompts.
+This module captures EditBro's battle-tested creative direction formulas so any user gets top-notch storytelling, zero-spoiler reveal pacing, and modern SaaS motion polish from plain prompts. Before drafting beats or visual scenes, pull fresh motion prompts & measured launch blueprints via `python scripts/reference_library.py --query "<topic>" --fetch` (`promptmotion.org`, `refs.video`, `createmotion.io`, `youmind.com`, `motionvid.ai` — see `modules/reference-and-prompt-libraries.md`) so no video ever falls back to generic AI slide cards.
 
 ---
 

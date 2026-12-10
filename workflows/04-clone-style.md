@@ -2,6 +2,12 @@
 
 Reverse-engineer **abstract style grammar** from a user-provided reference video so EditBro can apply that exact look, pacing, and caption feel to the user's own videos—without storing or copying copyrighted footage.
 
+*No local reference video yet?* Discover real launch/motion blueprints and prompt formulas across `refs.video`, `promptmotion.org`, `createmotion.io`, `youmind.com/en-US/prompts`, and `motionvid.ai/discover` first:
+```bash
+python scripts/reference_library.py --query "<desired vibe or niche>" --fetch
+```
+See `modules/reference-and-prompt-libraries.md` for live search patterns via `agent-reach`.
+
 ## Step 1: Verify Ownership / Lawful Reference Use
 Only analyze a video file provided locally by the user for learning layout, pacing, color mood, and typography structure. Never download watermarked/DRM streams or redistribute the reference video.
 

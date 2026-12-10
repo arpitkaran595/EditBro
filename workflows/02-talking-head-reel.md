@@ -5,7 +5,7 @@ Turn raw camera/phone footage (with pauses, retakes, or dead air) into a crisp, 
 ## Step 1: Preflight & Project Init
 1. Verify tools via `python scripts/doctor.py`.
 2. Scaffold project (`scripts/init_project.py`) and copy/reference raw footage in `raw/` (NEVER overwrite `raw/`).
-3. Load the selected `styles/<style_id>/style.json` (or prompt user with 3 best-matching presets if they didn't specify one).
+3. Load the selected `styles/<style_id>/style.json` (or prompt user with 3 best-matching presets if they didn't specify one). Optionally query `python scripts/reference_library.py --query "<reel topic or hook>" --category short-form-video-hooks --fetch` for fresh hook, B-roll, and cutaway pacing ideas (`modules/reference-and-prompt-libraries.md`) instead of repetitive stock edits.
 
 ## Step 2: Inspect Footage, Trim Dead Air & Transcribe
 1. Probe metadata + contact sheet:

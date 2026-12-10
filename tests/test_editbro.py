@@ -33,6 +33,7 @@ import extended_tools_bridge
 import forma_cad
 import hindi_text_prep
 import init_project
+import reference_library
 import install_skill
 import manim_render
 import motion_render
@@ -747,6 +748,7 @@ class EditBroSuiteTests(unittest.TestCase):
             "vladmdgolam-agent-skills", "atlas-agent-teams", "ecc-motion",
             "cut-video", "daymade-video-skills", "01coder-agent-skills",
             "alirezarezvani-video", "claude-code-video-toolkit", "motion-graphics-skills",
+            "stageshow", "agent-reach",
         )
         for key in expected:
             self.assertIn(key, ids)
@@ -764,12 +766,37 @@ class EditBroSuiteTests(unittest.TestCase):
         self.assertIn("earshot", doc_rep["python_modules"])
         self.assertIn("earshot_skill", doc_rep["tools"])
         self.assertIn("huashu_motion_skill", doc_rep["tools"])
+        self.assertIn("agent_reach_skill", doc_rep["tools"])
+        self.assertIn("agent_reach_cli", doc_rep["tools"])
 
         with tempfile.TemporaryDirectory() as tmp:
             sfx_dir = Path(tmp) / "sfx"
             sfx_forge.forge_all(sfx_dir)
             tap_p = sfx_forge.pick_variation(sfx_dir, "ui_click", 0)
             self.assertNotEqual(tap_p.name, "whoosh_soft.wav")
+
+    def test_reference_library_router_and_docs(self) -> None:
+        self.assertEqual(
+            set(reference_library.REFERENCE_LIBRARIES.keys()),
+            {"promptmotion", "refs_video", "createmotion", "youmind", "motionvid"},
+        )
+        plan = reference_library.build_lookup_plan(
+            "SaaS launch bento",
+            category="product-launch",
+            stack="remotion",
+        )
+        urls = {item["id"]: item["lookup_url"] for item in plan["targets"]}
+        self.assertEqual(urls["refs_video"], "https://refs.video/archive?q=SaaS+launch+bento&ai=1")
+        self.assertEqual(urls["promptmotion"], "https://promptmotion.org/prompts")
+        self.assertEqual(urls["createmotion"], "https://createmotion.io/explore/remotion/")
+        self.assertEqual(urls["youmind"], "https://youmind.com/en-US/prompts")
+        self.assertEqual(urls["motionvid"], "https://motionvid.ai/discover")
+
+        doc_text = (REPO / "modules" / "reference-and-prompt-libraries.md").read_text(encoding="utf-8")
+        for domain in ("promptmotion.org", "refs.video", "createmotion.io", "youmind.com", "motionvid.ai"):
+            self.assertIn(domain, doc_text)
+        skill_text = (REPO / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("reference-and-prompt-libraries.md", skill_text)
 
 
 if __name__ == "__main__":

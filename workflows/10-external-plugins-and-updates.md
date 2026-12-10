@@ -19,6 +19,8 @@ EditBro connects seamlessly with curated external skills (installed cleanly acro
 - `blender-mcp` / `cinema4d-mcp` (`vladmdgolam/agent-skills`, MIT), `blender-3d-workflow` (`monumentalsystems/atlas-agent-teams`, MIT), & `blender-motion-state-inspection` (`affaan-m/everything-claude-code`, MIT) — 3D scene control, motion state inspection, and shader performance.
 - `cut-video` (`louisedesadeleer/cut-video`, MIT), `video-comparer` (`daymade/claude-code-skills`, MIT), `subtitle-correction` (`sugarforever/01coder-agent-skills`, MIT), `demo-video` / `video-animatic` / `video-beat-board` (`alirezarezvani/claude-skills`, MIT), & `video-toolkit` / `moviepy` (`digitalsamba/claude-code-video-toolkit`, MIT) — talking-head cutting, A/B frame comparison, caption proofreading & animatic planning.
 - `charlie947/motion-graphics-skills` (MIT) — 15 launch-grade code motion skills (`apple-launch-film`, `title-sequence-3d`, `animated-chart`, `reference-to-motion`, `milestone-reveal`, `model-showdown`, `reel-export`).
+- `stageshow` (`benjitaylor/skills/stageshow`, MIT) — faux product UI, animated cursor walkthroughs, phone/window frames, Dynamic Island & bento hero kits (`stageshow/kit` + `examples`).
+- `agent-reach` (`Panniantong/agent-reach`, MIT) — zero-API-fee read-only internet & platform CLI (`agent-reach` via isolated `uv` env + `~/.agent-reach/tools/`) for YouTube subtitles/search, GitHub issues/repos, Bilibili, V2EX, web pages, and optional X/Reddit/XiaoHongShu.
 
 If the user installs another specialized skill (for example: an anime shader skill, a custom voice model, a Three.js scene generator, or a Canva/Figma connector):
 1. Read `extensions/EXTENSION_GUIDE.md`.

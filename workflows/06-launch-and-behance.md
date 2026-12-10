@@ -5,7 +5,8 @@ Turn any website, codebase, app, or portfolio into a polished launch film **AND*
 ## Part A: Launch Video (`/brag`)
 
 1. **Read the Project Directly:** Inspect `package.json`, `README.md`, `DESIGN.md`/`PRODUCT.md`, `src/` routes/components, and screenshots/assets inside the user's repo (zero guesswork—only real product capabilities and real brand colors/fonts).
-2. **Design a 5–7 Beat Storyboard (`15s–45s`):**
+2. **Pull Fresh Launch References & Prompt Inspiration (`scripts/reference_library.py`):** Before designing beats, query `refs.video`, `promptmotion.org`, `createmotion.io`, `youmind.com`, and `motionvid.ai` (`python scripts/reference_library.py --query "<product category> launch" --category product-launch --fetch`) to gather real shot-by-cut pacing, kinetic typography, camera choreography, and UI staging ideas (`modules/reference-and-prompt-libraries.md`). Pair UI scenes with `unslop` / `unslop-anything` design rules so output looks bespoke rather than generic AI slop.
+3. **Design a 5–7 Beat Storyboard (`15s–45s`):**
    - **Beat 1 (`0–3s` Hook):** Bold problem/positioning statement in the brand's own typography.
    - **Beat 2–4 (Craft / Features Showcase):** Interactive UI cards, code/terminal reveal, real screenshots inside tilted device/browser frames, kinetic metrics.
    - **Beat 5 (Closer):** Brand signature / URL lockup + crisp call to action.

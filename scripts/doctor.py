@@ -399,6 +399,8 @@ COMPANION_CATALOG: list[dict] = [
     {"id": "alirezarezvani-video", "url": "https://github.com/alirezarezvani/claude-skills.git", "tier": "permissive", "license": "MIT", "skill_name": "demo-video", "skill_subpath": "engineering/demo-video/skills/demo-video", "extra_skills": {"video-animatic": "video/skills/video-animatic", "video-beat-board": "video/skills/video-beat-board", "video-conform": "video/skills/video-conform"}, "sparse_include": ["engineering/demo-video", "video", "LICENSE"]},
     {"id": "claude-code-video-toolkit", "url": "https://github.com/digitalsamba/claude-code-video-toolkit.git", "tier": "permissive", "license": "MIT", "skill_name": "video-toolkit", "skill_subpath": "skills/video-toolkit", "subskills_dir": ".claude/skills", "sparse_exclude": ["demos/", "examples/", "assets/"]},
     {"id": "motion-graphics-skills", "url": "https://github.com/charlie947/motion-graphics-skills.git", "tier": "permissive", "license": "MIT", "skill_name": None, "subskills_dir": "skills"},
+    {"id": "stageshow", "url": "https://github.com/benjitaylor/skills.git", "tier": "permissive", "license": "MIT", "skill_name": "stageshow", "skill_subpath": "stageshow", "sparse_include": ["stageshow"]},
+    {"id": "agent-reach", "url": "https://github.com/Panniantong/agent-reach.git", "tier": "permissive", "license": "MIT", "skill_name": "agent-reach", "skill_subpath": "agent_reach/skill", "sparse_include": ["agent_reach", "LICENSE", "pyproject.toml", "README.md"]},
     {"id": "pixelfx", "url": "https://github.com/patch-gg/pixelfx.git", "tier": "permissive", "license": "MIT", "skill_name": "pixelfx"},
     {"id": "video-shotcraft", "url": "https://github.com/Vincentwei1021/video-shotcraft.git", "tier": "permissive", "license": "Apache-2.0", "skill_name": "video-shotcraft"},
     {"id": "herk-edit-kit", "url": "https://github.com/nateherkai/herk-edit-kit.git", "tier": "permissive", "license": "MIT", "skill_name": None, "subskills_dir": ".claude/skills"},
@@ -497,6 +499,15 @@ def install_companion_ecosystem(install_permissive: bool = False, install_noncom
                 d = root / "freevideo"
                 d.mkdir(parents=True, exist_ok=True)
                 (d / "SKILL.md").write_text(fv_skill, encoding="utf-8")
+        elif spec["id"] == "agent-reach":
+            skill_src = dest / "agent_reach" / "skill"
+            _copy_skill_tree(skill_src, "agent-reach", roots)
+            en_skill = skill_src / "SKILL_en.md"
+            if en_skill.exists():
+                for root in roots:
+                    dst_md = root / "agent-reach" / "SKILL.md"
+                    if dst_md.parent.exists() and not (dst_md.parent.is_symlink()):
+                        shutil.copy2(en_skill, dst_md)
         elif spec["skill_name"]:
             subpath = spec.get("skill_subpath", ".")
             skill_src = dest if subpath == "." else (dest / subpath)
@@ -506,7 +517,27 @@ def install_companion_ecosystem(install_permissive: bool = False, install_noncom
             _copy_skill_tree(dest / extra_rel, extra_name, roots)
 
         # Tool-specific local runtime hookups
-        if spec["id"] == "harness2" and venv_py and not check_python_module(str(venv_py), "harness2"):
+        if spec["id"] == "agent-reach":
+            ar_bin = shutil.which("agent-reach") or shutil.which("agent-reach.exe")
+            local_ar = Path.home() / ".local" / "bin" / ("agent-reach.exe" if os.name == "nt" else "agent-reach")
+            if not ar_bin and local_ar.exists():
+                ar_bin = str(local_ar)
+            if not ar_bin and uv:
+                subprocess.run([uv, "tool", "install", "--from", str(dest), "agent-reach"], check=False)
+                if local_ar.exists():
+                    ar_bin = str(local_ar)
+                else:
+                    ar_bin = shutil.which("agent-reach") or shutil.which("agent-reach.exe")
+                if ar_bin:
+                    actions.append("Installed isolated Panniantong/agent-reach CLI via uv")
+            if ar_bin:
+                if os.name == "nt":
+                    (bin_dir / "agent-reach.cmd").write_text(f'@echo off\r\n"{ar_bin}" %*\r\n', encoding="utf-8")
+                else:
+                    wp = bin_dir / "agent-reach"
+                    wp.write_text(f'#!/usr/bin/env sh\nexec "{ar_bin}" "$@"\n', encoding="utf-8")
+                    wp.chmod(0o755)
+        elif spec["id"] == "harness2" and venv_py and not check_python_module(str(venv_py), "harness2"):
             subprocess.run(
                 ([uv, "pip", "install", "--python", str(venv_py), "-e", str(dest)] if uv else [str(venv_py), "-m", "pip", "install", "-e", str(dest)]),
                 check=False,
@@ -696,6 +727,13 @@ def collect_report() -> dict:
         "demo_video_skills": str(p) if (p := find_companion_dir("alirezarezvani-video", "demo-video", "engineering/demo-video/skills/demo-video")) else None,
         "claude_code_video_toolkit": str(p) if (p := find_companion_dir("claude-code-video-toolkit", "video-toolkit", "skills/video-toolkit")) else None,
         "motion_graphics_skills": str(p) if (p := find_companion_dir("motion-graphics-skills", "apple-launch-film", "skills/apple-launch-film")) else None,
+        "stageshow_skill": str(p) if (p := find_companion_dir("stageshow", "stageshow", "stageshow")) else None,
+        "agent_reach_skill": str(p) if (p := find_companion_dir("agent-reach", "agent-reach", "agent_reach/skill")) else None,
+        "agent_reach_cli": (
+            shutil.which("agent-reach")
+            or shutil.which("agent-reach.exe")
+            or (str(p) if (p := Path.home() / ".local" / "bin" / ("agent-reach.exe" if os.name == "nt" else "agent-reach")).exists() else None)
+        ),
         "browser_headless": browser_exe,
         "blender": find_blender_executable(),
         "after_effects": find_after_effects_executable(),

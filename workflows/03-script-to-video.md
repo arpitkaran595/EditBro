@@ -2,6 +2,13 @@
 
 When the user has **NO raw video**—only an idea, topic, or script—build an original motion-graphics or explainer video from scratch using free local tools.
 
+## Step 0: Live Reference & Prompt Hunt (Zero Generic AI Templates)
+Before drawing a single frame, fetch real motion prompts, cut cadences, and camera ideas tailored to the user's topic from EditBro's 5 curated libraries (`promptmotion.org`, `refs.video`, `createmotion.io`, `youmind.com`, `motionvid.ai` — see `modules/reference-and-prompt-libraries.md`):
+```bash
+python scripts/reference_library.py --query "<topic or visual vibe>" --fetch
+```
+Adapt the discovered shot rhythm, camera moves, typography contrast, and creative hooks directly into Step 1—never default to flat template cards.
+
 ## Step 1: Storyboard & Choose Engine
 1. Clarify (in 1 quick round if not stated): **Aspect ratio** (`9:16` / `16:9`), **Target duration** (`30s`, `60s`, `3min+`), **Language** (`en` / `hi` / `hinglish`), and **Style** (`vox-editorial-paper`, `dhruv-nitish-doc`, `zack-3d-explainer`, `saas-launch-cinema`, `manim-math-whiteboard`, `isometric-storybook`, etc.).
 2. Write a tight beat-by-beat script (with **0–3s Hook**, clear beats every `2–4s`, and strong closing CTA/payoff).

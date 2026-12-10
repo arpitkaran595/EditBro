@@ -5,7 +5,10 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import os
+import shutil
 import subprocess
+from pathlib import Path
 
 from _common import (
     find_companion_dir,
@@ -223,6 +226,20 @@ TOOLS_META = {
         "subpath": "skills/apple-launch-film",
         "summary": "15 launch-grade code-rendered motion skills (`apple-launch-film`, `title-sequence-3d`, `animated-chart`, `reference-to-motion`)",
     },
+    "stageshow": {
+        "repo": "https://github.com/benjitaylor/skills/tree/main/stageshow",
+        "license": "MIT",
+        "skill_name": "stageshow",
+        "subpath": "stageshow",
+        "summary": "Faux product UI & animated cursor walkthrough kit (phones, windows, bento, Dynamic Island & camera choreography)",
+    },
+    "agent-reach": {
+        "repo": "https://github.com/Panniantong/agent-reach",
+        "license": "MIT",
+        "skill_name": "agent-reach",
+        "subpath": "agent_reach/skill",
+        "summary": "Zero-API-fee read-only web & social search/reader CLI (YouTube, X/Twitter, Reddit, GitHub, Bilibili, XiaoHongShu)",
+    },
 }
 
 
@@ -270,6 +287,9 @@ def status_report() -> dict[str, dict]:
         entry = {**meta, "installed": p is not None, "path": str(p) if p else None}
         if key == "earshot":
             entry["python_module_ready"] = importlib.util.find_spec("earshot") is not None
+        elif key == "agent-reach":
+            local_ar = Path.home() / ".local" / "bin" / ("agent-reach.exe" if os.name == "nt" else "agent-reach")
+            entry["cli_ready"] = bool(shutil.which("agent-reach") or shutil.which("agent-reach.exe") or local_ar.exists())
         report[key] = entry
     return report
 
