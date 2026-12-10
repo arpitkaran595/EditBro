@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/assets/editbro-logo.png" alt="EditBro Logo" width="88" height="88" style="border-radius: 18px;" />
+
 # EditBro
 ### *by Arpit Ak · Co-Created with Shubham Sachdeva*
 
