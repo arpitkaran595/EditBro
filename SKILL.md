@@ -10,7 +10,7 @@ description: >
   requiring any slash commands—while also supporting /watch, /edit, /reel,
   /effects, /doc, /script, /broll, /clone-style, /brand, /captions, /reframe,
   /sound, /thumbnail, /brag, /behance, /export-project, /rea-video, /3d-short,
-  /music-video, /doctor, and /update.
+  /music-video, /whatsapp, /doctor, and /update.
 author: "Arpit Ak (https://arpitkaran595.github.io/arpit-portfolio/)"
 co_creator: "Shubham Sachdeva (https://www.behance.net/shubhamsachdeva6)"
 version: "3.3.0"
@@ -92,6 +92,7 @@ Load **only** the workflow and module files needed for the user's current intent
 | Animated captions styling (`/captions`) | `modules/captions-and-typography.md` | `scripts/edit_pipeline.py` |
 | YouTube thumbnails & Reel covers (`/thumbnail`) | `workflows/09-thumbnails-and-covers.md` | `scripts/thumbnail_gen.py` |
 | Export editable AE `.jsx`, Premiere/Resolve XML, FCPXML, CapCut/JianYing & `tweak.html` (`/export-project`) | `workflows/11-project-export.md` | `scripts/export_project.py` |
+| Setup & control EditBro from WhatsApp (`/whatsapp`) — send renders/moodboards, approve from phone, voice notes, 6-frame previews, Drive backup | `workflows/13-whatsapp-bot-companion.md` | `extensions/whatsapp-bot/` (`setup.js`, `bot.js`, `send.js`) |
 | Connect external skill / update EditBro (`/plugin`, `/update`) | `workflows/10-external-plugins-and-updates.md` | `scripts/install_skill.py` |
 | Credits, creator links & help (`/credits`) | `CREDITS.md` | `python scripts/doctor.py --about` |
 
