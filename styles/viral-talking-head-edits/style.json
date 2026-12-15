@@ -1,0 +1,67 @@
+{
+  "id": "viral-talking-head-edits",
+  "name": "Viral Talking Head EDITS (EditBro Addon)",
+  "category": "short_form_creator",
+  "addon_ref": "extensions/viral-talking-head-edits/ADDON.md",
+  "aspect_ratios": [
+    "9:16"
+  ],
+  "fps": 30,
+  "engine_preference": [
+    "ffmpeg",
+    "html_playwright",
+    "after_effects_jsx"
+  ],
+  "pacing": {
+    "hook_window_sec": 2.5,
+    "avg_cut_interval_sec": 2.0,
+    "max_hold_sec": 3.2,
+    "pattern_interrupt_every_sec": 2.4
+  },
+  "palette": {
+    "background": "#0C0D10",
+    "surface": "#14161B",
+    "text": "#F5F5F4",
+    "accent": "#E5E5E5",
+    "accent_2": "#C9A96E"
+  },
+  "typography": {
+    "title_font": "Inter Tight Bold",
+    "body_font": "Inter Tight Regular",
+    "accent_serif": "Playfair Display Bold Italic",
+    "mono_font": "JetBrains Mono"
+  },
+  "captions": {
+    "preset": "whisper_word_kinetic_clean",
+    "font_size_px": 64,
+    "position": "lower_center_safe",
+    "max_words_per_line": 3,
+    "all_caps_keywords": false,
+    "no_fake_glow": true,
+    "no_fake_gradient": true
+  },
+  "color_grade": {
+    "look_id": "clean_editorial_film",
+    "film_grain_pct": 2.0
+  },
+  "motion": {
+    "curve": "cubic-bezier(0.22, 1, 0.36, 1)",
+    "zoom_punch": 1.18,
+    "signature": "Clean agency-grade viral talking head: razor dead-air cuts, 1.00x-1.28x multi-angle reframing, real optical motion blur, clean word-locked kinetic typography, zero fake gradients/glows, optional rotoscoped depth, and mandatory editable AE/Premiere project export."
+  },
+  "audio": {
+    "target_lufs": -13.0,
+    "true_peak_dbtp": -1.0,
+    "music_duck_db": -6.0,
+    "allow_zero_bgm_foley_mode": true,
+    "sfx_profile": [
+      "click_crisp",
+      "whoosh_short",
+      "impact_soft"
+    ]
+  },
+  "deliverables": {
+    "always_export_editable_ae": true,
+    "always_export_editable_premiere_xml": true
+  }
+}

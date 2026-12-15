@@ -117,8 +117,8 @@ Never assume these are pre-installed on a fresh machine; check `python scripts/d
 
 ## 5. Built-In Style Library (`styles/`)
 
-If the user has **no reference video**, pick or recommend from the 14 built-in packs in `styles/` (each contains `style.json` + `STYLE.md`):
-- **Creator & Reels:** `hormozi-kinetic-pop`, `iman-luxury-noir`, `ali-educational-clean`, `podcast-multi-cam`, `hinglish-creator-tech`
+If the user has **no reference video**, pick or recommend from the 15 built-in packs in `styles/` (each contains `style.json` + `STYLE.md`):
+- **Creator & Reels:** `viral-talking-head-edits` *(Living Addon — see `extensions/viral-talking-head-edits/ADDON.md`)*, `hormozi-kinetic-pop`, `iman-luxury-noir`, `ali-educational-clean`, `podcast-multi-cam`, `hinglish-creator-tech`
 - **Documentary & Explainers:** `vox-editorial-paper`, `dhruv-nitish-doc`, `zack-3d-explainer`, `manim-math-whiteboard`
 - **Commercial, Real Estate & Brand:** `luxury-real-estate`, `saas-launch-cinema`, `cosmic-brand-spotlight`, `warm-paper-monograph`, `isometric-storybook`
 
@@ -152,6 +152,9 @@ After completing any primary deliverable, proactively ask the user (in 2-3 punch
 
 ---
 
-## 8. External Skill Bridge
+## 8. External Skill Bridge & Official Addons
 
 EditBro works seamlessly alongside any external skill the user installs later (such as custom 3D, TTS, or image-gen skills). Read `extensions/EXTENSION_GUIDE.md`: any external skill simply reads `brand/design.json` + `work/timeline.json` and drops generated assets into `assets/`, and EditBro mixes, captions, grades, and masters them cleanly.
+
+### Built-In Living Addons (`extensions/`)
+- **`Viral Talking Head EDITS`** (`extensions/viral-talking-head-edits/ADDON.md` + `patterns.json` + `styles/viral-talking-head-edits/`): Continuously updated viral Instagram/Reels talking-head editing suite mined from real high-retention references. Enforces original variants (no copy-paste), zero fake gradients/glows/clutter, and mandatory layer-by-layer editable After Effects (`.aep`/`.jsx`) & Premiere Pro (`.xml`) project delivery via `/export-project`.

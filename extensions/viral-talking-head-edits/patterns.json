@@ -1,0 +1,95 @@
+{
+  "addon_id": "viral-talking-head-edits",
+  "display_name": "Viral Talking Head EDITS",
+  "parent_skill": "editbro",
+  "version": "1.0.0",
+  "last_updated": "2026-12-15",
+  "guardrails": {
+    "no_exact_copying": true,
+    "no_fake_gradients": true,
+    "no_fake_glow": true,
+    "no_random_clutter": true,
+    "no_flat_canva_boxes": true,
+    "no_cheesy_stock_bgm": true,
+    "require_editable_ae_and_premiere_project": true
+  },
+  "archetypes": [
+    {
+      "id": "raw-foley-authority",
+      "bgm_mode": "none",
+      "camera": {
+        "reframe_scale_range": [1.0, 1.22],
+        "dead_air_cut": "aggressive",
+        "handheld_float": "subtle"
+      },
+      "typography": {
+        "style": "crisp_editorial_clean",
+        "word_lock": "whisper_exact",
+        "decorations": "none"
+      },
+      "audio": {
+        "foley_density": "high_tactile",
+        "sfx_types": ["click_crisp", "snap_transition", "whoosh_short"],
+        "target_lufs": -13.5
+      }
+    },
+    {
+      "id": "velocity-tech-cut",
+      "bgm_mode": "minimal_or_none",
+      "camera": {
+        "reframe_scale_range": [1.0, 1.28],
+        "transition_fx": ["optical_directional_blur", "radial_zoom_slam"],
+        "speed_ramp_broll": true
+      },
+      "typography": {
+        "style": "bold_sans_velocity_pop",
+        "word_lock": "whisper_exact",
+        "decorations": "none"
+      },
+      "audio": {
+        "foley_density": "punchy_sync",
+        "sfx_types": ["whoosh_fast", "impact_soft", "tick_ui"],
+        "target_lufs": -13.0
+      }
+    },
+    {
+      "id": "editorial-moody-luxe",
+      "bgm_mode": "minimal_dark_underscore_sidechain_ducked",
+      "camera": {
+        "reframe_scale_range": [1.0, 1.25],
+        "handheld_float": "organic",
+        "depth_layering": "neural_rotoscope_behind_subject"
+      },
+      "typography": {
+        "style": "serif_sans_asymmetric_editorial",
+        "word_lock": "whisper_exact",
+        "decorations": "none"
+      },
+      "audio": {
+        "sidechain_duck_db": -5.5,
+        "silence_drops_on_punchlines": true,
+        "sfx_types": ["impact_cine", "whoosh_cinematic", "click_soft"],
+        "target_lufs": -12.8
+      }
+    },
+    {
+      "id": "high-contrast-dark-head",
+      "bgm_mode": "none",
+      "camera": {
+        "reframe_scale_range": [1.0, 1.24],
+        "dead_air_cut": "tight",
+        "punch_in_on_emphasis": true
+      },
+      "typography": {
+        "style": "high_legibility_center_kinetic",
+        "word_lock": "whisper_exact",
+        "decorations": "none"
+      },
+      "audio": {
+        "foley_density": "selective_emphasis",
+        "sfx_types": ["pop_soft", "whoosh_short", "click_crisp"],
+        "target_lufs": -13.5
+      }
+    }
+  ]
+}
