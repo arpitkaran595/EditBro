@@ -28,6 +28,7 @@ REG = sem.REGISTRY
 PER_TYPE_MAX = {"numero": 3, "perfil": 1, "orbita": 2, "ranking": 2, "comentario": 1}
 THRESHOLD = 0.6
 SUB_Y_DURING_RANKING = 1500
+SUB_Y_DURING_COMENTARIO = 1180
 
 
 def probe_duration(video: Path) -> float | None:
@@ -140,9 +141,15 @@ def to_plan(acc: list[dict], subtitles: bool, palabras_js: str | None, fps: int)
                                 "sentence": a["sentence"], "reasons": a["reasons"], "params": a["params"]}})
     plan = {"animaciones": anims, "subtitulos": bool(subtitles)}
     if subtitles:
-        # ranking draws its title/subtitle where the thin subtitles live (y≈1190–1300): move subtitles lower meanwhile
-        mover = [{"desde": round(max(0.0, a["inicio"] - 0.3), 3), "hasta": a["fin"], "y": SUB_Y_DURING_RANKING}
-                 for a in acc if a["animation"] == "ranking"]
+        # Avoid subtitle collisions with overlays:
+        # - ranking draws title/subtitle at y≈1190-1300 -> move subtitles lower (y=1500)
+        # - comentario sits at y≈1330-1530 -> move subtitles slightly higher (y=1180)
+        mover = []
+        for a in acc:
+            if a["animation"] == "ranking":
+                mover.append({"desde": round(max(0.0, a["inicio"] - 0.3), 3), "hasta": a["fin"], "y": SUB_Y_DURING_RANKING})
+            elif a["animation"] == "comentario":
+                mover.append({"desde": round(max(0.0, a["inicio"] - 0.3), 3), "hasta": a["fin"], "y": SUB_Y_DURING_COMENTARIO})
         if mover:
             plan["subtitulos"] = {"mover": mover}
     if subtitles and palabras_js:

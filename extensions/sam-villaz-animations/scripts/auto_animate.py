@@ -54,7 +54,41 @@ def find_project(video: Path, explicit: str | None) -> Path:
 WEIGHT_WORDS = r"\b(thin|hairline|extralight|extra light|ultralight|light|regular|book|medium|semibold|semi bold|demibold|bold|extrabold|extra bold|black|heavy|italic)\b"
 
 
-def resolve_marca(project: Path, explicit: str | None) -> tuple[dict, str]:
+def extract_video_accent(video: Path, vdur: float) -> str | None:
+    """Sample 3 frames from the user's video and pick a readable, vibrant accent colour (avoids generic red copy-paste)."""
+    import colorsys
+
+    ts = [max(0.2, vdur * f) for f in (0.15, 0.5, 0.8)] if vdur > 1 else [0.1]
+    best_hex, best_score = None, 0.0
+    for t in ts:
+        r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.2f}", "-i", str(video), "-frames:v", "1",
+                            "-vf", "scale=32:56,format=rgb24", "-f", "rawvideo", "-"], capture_output=True)
+        buf = r.stdout
+        if len(buf) < 32 * 56 * 3:
+            continue
+        buckets: dict[int, list[tuple[int, int, int, float]]] = {}
+        for i in range(0, len(buf), 3):
+            R, G, B = buf[i], buf[i + 1], buf[i + 2]
+            h, s, v = colorsys.rgb_to_hsv(R / 255.0, G / 255.0, B / 255.0)
+            if s < 0.28 or v < 0.22 or v > 0.94:
+                continue
+            b = int(h * 18) % 18
+            buckets.setdefault(b, []).append((R, G, B, s * v))
+        for items in buckets.values():
+            score = len(items) * (sum(x[3] for x in items) / len(items))
+            if score > best_score:
+                best_score = score
+                # darken slightly if too light so it stays crisp on white cards
+                R = int(sum(x[0] for x in items) / len(items))
+                G = int(sum(x[1] for x in items) / len(items))
+                B = int(sum(x[2] for x in items) / len(items))
+                h, s, v = colorsys.rgb_to_hsv(R / 255.0, G / 255.0, B / 255.0)
+                R, G, B = [int(round(c * 255)) for c in colorsys.hsv_to_rgb(h, max(s, 0.65), min(max(v, 0.42), 0.72))]
+                best_hex = f"#{R:02X}{G:02X}{B:02X}"
+    return best_hex
+
+
+def resolve_marca(project: Path, explicit: str | None, video: Path | None = None, vdur: float = 0.0, keep_original: bool = False) -> tuple[dict, str]:
     keys = ("color", "fuente", "archivo_fuente", "nombre", "foto")
     for c in [Path(explicit) if explicit else None, project / "marca.json", project / "brand" / "marca.json"]:
         if c and c.exists():
@@ -74,8 +108,25 @@ def resolve_marca(project: Path, explicit: str | None) -> tuple[dict, str]:
         font = re.sub(WEIGHT_WORDS, "", (d.get("typography", {}) or {}).get("body_font", ""), flags=re.I).strip()
         m = {"color": (d.get("colors", {}) or {}).get("accent", ""), "fuente": font, "nombre": d.get("brand_name", "")}
         return {k: v for k, v in m.items() if v}, str(design)
+    style = project / "work" / "style.json"
+    if style.exists():
+        s = json.loads(style.read_text(encoding="utf-8-sig"))
+        cols = s.get("colors") or s.get("palette") or {}
+        typ = s.get("typography") or s.get("fonts") or {}
+        font = re.sub(WEIGHT_WORDS, "", str(typ.get("body_font") or typ.get("body") or typ.get("title_font") or ""), flags=re.I).strip()
+        m = {"color": cols.get("accent") or cols.get("primary") or "", "fuente": font}
+        m = {k: v for k, v in m.items() if v}
+        if m:
+            return m, str(style)
     data = json.loads((SKILL_ROOT / "config" / "marca.json").read_text(encoding="utf-8"))
-    return {k: data[k] for k in keys if data.get(k)}, "skill default (original Banco Sam Villaz styling)"
+    cfg = {k: data[k] for k in keys if data.get(k)}
+    if cfg:
+        return cfg, "skill config/marca.json"
+    if not keep_original and video and video.exists():
+        accent = extract_video_accent(video, vdur)
+        if accent:
+            return {"color": accent}, f"auto-matched from {video.name} palette"
+    return {}, "original Banco Sam Villaz styling"
 
 
 def run(cmd: list[str], quiet: bool) -> subprocess.CompletedProcess:
@@ -113,6 +164,7 @@ def main() -> int:
     ap.add_argument("--plan", help="use this (agent-edited) plan.json instead of auto selection")
     ap.add_argument("--plan-only", action="store_true", help="stop after plan + report (preview/approval gate)")
     ap.add_argument("--marca")
+    ap.add_argument("--keep-original-style", action="store_true", help="keep default #FD0000 instead of auto-matching video palette")
     ap.add_argument("--max", type=int)
     ap.add_argument("--fit", choices=["crop", "pad"], default="crop")
     ap.add_argument("--out")
@@ -144,8 +196,8 @@ def main() -> int:
     for d in (work, renders, deliver):
         d.mkdir(parents=True, exist_ok=True)
 
-    # ---- brand
-    marca, marca_src = resolve_marca(project, args.marca)
+    # ---- brand (adapts to project brand / EditBro style.json / source video palette)
+    marca, marca_src = resolve_marca(project, args.marca, video=video, vdur=vdur, keep_original=args.keep_original_style)
     marca_file = work / "marca.json"
     marca_file.write_text(json.dumps(marca, ensure_ascii=False, indent=1), encoding="utf-8")
     log(f"[1/6] Brand: {marca_src} -> {marca or 'original styling'}", q)
@@ -248,7 +300,7 @@ def main() -> int:
         print(f"Error: composition failed: {comp.get('error') or (r.stderr or '')[-600:]}", file=sys.stderr)
         return 7
 
-    # ---- QA
+    # ---- Self-QA (duration, audio loudness, timing sync, visual presence, contact sheet)
     oinfo = ffprobe_json(out)
     ostreams = oinfo.get("streams", [])
     vstream = next((s for s in ostreams if s.get("codec_type") == "video"), {})
@@ -257,6 +309,36 @@ def main() -> int:
           "audio_source": src_audio, "audio_output": any(s.get("codec_type") == "audio" for s in ostreams),
           "resolution": f"{vstream.get('width')}x{vstream.get('height')}", "fps": vstream.get("r_frame_rate")}
     qa["audio_ok"] = qa["audio_output"] == src_audio
+    issues: list[str] = []
+    if not qa["duration_ok"]:
+        issues.append(f"duration mismatch: output {odur:.2f}s vs source {vdur:.2f}s")
+    if not qa["audio_ok"]:
+        issues.append("audio stream mismatch between source and output")
+    if qa["resolution"] != "1080x1920":
+        issues.append(f"unexpected resolution {qa['resolution']} (expected 1080x1920)")
+    # timing sync self-check against spoken anchors
+    timing_checks = []
+    for a in plan.get("animaciones", []):
+        meta = a.get("_meta") or {}
+        name = meta.get("animation") or Path(a["archivo"]).stem
+        spoken = meta.get("spoken_at")
+        drift = round(abs(float(a["inicio"]) - float(spoken)), 3) if spoken is not None else None
+        timing_checks.append({"animation": name, "inicio": a["inicio"], "spoken_at": spoken, "drift_s": drift})
+        if drift is not None and drift > 1.25:
+            issues.append(f"{name} @ {a['inicio']:.2f}s drifted {drift:.2f}s from spoken anchor ({spoken:.2f}s)")
+    qa["timing_checks"] = timing_checks
+    # audio loudness drift self-check (when source has audio)
+    if src_audio and qa["audio_output"]:
+        def _mean_vol(p: Path) -> float | None:
+            vr = subprocess.run(["ffmpeg", "-v", "info", "-t", str(min(15.0, vdur or 15.0)), "-i", str(p),
+                                 "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True)
+            m = re.search(r"mean_volume:\s*(-?[0-9.]+)\s*dB", vr.stderr)
+            return float(m.group(1)) if m else None
+        v_src, v_out = _mean_vol(video), _mean_vol(out)
+        if v_src is not None and v_out is not None and abs(v_src - v_out) > 2.5:
+            issues.append(f"audio level drifted {v_src:.1f} dB -> {v_out:.1f} dB")
+    qa["issues"] = issues
+    qa["passed"] = len(issues) == 0
     peak = {"numero": 2.0, "perfil": 2.4, "orbita": 5.9, "ranking": 1.5, "comentario": 2.8}
     mids = []
     for a in plan.get("animaciones", []):
@@ -271,8 +353,10 @@ def main() -> int:
     sheet = renders / f"{out.stem}_contact_sheet.jpg"
     qa["contact_sheet"] = str(sheet) if contact_sheet(out, mids, sheet) else None
     (work / "qa.json").write_text(json.dumps(qa, indent=1), encoding="utf-8")
-    log(f"[6/6] QA: duration {qa['duration_output']}s (source {qa['duration_source']}s) · audio {'kept' if qa['audio_ok'] else 'MISMATCH'} · {qa['resolution']}", q)
-    res = {"status": "ok" if qa["duration_ok"] and qa["audio_ok"] else "qa_warning", "output": str(out), "plan": str(plan_path),
+    log(f"[6/6] QA: {'PASSED' if qa['passed'] else str(len(issues)) + ' ISSUE(S)'} · duration {qa['duration_output']}s · audio {'kept' if qa['audio_ok'] else 'MISMATCH'} · {qa['resolution']}", q)
+    for iss in issues:
+        log(f"      QA issue: {iss}", q)
+    res = {"status": "ok" if qa["passed"] else "qa_warning", "output": str(out), "plan": str(plan_path),
            "report": str(work / "selection_report.md"), "animations": [(a.get("_meta", {}).get("animation"), a["inicio"]) for a in plan.get("animaciones", [])],
            "subtitles": bool(plan.get("subtitulos")), "qa": qa, "render_seconds": comp.get("seconds")}
     print(json.dumps(res, ensure_ascii=False) if q else f"\nDONE -> {out}")

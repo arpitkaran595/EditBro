@@ -35,14 +35,12 @@ Useful flags: `--plan-only` (approval gate: plan + report, no render) · `--plan
 Outputs: `work/sam_villaz/{palabras.json,palabras.js,transcripcion.txt,plan.json,selection_report.md,qa.json}`,
 `deliverables/<video>_animated.mp4`, `renders/sam_villaz/<video>_animated_contact_sheet.jpg`.
 
-## Agent workflow
-1. Run `auto_animate.py … --plan-only --json`, read `work/sam_villaz/selection_report.md`.
-2. Review like an editor: you may shorten/rephrase on-screen wording, drop a weak animation, or move a start
-   time to another **real** word timestamp from `palabras.json`. Never change numbers, tools, list items or
-   meaning; never add an animation the narration does not support. Save as plan and run
-   `scripts/validate_plan.py plan.json --palabras palabras.json --video <video>` (must print PLAN OK).
-3. Render: `auto_animate.py <video> --project <p> --plan work/sam_villaz/plan.json --json`.
-4. Show the contact sheet / final MP4 to the user; report what was added and what was skipped (and why).
+## Agent workflow (Adapt-to-Video + Self-QA Mandate)
+1. **Adapt to the user's video — never look like a generic copy-paste:** `auto_animate.py` automatically pulls styling from `marca.json` → `brand/design.json` → `work/style.json` → or extracts a readable accent colour from the user's video frames (so it never stays stuck on default `#FD0000` red unless `--keep-original-style` is passed). Match the video's language (`en`/`hi`/`hinglish`), brand font, and pacing.
+2. Run `auto_animate.py … --plan-only --json`, read `work/sam_villaz/selection_report.md`.
+3. Review like a senior editor: shorten/rephrase on-screen wording so it feels native to the speaker's style, drop weak/forced animations, or shift a start time to another **real** word timestamp from `palabras.json`. Never invent numbers, tools, or list items. Run `scripts/validate_plan.py plan.json --palabras palabras.json --video <video>` (must print `PLAN OK`).
+4. Render: `auto_animate.py <video> --project <p> --plan work/sam_villaz/plan.json --json`.
+5. **Mandatory Self-QA (find & fix issues yourself):** Inspect `work/sam_villaz/qa.json` (`issues`, `timing_checks`, `audio_ok`, `duration_ok`) AND visually inspect `renders/sam_villaz/*_contact_sheet.jpg` for clipped text, subtitle collisions, off-beat timing, or weak contrast. If any issue is found, adjust `plan.json` / `marca.json` and re-render before delivering the final MP4 to the user.
 
 ## Selection rules (summary — details in references/selection-rules.md)
 Accuracy > relevance > visual clarity > storytelling > smooth timing. Negated, hypothetical or questioned
