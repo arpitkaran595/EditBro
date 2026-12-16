@@ -401,6 +401,7 @@ COMPANION_CATALOG: list[dict] = [
     {"id": "motion-graphics-skills", "url": "https://github.com/charlie947/motion-graphics-skills.git", "tier": "permissive", "license": "MIT", "skill_name": None, "subskills_dir": "skills"},
     {"id": "stageshow", "url": "https://github.com/benjitaylor/skills.git", "tier": "permissive", "license": "MIT", "skill_name": "stageshow", "skill_subpath": "stageshow", "sparse_include": ["stageshow"]},
     {"id": "agent-reach", "url": "https://github.com/Panniantong/agent-reach.git", "tier": "permissive", "license": "MIT", "skill_name": "agent-reach", "skill_subpath": "agent_reach/skill", "sparse_include": ["agent_reach", "LICENSE", "pyproject.toml", "README.md"]},
+    {"id": "cinematic-skill", "url": "https://github.com/Moh4696/cinematic-skill.git", "tier": "permissive", "license": "MIT", "skill_name": "cinematic-film", "skill_subpath": "skills/cinematic-film", "sparse_include": ["skills/cinematic-film", "LICENSE", "requirements.txt"]},
     {"id": "pixelfx", "url": "https://github.com/patch-gg/pixelfx.git", "tier": "permissive", "license": "MIT", "skill_name": "pixelfx"},
     {"id": "video-shotcraft", "url": "https://github.com/Vincentwei1021/video-shotcraft.git", "tier": "permissive", "license": "Apache-2.0", "skill_name": "video-shotcraft"},
     {"id": "herk-edit-kit", "url": "https://github.com/nateherkai/herk-edit-kit.git", "tier": "permissive", "license": "MIT", "skill_name": None, "subskills_dir": ".claude/skills"},
@@ -537,6 +538,12 @@ def install_companion_ecosystem(install_permissive: bool = False, install_noncom
                     wp = bin_dir / "agent-reach"
                     wp.write_text(f'#!/usr/bin/env sh\nexec "{ar_bin}" "$@"\n', encoding="utf-8")
                     wp.chmod(0o755)
+        elif spec["id"] == "cinematic-skill" and venv_py and not check_python_module(str(venv_py), "skia"):
+            subprocess.run(
+                ([uv, "pip", "install", "--python", str(venv_py), "skia-python>=87.6"] if uv else [str(venv_py), "-m", "pip", "install", "skia-python>=87.6"]),
+                check=False,
+            )
+            actions.append("Installed skia-python for Moh4696/cinematic-skill into EditBro isolated venv")
         elif spec["id"] == "harness2" and venv_py and not check_python_module(str(venv_py), "harness2"):
             subprocess.run(
                 ([uv, "pip", "install", "--python", str(venv_py), "-e", str(dest)] if uv else [str(venv_py), "-m", "pip", "install", "-e", str(dest)]),
@@ -728,6 +735,8 @@ def collect_report() -> dict:
         "claude_code_video_toolkit": str(p) if (p := find_companion_dir("claude-code-video-toolkit", "video-toolkit", "skills/video-toolkit")) else None,
         "motion_graphics_skills": str(p) if (p := find_companion_dir("motion-graphics-skills", "apple-launch-film", "skills/apple-launch-film")) else None,
         "stageshow_skill": str(p) if (p := find_companion_dir("stageshow", "stageshow", "stageshow")) else None,
+        "cinematic_film_skill": str(p) if (p := find_companion_dir("cinematic-skill", "cinematic-film", "skills/cinematic-film")) else None,
+        "skia_python": check_python_module(str(venv_py), "skia") if venv_py else False,
         "agent_reach_skill": str(p) if (p := find_companion_dir("agent-reach", "agent-reach", "agent_reach/skill")) else None,
         "agent_reach_cli": (
             shutil.which("agent-reach")

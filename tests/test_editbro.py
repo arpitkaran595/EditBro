@@ -748,7 +748,7 @@ class EditBroSuiteTests(unittest.TestCase):
             "vladmdgolam-agent-skills", "atlas-agent-teams", "ecc-motion",
             "cut-video", "daymade-video-skills", "01coder-agent-skills",
             "alirezarezvani-video", "claude-code-video-toolkit", "motion-graphics-skills",
-            "stageshow", "agent-reach",
+            "stageshow", "agent-reach", "cinematic-skill",
         )
         for key in expected:
             self.assertIn(key, ids)

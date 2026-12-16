@@ -240,6 +240,13 @@ TOOLS_META = {
         "subpath": "agent_reach/skill",
         "summary": "Zero-API-fee read-only web & social search/reader CLI (YouTube, X/Twitter, Reddit, GitHub, Bilibili, XiaoHongShu)",
     },
+    "cinematic-skill": {
+        "repo": "https://github.com/Moh4696/cinematic-skill",
+        "license": "MIT",
+        "skill_name": "cinematic-film",
+        "subpath": "skills/cinematic-film",
+        "summary": "Skia-in-Python narrated cinematic films & continuous-camera evidence-wall/blueprint/studio documentaries with word-synced hits",
+    },
 }
 
 
@@ -287,6 +294,8 @@ def status_report() -> dict[str, dict]:
         entry = {**meta, "installed": p is not None, "path": str(p) if p else None}
         if key == "earshot":
             entry["python_module_ready"] = importlib.util.find_spec("earshot") is not None
+        elif key == "cinematic-skill":
+            entry["python_module_ready"] = importlib.util.find_spec("skia") is not None
         elif key == "agent-reach":
             local_ar = Path.home() / ".local" / "bin" / ("agent-reach.exe" if os.name == "nt" else "agent-reach")
             entry["cli_ready"] = bool(shutil.which("agent-reach") or shutil.which("agent-reach.exe") or local_ar.exists())
