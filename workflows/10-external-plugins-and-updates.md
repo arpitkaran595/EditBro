@@ -21,6 +21,11 @@ EditBro connects seamlessly with curated external skills (installed cleanly acro
 - `charlie947/motion-graphics-skills` (MIT) — 15 launch-grade code motion skills (`apple-launch-film`, `title-sequence-3d`, `animated-chart`, `reference-to-motion`, `milestone-reveal`, `model-showdown`, `reel-export`).
 - `stageshow` (`benjitaylor/skills/stageshow`, MIT) — faux product UI, animated cursor walkthroughs, phone/window frames, Dynamic Island & bento hero kits (`stageshow/kit` + `examples`).
 - `cinematic-film` (`Moh4696/cinematic-skill`, MIT) — Skia-in-Python narrated cinematic films & continuous-camera evidence-wall / blueprint / studio / night documentaries with word-locked stamps, highlights, maps, and rolling counters.
+- `teardown` (`elvarofficial/teardown`, MIT) — Interactive 3D machine/mechanism cutaway simulators with live telemetry gauges, exploded views, 60fps capture & procedural score.
+- `cinetic` (`Leonxlnx/cinetic`, MIT) — Frontier-lab Remotion 4 / React launch film director kit with carried transitions, 3D camera, product UI & frame measurement.
+- `huashu-art-motion` (`alchaincyf/huashu-art-motion`, MIT) — Artistic editorial motion-graphics direction and stylized visual composition skill.
+- `motionmaxxing` (`Tejashmakwana/motionmaxxing`, Apache-2.0) — Seek-safe GSAP motion director trained on 53 frame-accurate pro recreations with scripted `look.py` & `lint.mjs` QA gates.
+- `anidoodle` (`alexgreensh/anidoodle`, Apache-2.0) — Code-drawn 2D/3D stills, films, explainers & web animations in 32 visual styles with deterministic scores & narration.
 - `agent-reach` (`Panniantong/agent-reach`, MIT) — zero-API-fee read-only internet & platform CLI (`agent-reach` via isolated `uv` env + `~/.agent-reach/tools/`) for YouTube subtitles/search, GitHub issues/repos, Bilibili, V2EX, web pages, and optional X/Reddit/XiaoHongShu.
 
 If the user installs another specialized skill (for example: an anime shader skill, a custom voice model, a Three.js scene generator, or a Canva/Figma connector):

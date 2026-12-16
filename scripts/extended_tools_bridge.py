@@ -247,6 +247,41 @@ TOOLS_META = {
         "subpath": "skills/cinematic-film",
         "summary": "Skia-in-Python narrated cinematic films & continuous-camera evidence-wall/blueprint/studio documentaries with word-synced hits",
     },
+    "teardown": {
+        "repo": "https://github.com/elvarofficial/teardown",
+        "license": "MIT",
+        "skill_name": "teardown",
+        "subpath": ".",
+        "summary": "Interactive 3D machine/mechanism cutaway simulators with live telemetry gauges, exploded views, 60fps capture & procedural score",
+    },
+    "cinetic": {
+        "repo": "https://github.com/Leonxlnx/cinetic",
+        "license": "MIT",
+        "skill_name": "cinetic",
+        "subpath": "skills/cinetic",
+        "summary": "Frontier-lab Remotion 4 / React launch film director kit with carried transitions, 3D camera, product UI & frame measurement",
+    },
+    "huashu-art-motion": {
+        "repo": "https://github.com/alchaincyf/huashu-art-motion",
+        "license": "MIT",
+        "skill_name": "huashu-art-motion",
+        "subpath": ".",
+        "summary": "Artistic editorial motion-graphics direction and stylized visual composition skill",
+    },
+    "motionmaxxing": {
+        "repo": "https://github.com/Tejashmakwana/motionmaxxing",
+        "license": "Apache-2.0",
+        "skill_name": "motionmaxxing",
+        "subpath": ".",
+        "summary": "Seek-safe GSAP motion director trained on 53 frame-accurate pro recreations with scripted look.py & lint.mjs QA gates",
+    },
+    "anidoodle": {
+        "repo": "https://github.com/alexgreensh/anidoodle",
+        "license": "Apache-2.0",
+        "skill_name": "anidoodle",
+        "subpath": "skills/anidoodle",
+        "summary": "Code-drawn 2D/3D stills, films, explainers and web animations in 32 visual styles with deterministic scores & narration",
+    },
 }
 
 

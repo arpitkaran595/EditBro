@@ -749,16 +749,20 @@ class EditBroSuiteTests(unittest.TestCase):
             "cut-video", "daymade-video-skills", "01coder-agent-skills",
             "alirezarezvani-video", "claude-code-video-toolkit", "motion-graphics-skills",
             "stageshow", "agent-reach", "cinematic-skill",
+            "teardown", "cinetic", "huashu-art-motion",
         )
         for key in expected:
             self.assertIn(key, ids)
             self.assertEqual(ids[key]["tier"], "permissive")
             self.assertEqual(ids[key]["license"], "MIT")
-        self.assertIn("hyperframes", ids)
-        self.assertEqual(ids["hyperframes"]["license"], "Apache-2.0")
+        apache_expected = ("hyperframes", "motionmaxxing", "anidoodle")
+        for key in apache_expected:
+            self.assertIn(key, ids)
+            self.assertEqual(ids[key]["tier"], "permissive")
+            self.assertEqual(ids[key]["license"], "Apache-2.0")
 
         ext_rep = extended_tools_bridge.status_report()
-        for key in (*expected, "hyperframes"):
+        for key in (*expected, *apache_expected):
             self.assertIn(key, ext_rep)
             self.assertIn("installed", ext_rep[key])
 
