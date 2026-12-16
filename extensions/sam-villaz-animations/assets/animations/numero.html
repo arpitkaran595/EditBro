@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><script>/* Tu letra: fuente=<nombre de Google Fonts o instalada> · archivo_fuente=../fuentes/<tu letra>.ttf */
+window.LETRA = (() => { const q = new URLSearchParams(location.search), n = q.get('fuente'), a = q.get('archivo_fuente');
+  if (!n && !a) return Promise.resolve();
+  const fam = n || 'LetraMarca', css = t => { const s = document.createElement('style'); s.textContent = t; document.head.appendChild(s); };
+  css(`*{font-family:"${fam}",Helvetica,Arial,sans-serif!important}`);
+  const pide = w => new Promise(r => { const l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=' + fam.trim().replace(/ /g, '+') + (w ? ':wght@' + w : '') + '&display=block';
+    l.onload = () => r(true); l.onerror = () => { l.remove(); r(false); }; document.head.appendChild(l); });
+  const listo = a ? (css(`@font-face{font-family:"${fam}";src:url("${a}")}`), Promise.resolve())
+                  : pide('300;400;700;900').then(ok => ok || pide('400;700')).then(ok => ok || pide(''));
+  return listo.then(() => Promise.all([300, 400, 700, 900].map(w => document.fonts.load(`${w} 40px "${fam}"`).catch(() => {}))));
+})();</script>
+<title>Número gigante · Banco Sam Villaz</title>
+<style>
+/* Letra de las cifras: Saira Expanded ExtraBold, © 2020 The Saira Project Authors (github.com/Omnibus-Type/Saira) · licencia libre SIL Open Font License 1.1 (openfontlicense.org): se puede usar y repartir, también en videos comerciales. Va recortada a estos caracteres y con las medidas de la letra anterior para que todo quede en su sitio. */@font-face{font-family:BancoCifras;src:url(data:font/woff2;base64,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) format("woff2");ascent-override:71.667%;descent-override:23.411%;line-gap-override:22.742%;size-adjust:104.651%}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+#m{position:absolute;inset:0;transform-origin:540px 960px}
+#n{position:absolute;left:0;right:0;top:685px;-webkit-mask-image:linear-gradient(180deg,#000 45%,rgba(0,0,0,.55) 92%);mask-image:linear-gradient(180deg,#000 45%,rgba(0,0,0,.55) 92%);text-align:center;font-family:BancoCifras,"Helvetica Neue",sans-serif;font-size:381px;line-height:1;font-weight:400;letter-spacing:0;transform:skewX(-12deg);background:linear-gradient(180deg,var(--c) 38%,var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.l{position:absolute;left:0;right:0;text-align:center;white-space:nowrap;line-height:1}
+.l span{display:inline-block;margin:0 .1em;letter-spacing:-.045em}
+.ch{font-size:48px;font-weight:300;color:#111}
+.gr{font-size:76px;font-weight:700;color:var(--c);text-shadow:0 3px 6px rgba(0,0,0,.22)}
+#fl{position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,#fff 0,rgba(255,255,255,0) 60%);pointer-events:none}
+</style></head><body><div id="m"><div id="n"></div><div class="l ch" id="a" style="top:936px"></div><div class="l gr" id="b" style="top:971px"></div></div><div id="fl"></div>
+<script>
+const q = new URLSearchParams(location.search), C = q.get('color') || '#FD0000';
+document.documentElement.style.setProperty('--c', C); document.documentElement.style.setProperty('--c2', `color-mix(in srgb, ${C} 38%, white)`);
+document.body.style.background = (q.get('fondo') || 'blanco') === 'transparente' ? 'transparent' : '#FFFFFF';
+n.textContent = q.get('numero') || '10%';
+const c01 = x => Math.max(0, Math.min(1, x)), oq = x => 1 - (1 - c01(x)) ** 2;
+function palabras(el, txt, t0, paso) { return txt.split(/\s+/).filter(Boolean).map((w, i) => { const s = document.createElement('span'); s.textContent = w; el.appendChild(s); return { s, t: t0 + i * paso }; }); }
+const A = palabras(a, q.get('linea1') || 'teniendo un margen neto', .63, .2), B = palabras(b, q.get('linea2') || 'de ganancia', 1.55, .15);
+function ver(lista, gr, t) { lista.forEach(({ s, t: t0 }) => { const d = t - t0, du = gr ? .16 : .13, k = oq(d / du); s.style.opacity = d < 0 ? 0 : k; s.style.transform = `translateY(${(gr ? 18 : 14) * (1 - k)}px)`; s.style.filter = `blur(${(gr ? 6 : 5) * (1 - oq(d / (du * 1.6)))}px)`; if (!gr) s.style.color = `rgb(${[150, 150, 150].map(v => Math.round(v + (17 - v) * oq(d / .3))).join(',')})`; }); }
+window.DUR = 3.0; window.READY = document.fonts.load('381px BancoCifras', '10%');
+window.seek = t => {
+  const sal = c01((t - (DUR - .12)) / .12);
+  m.style.transform = `scale(${1 + .387 * Math.exp(-t / .43)})`; m.style.filter = `blur(${9 * (1 - oq(t / .6)) + 14 * sal}px) brightness(${1 + .22 * sal})`;
+  n.style.opacity = c01(t / .12); fl.style.opacity = .3 * (1 - c01(t / .2));
+  ver(A, false, t); ver(B, true, t);
+};
+seek(0);
+</script></body></html>

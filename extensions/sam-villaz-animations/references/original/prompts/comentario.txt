@@ -1,0 +1,58 @@
+Animación gratis del Banco Sam Villaz: «Barra de comentario». En la carpeta «Banco Sam Villaz» (la del kit):
+
+1. Crea el archivo animaciones/comentario.html con exactamente este contenido:
+
+```html
+<!doctype html><html><head><meta charset="utf-8"><script>/* Tu letra: fuente=<nombre de Google Fonts o instalada> · archivo_fuente=../fuentes/<tu letra>.ttf */
+window.LETRA = (() => { const q = new URLSearchParams(location.search), n = q.get('fuente'), a = q.get('archivo_fuente');
+  if (!n && !a) return Promise.resolve();
+  const fam = n || 'LetraMarca', css = t => { const s = document.createElement('style'); s.textContent = t; document.head.appendChild(s); };
+  css(`*{font-family:"${fam}",Helvetica,Arial,sans-serif!important}`);
+  const pide = w => new Promise(r => { const l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=' + fam.trim().replace(/ /g, '+') + (w ? ':wght@' + w : '') + '&display=block';
+    l.onload = () => r(true); l.onerror = () => { l.remove(); r(false); }; document.head.appendChild(l); });
+  const listo = a ? (css(`@font-face{font-family:"${fam}";src:url("${a}")}`), Promise.resolve())
+                  : pide('300;400;700;900').then(ok => ok || pide('400;700')).then(ok => ok || pide(''));
+  return listo.then(() => Promise.all([300, 400, 700, 900].map(w => document.fonts.load(`${w} 40px "${fam}"`).catch(() => {}))));
+})();</script>
+<title>Barra de comentario · Banco Sam Villaz</title>
+<style>
+html,body{margin:0;width:1080px;height:1920px;background:transparent;overflow:hidden;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+#c{position:absolute;left:150px;width:780px;top:1330px;background:#fff;border-radius:34px;box-shadow:0 24px 50px -18px rgba(0,0,0,.45);padding:22px 28px 24px;box-sizing:border-box;transform-origin:50% 100%}
+#em{display:flex;justify-content:space-between;font-size:40px;padding:0 6px 18px;border-bottom:1.5px solid #EFEFEF}
+#em span{display:inline-block}
+#fi{display:flex;align-items:center;gap:20px;padding-top:18px}
+#av{width:82px;height:82px;border-radius:50%;flex:none;padding:4px;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 60%,#F6C34A));box-sizing:border-box}
+#av div{width:100%;height:100%;border-radius:50%;border:3px solid #fff;box-sizing:border-box;background:#ddd center/cover;display:grid;place-items:center;font-size:34px;font-weight:600;color:#fff}
+#tx{flex:1;font-size:38px;color:#111;white-space:nowrap;overflow:hidden;letter-spacing:-.01em}
+#tx .ph{color:#9A9A9A}
+#cu{display:inline-block;width:3px;height:42px;background:var(--c);vertical-align:-7px;margin-left:2px}
+#pu{font-size:36px;font-weight:600;color:var(--c)}
+#co{position:absolute;right:190px;top:1270px;width:70px;height:70px}
+</style></head><body>
+<div id="c"><div id="em"></div><div id="fi"><div id="av"><div></div></div><div id="tx"></div><div id="pu">Publicar</div></div></div>
+<svg id="co" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2 0 3.5 1.1 4.3 2.4h2.6C14.1 6.1 15.6 5 17.6 5 21 5 23.1 8.4 21.6 11.8 19.5 16.4 12 21 12 21z" fill="var(--c)"/></svg>
+<script>
+const q = new URLSearchParams(location.search), C = q.get('color') || '#FD0000';
+document.documentElement.style.setProperty('--c', C);
+const W = q.get('texto') || 'Dime en los comentarios';
+const foto = q.get('foto'), avd = av.firstChild;
+if (foto) avd.style.backgroundImage = `url("${foto}")`; else { avd.style.background = C; avd.textContent = (q.get('nombre') || 'S')[0].toUpperCase(); }
+'❤️ 🙌 🔥 👏 😢 😍 😮 😂'.split(' ').forEach(e => { const s = document.createElement('span'); s.textContent = e; em.appendChild(s); });
+const ems = [...em.children];
+const c01 = x => Math.max(0, Math.min(1, x)), oq = x => 1 - (1 - c01(x)) ** 2, oc = x => 1 - (1 - c01(x)) ** 3;
+window.DUR = 5.0;
+window.seek = t => {
+  const e = oc(t / .35); c.style.opacity = c01(t / .15); c.style.transform = `translateY(${(1 - e) * 60}px) scale(${.94 + .06 * e})`; c.style.filter = `blur(${10 * (1 - oq(t / .35))}px)`;
+  ems.forEach((s, i) => { const d = t - (.15 + i * .05), k = oc(d / .25); s.style.opacity = c01(d / .1); s.style.transform = `translateY(${(1 - k) * 18}px) scale(${.6 + .4 * k})`; });
+  const n = Math.floor(c01((t - .9) / 1.5) * W.length), cur = Math.floor(t * 2.4) % 2 === 0 || (t > .9 && t < 2.45);
+  tx.innerHTML = (n ? W.slice(0, n) : '<span class="ph">Agrega un comentario…</span>') + (cur && t < 3.2 ? '<span id="cu"></span>' : '');
+  pu.style.opacity = n ? 1 : .35;
+  const h = c01((t - 3.3) / .9); co.style.opacity = t < 3.3 ? 0 : 1 - c01((t - 3.9) / .3); co.style.transform = `translateY(${-h * 110}px) scale(${.4 + oc(h * 2) * .7})`;
+};
+seek(0);
+</script></body></html>
+```
+
+2. Ejecuta: node render.mjs animaciones/comentario.html "texto=Dime en los comentarios&color=#FD0000"
+3. Mándame aquí en el chat la vista previa .mp4 que quedó en «MIS ANIMACIONES/vista previa» (no el .mov: en el chat se ve blanco) y ábreme la carpeta «MIS ANIMACIONES». Dime en una línea: «✳ Lista. Arrástrala desde MIS ANIMACIONES a CapCut, encima de tu video. Para cambiar el texto, el color y la foto (pon tu foto en la carpeta como foto.jpg y agrega &foto=../foto.jpg), solo dímelo.»

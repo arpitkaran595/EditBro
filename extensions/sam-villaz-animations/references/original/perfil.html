@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><script>/* Tu letra: fuente=<nombre de Google Fonts o instalada> · archivo_fuente=../fuentes/<tu letra>.ttf */
+window.LETRA = (() => { const q = new URLSearchParams(location.search), n = q.get('fuente'), a = q.get('archivo_fuente');
+  if (!n && !a) return Promise.resolve();
+  const fam = n || 'LetraMarca', css = t => { const s = document.createElement('style'); s.textContent = t; document.head.appendChild(s); };
+  css(`*{font-family:"${fam}",Helvetica,Arial,sans-serif!important}`);
+  const pide = w => new Promise(r => { const l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=' + fam.trim().replace(/ /g, '+') + (w ? ':wght@' + w : '') + '&display=block';
+    l.onload = () => r(true); l.onerror = () => { l.remove(); r(false); }; document.head.appendChild(l); });
+  const listo = a ? (css(`@font-face{font-family:"${fam}";src:url("${a}")}`), Promise.resolve())
+                  : pide('300;400;700;900').then(ok => ok || pide('400;700')).then(ok => ok || pide(''));
+  return listo.then(() => Promise.all([300, 400, 700, 900].map(w => document.fonts.load(`${w} 40px "${fam}"`).catch(() => {}))));
+})();</script>
+<title>Perfil con seguidores · Banco Sam Villaz</title>
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;color:#111}
+#m{position:absolute;inset:0;transform-origin:540px 960px}
+#card{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#av{position:absolute;left:157px;top:807px;width:196px;height:196px;border-radius:50%;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 70%,black));box-shadow:0 10px 24px rgba(0,0,0,.22);overflow:hidden}
+#av i{position:absolute;inset:6px;border-radius:50%;background:color-mix(in srgb,var(--c) 8%,white);overflow:hidden}
+#av i::before{content:"";position:absolute;left:55px;top:26px;width:74px;height:74px;border-radius:50%;background:var(--c)}
+#av i::after{content:"";position:absolute;left:22px;top:112px;width:140px;height:140px;border-radius:50%;background:var(--c)}
+.tx{position:absolute;white-space:nowrap}
+#nom{left:380px;top:820px;font-size:40px;font-weight:500;letter-spacing:-.02em}
+.nu{top:896px;font-size:38px}.la{top:937px;font-size:36px;color:#333}
+.bt{position:absolute;top:1035px;width:350px;height:67px;border-radius:12px;display:grid;place-items:center;font-size:32px;font-weight:500;color:#fff}
+.l{position:absolute;left:0;right:0;text-align:center;white-space:nowrap;line-height:1}
+.l span{display:inline-block;margin:0 .1em;letter-spacing:-.045em}
+.ch{font-size:48px;font-weight:300}
+.gr{font-size:76px;font-weight:700;color:#111;text-shadow:0 3px 6px rgba(0,0,0,.18)}
+#fl{position:absolute;inset:0;background:#fff;pointer-events:none}
+</style></head><body><div id="m">
+<div id="card"><div id="av"><i></i></div><div class="tx" id="nom"></div>
+<div class="tx nu" style="left:380px">45</div><div class="tx la" style="left:380px">posts</div>
+<div class="tx nu" id="seg" style="left:522px">1k</div><div class="tx la" style="left:522px">seguidores</div>
+<div class="tx nu" style="left:743px">67</div><div class="tx la" style="left:743px">seguidos</div>
+<div class="bt" style="left:190px;background:#3797EF">Seguir</div><div class="bt" style="left:556px;background:#7A7A7E">Mensaje</div></div>
+<div class="l ch" id="f1" style="top:560px"></div><div class="l ch" id="f2" style="top:520px"></div><div class="l gr" id="f3" style="top:555px"></div>
+</div><div id="fl"></div>
+<script>
+const q = new URLSearchParams(location.search), C = q.get('color') || '#FD0000';
+document.documentElement.style.setProperty('--c', C);
+document.body.style.background = (q.get('fondo') || 'blanco') === 'transparente' ? 'transparent' : '#FFFFFF';
+nom.textContent = q.get('nombre') || 'Tu negocio';
+const c01 = x => Math.max(0, Math.min(1, x)), oq = x => 1 - (1 - c01(x)) ** 2, oc = x => 1 - (1 - c01(x)) ** 3;
+function palabras(el, txt, t0, t1) { const w = txt.split(/\s+/).filter(Boolean), p = Math.min(.32, (t1 - t0) / Math.max(1, w.length)); return w.map((x, i) => { const s = document.createElement('span'); s.textContent = x; el.appendChild(s); return { s, t: t0 + i * p }; }); }
+const TC = 1.52;
+const P1 = palabras(f1, q.get('frase1') || 'pero la verdad es que', 0, 1.44), P2 = palabras(f2, q.get('frase2') || 'la viralidad', TC, TC + .2), P3 = palabras(f3, q.get('frase3') || 'no es lo importante', 2.0, 2.38);
+function ver(lista, gr, t, t1) { lista.forEach(({ s, t: t0 }) => { const d = t - t0, du = gr ? .16 : .13, k = oq(d / du); s.style.opacity = d < 0 || (t1 && t >= t1) ? 0 : k; s.style.transform = `translateY(${(gr ? 18 : 14) * (1 - k)}px)`; s.style.filter = `blur(${(gr ? 6 : 5) * (1 - oq(d / (du * 1.6)))}px)`; if (!gr) s.style.color = `rgb(${[150, 150, 150].map(v => Math.round(v + (17 - v) * oq(d / .3))).join(',')})`; }); }
+const hasta = +(q.get('seguidores') || 100);
+window.DUR = 2.8;
+window.seek = t => {
+  const sal = c01((t - (DUR - .12)) / .12);
+  m.style.filter = `blur(${9 * (1 - oq(t / .6)) + 14 * sal}px) brightness(${1 + .22 * sal})`; fl.style.opacity = .3 * (1 - c01(t / .2));
+  card.style.transform = `translateX(${145 * Math.exp(-t / .75)}px)`;
+  seg.textContent = Math.round(1 + (hasta - 1) * c01(t / 3.1)) + 'k';
+  ver(P1, false, t, TC); ver(P2, false, t); ver(P3, true, t);
+};
+seek(0);
+</script></body></html>

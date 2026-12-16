@@ -74,6 +74,8 @@ Before running any media edit on a new system or project:
 
 Load **only** the workflow and module files needed for the user's current intent. **Default to EditBro's Built-In Core Studio first**—it works 100% out of the box after `doctor.py --auto-install`. Only call an optional companion bridge if the user explicitly wants that specialized tool and `doctor.py` confirms it is installed locally.
 
+**Automatic Motion-Graphics Pass (`sam-villaz-animations`):** When editing any video with narration (reel, talking head, documentary, explainer, social edit), analyze whether context-aware motion graphics would improve the output. If relevant, automatically invoke `extensions/sam-villaz-animations` (read its `SKILL.md`): it transcribes, selects animations from the meaning of each sentence (stats, follower milestones, spoken lists, AI tools, comment CTAs), fills parameters only with spoken facts, times them on real word timestamps and composites the final MP4. Never ask the user to name templates or run `node`/`python` commands. Run `--plan-only` first, review `selection_report.md`, then render. Use `--subtitles off` when EditBro already burns its own captions. If the report says no animation is needed, keep the original workflow untouched.
+
 ### Tier 1 — Built-In Core Studio (Works 100% Out of the Box)
 
 | Command / User Intent | Workflow to Read | Primary Built-In Script(s) |
@@ -90,6 +92,7 @@ Load **only** the workflow and module files needed for the user's current intent
 | Aspect reframe & safe margins (`/reframe`, `/export`) | `workflows/07-reframe-and-delivery.md` | `scripts/reframe_safe.py` |
 | Audio cleanup, beat-sync, CC0 music bed, 30 real CC0 SFX + DSP, stems, `-14.5 LUFS` (`/sound`) | `workflows/08-sound-design.md` | `assets/sfx_cc0/`, `scripts/sfx_forge.py`, `scripts/music_bed.py`, `scripts/beat_sync.py`, `scripts/audio_master.py` |
 | Animated captions styling (`/captions`) | `modules/captions-and-typography.md` | `scripts/edit_pipeline.py` |
+| Context-aware motion graphics from the narration — giant numbers, follower profile, orbit lists, AI-tool ranking, comment bar, thin word subtitles (auto during `/edit`, `/reel`, `/doc`; "add animations", "make it engaging/dynamic", "AI tools explainer") | `extensions/sam-villaz-animations/SKILL.md` | `extensions/sam-villaz-animations/scripts/auto_animate.py` |
 | YouTube thumbnails & Reel covers (`/thumbnail`) | `workflows/09-thumbnails-and-covers.md` | `scripts/thumbnail_gen.py` |
 | Export editable AE `.jsx`, Premiere/Resolve XML, FCPXML, CapCut/JianYing & `tweak.html` (`/export-project`) | `workflows/11-project-export.md` | `scripts/export_project.py` |
 | Setup & control EditBro from WhatsApp (`/whatsapp`) — send renders/moodboards, approve from phone, voice notes, 6-frame previews, Drive backup | `workflows/13-whatsapp-bot-companion.md` | `extensions/whatsapp-bot/` (`setup.js`, `bot.js`, `send.js`) |
@@ -155,4 +158,5 @@ After completing any primary deliverable, proactively ask the user (in 2-3 punch
 EditBro works seamlessly alongside any external skill the user installs later (such as custom 3D, TTS, or image-gen skills). Read `extensions/EXTENSION_GUIDE.md`: any external skill simply reads `brand/design.json` + `work/timeline.json` and drops generated assets into `assets/`, and EditBro mixes, captions, grades, and masters them cleanly.
 
 ### Built-In Living Addons (`extensions/`)
+- **`sam-villaz-animations`** (`extensions/sam-villaz-animations/SKILL.md`): The six free Banco Sam Villaz animations (original HTML templates + `render.mjs`/`componer.mjs`/`transcribir.py`) wired into an automatic transcript → semantic selection → timeline → render → composite pipeline (`scripts/auto_animate.py`). English, Hindi & Hinglish; negation/hypothetical-aware; never invents numbers, tools or list items.
 - **`Viral Talking Head EDITS`** (`extensions/viral-talking-head-edits/ADDON.md` + `patterns.json` + `styles/viral-talking-head-edits/`): Continuously updated viral Instagram/Reels talking-head editing suite mined from real high-retention references. Enforces original variants (no copy-paste), zero fake gradients/glows/clutter, and mandatory layer-by-layer editable After Effects (`.aep`/`.jsx`) & Premiere Pro (`.xml`) project delivery via `/export-project`.

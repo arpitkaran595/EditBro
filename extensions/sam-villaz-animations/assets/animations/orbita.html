@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><script>/* Tu letra: fuente=<nombre de Google Fonts o instalada> · archivo_fuente=../fuentes/<tu letra>.ttf */
+window.LETRA = (() => { const q = new URLSearchParams(location.search), n = q.get('fuente'), a = q.get('archivo_fuente');
+  if (!n && !a) return Promise.resolve();
+  const fam = n || 'LetraMarca', css = t => { const s = document.createElement('style'); s.textContent = t; document.head.appendChild(s); };
+  css(`*{font-family:"${fam}",Helvetica,Arial,sans-serif!important}`);
+  const pide = w => new Promise(r => { const l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=' + fam.trim().replace(/ /g, '+') + (w ? ':wght@' + w : '') + '&display=block';
+    l.onload = () => r(true); l.onerror = () => { l.remove(); r(false); }; document.head.appendChild(l); });
+  const listo = a ? (css(`@font-face{font-family:"${fam}";src:url("${a}")}`), Promise.resolve())
+                  : pide('300;400;700;900').then(ok => ok || pide('400;700')).then(ok => ok || pide(''));
+  return listo.then(() => Promise.all([300, 400, 700, 900].map(w => document.fonts.load(`${w} 40px "${fam}"`).catch(() => {}))));
+})();</script>
+<title>Órbita · Banco Sam Villaz</title>
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;color:#111}
+#m{position:absolute;inset:0;transform-origin:540px 960px}
+.disco{position:absolute;border-radius:50%;background:radial-gradient(circle at 50% 30%,#2E2E31,#161618 75%);box-shadow:0 12px 26px rgba(0,0,0,.45),inset 0 0 0 3px rgba(255,255,255,.0);display:grid;place-items:center;transform:translate(-50%,-50%)}
+.disco::after{content:"";position:absolute;inset:0;border-radius:50%;padding:3px;background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(255,255,255,.1) 55%,rgba(255,255,255,0));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+#anillo{position:absolute;left:180px;top:575px;width:720px;height:720px;border-radius:50%;border:7px solid var(--c);box-sizing:border-box;box-shadow:0 0 18px color-mix(in srgb,var(--c) 50%,transparent)}
+.l{position:absolute;left:0;right:0;text-align:center;white-space:nowrap;line-height:1}
+.l span{display:inline-block;margin:0 .1em;letter-spacing:-.045em}
+.ch{font-size:48px;font-weight:300}
+.gr{font-size:76px;font-weight:700;color:var(--c);text-shadow:0 3px 6px rgba(0,0,0,.22)}
+#fl{position:absolute;inset:0;background:#fff;pointer-events:none}
+</style></head><body><div id="m"><div id="anillo"></div><div id="sats"></div><div class="disco" id="cen" style="left:540px;top:935px;width:238px;height:238px;font-size:148px"></div>
+<div class="l ch" id="ti" style="top:340px"></div><div id="frs"></div></div><div id="fl"></div>
+<script>
+const q = new URLSearchParams(location.search), C = q.get('color') || '#FD0000';
+document.documentElement.style.setProperty('--c', C);
+document.body.style.background = (q.get('fondo') || 'blanco') === 'transparente' ? 'transparent' : '#FFFFFF';
+cen.textContent = q.get('centro') || '💸';
+const c01 = x => Math.max(0, Math.min(1, x)), oq = x => 1 - (1 - c01(x)) ** 2, oc = x => 1 - (1 - c01(x)) ** 3;
+const POP = [0.05, .30, .46, .63, .80, .97, 1, 1.01, 1.035, 1.035, 1.035, 1.017, 1.017, 1.008, 1, 1, 1];
+const pop = d => { if (d <= 0) return 0; const f = d * 30, i = Math.floor(f); return i >= POP.length - 1 ? 1 : POP[i] + (POP[i + 1] - POP[i]) * (f - i); };
+const frases = (q.get('frases') || 'pagar a la gente|dar bonos|crear oportunidades|regresarle a la comunidad|ayudar en emergencias').split('|').slice(0, 5);
+const emojis = (q.get('emojis') || '💵|🎁|💡|👥|⚠️').split('|');
+const T0 = [1.2, 2.6, 3.2, 4.2, 5.4], AN = [319, 237, 158, 89, 29];
+function palabras(el, txt, t0, t1) { const w = txt.split(/\s+/).filter(Boolean), p = Math.min(.2, (t1 - t0 - .1) / Math.max(1, w.length)); return w.map((x, i) => { const s = document.createElement('span'); s.textContent = x; el.appendChild(s); return { s, t: t0 + i * p }; }); }
+const TI = palabras(ti, q.get('titulo') || 'Con dinero puedes', .1, .6);
+const FR = frases.map((f, k) => { const d = document.createElement('div'); d.className = 'l gr'; d.style.top = '375px'; frs.appendChild(d); const t1 = k + 1 < frases.length ? T0[k + 1] - .05 : 99; return { d, t1, w: palabras(d, f, T0[k], Math.min(t1, T0[k] + 1)) }; });
+const SAT = frases.map((_, k) => { const d = document.createElement('div'); d.className = 'disco'; d.style.width = d.style.height = '150px'; d.style.fontSize = '84px'; d.textContent = emojis[k] || '✨'; sats.appendChild(d); return { d, t: T0[k] + .2, a: AN[k] }; });
+function ver(lista, gr, t, t1) { lista.forEach(({ s, t: t0 }) => { const d = t - t0, du = gr ? .16 : .13, k = oq(d / du); s.style.opacity = d < 0 || t >= t1 ? 0 : k; s.style.transform = `translateY(${(gr ? 18 : 14) * (1 - k)}px)`; s.style.filter = `blur(${(gr ? 6 : 5) * (1 - oq(d / (du * 1.6)))}px)`; if (!gr) s.style.color = `rgb(${[150, 150, 150].map(v => Math.round(v + (17 - v) * oq(d / .3))).join(',')})`; }); }
+const crece = t => .94 * oc((t - .75) / .85) + .06 * c01((t - 1.6) / 4.7);
+window.DUR = 6.5;
+window.seek = t => {
+  const sal = c01((t - (DUR - .12)) / .12);
+  m.style.transform = `scale(${1 + .41 * Math.exp(-t / .58)})`; m.style.filter = `blur(${9 * (1 - oq(t / .6)) + 14 * sal}px) brightness(${1 + .22 * sal})`; fl.style.opacity = .3 * (1 - c01(t / .2));
+  const g = crece(t); anillo.style.transform = `scale(${g})`; anillo.style.opacity = c01((t - .75) / .08);
+  const giro = -180 * (1 - Math.exp(-Math.max(0, t - 1.6) / .91));
+  SAT.forEach(({ d, t: tp, a }) => { const dt = t - tp, r = (a + giro) * Math.PI / 180, R = 360 * g; d.style.left = (540 + R * Math.cos(r)) + 'px'; d.style.top = (935 + R * Math.sin(r)) + 'px'; d.style.transform = `translate(-50%,-50%) scale(${pop(dt)})`; d.style.opacity = c01(dt / .05); });
+  ver(TI, false, t, 99); FR.forEach(f => ver(f.w, true, t, f.t1));
+};
+seek(0);
+</script></body></html>

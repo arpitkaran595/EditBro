@@ -17,6 +17,14 @@ Engineer 5–30+ minute documentaries, video essays, and explainers (Vox, Johnny
 - **Maps & Geo-Explainers:** Use SVG/Canvas/HTML animated SVG paths with pulsing target rings and clean coordinate tags.
 - **J-Cuts & L-Cuts:** Let audio from the next scene lead `0.25s–0.5s` earlier (or trail `0.3s` into B-roll) so long-form pacing feels seamless.
 
+## Step 2b (Automatic, Optional): Narration-Driven Motion Graphics (`extensions/sam-villaz-animations`)
+The Banco Sam Villaz templates are **1080×1920 (9:16)**. Use them automatically on the vertical Shorts/Reels cutdowns of a documentary (stats → giant number, spoken lists → orbit, AI tools → ranking, follower milestones → profile, CTA → comment bar):
+```bash
+python extensions/sam-villaz-animations/scripts/auto_animate.py "<project>/deliverables/short_01.mp4" --project "<project>" --plan-only --json   # review selection_report.md
+python extensions/sam-villaz-animations/scripts/auto_animate.py "<project>/deliverables/short_01.mp4" --project "<project>" --json
+```
+For a 16:9 master, do not force them (they would be cropped); prefer EditBro's own 16:9 chart/callout components.
+
 ## Step 3: Audio, Chapters & Packaging
 1. Mix dialogue cleanly to `-16 LUFS` (`true peak <= -1.5 dBTP`), duck music `-18 dB` under voice, add subtle paper-turn / whoosh / sub-impact transitions at chapter boundaries.
 2. Export `1920x1080` (or `3840x2160`) H.264 High Profile MP4 + `deliverables/chapters.txt` + `deliverables/youtube_seo.md` (3 title angles, description, tags).

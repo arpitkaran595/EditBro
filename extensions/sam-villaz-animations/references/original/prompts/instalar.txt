@@ -1,0 +1,174 @@
+Eres mi asistente. Instala en mi computador el kit gratis del Banco Sam Villaz. Hazlo paso a paso y explícame cada paso en una sola línea, sin palabras técnicas.
+
+1. Crea la carpeta «Banco Sam Villaz» dentro de mi carpeta de videos (Mac: Películas · Windows: Videos) y, dentro, la carpeta «animaciones». Trabaja siempre en «Banco Sam Villaz».
+2. Revisa si tengo Node.js (node -v) y FFmpeg (ffmpeg -version). Si falta alguno, pídeme permiso y lo instalas:
+   - Mac: con Homebrew (brew install node ffmpeg). Si no tengo Homebrew, instálalo primero.
+   - Windows: con winget (winget install -e --id OpenJS.NodeJS.LTS y winget install -e --id Gyan.FFmpeg). Si después no los encuentra, busca la ruta donde quedaron y úsala.
+3. Dentro de «Banco Sam Villaz» ejecuta: npm init -y, luego npm pkg set type=module, luego npm i puppeteer (descarga un navegador para dibujar las animaciones; tarda 1–2 minutos).
+4. Crea el archivo render.mjs con exactamente este contenido, sin cambiar nada:
+
+```js
+// Banco Sam Villaz · convierte una animación (.html) en un video sin fondo para CapCut.
+// Uso: node render.mjs animaciones/<nombre>.html "texto=Mi método&color=#3B82F6"
+// Si existe marca.json (tu color y tu letra), se usa sola en todas las animaciones.
+// Mac → .mov HEVC con transparencia · Windows → .mov ProRes 4444 con transparencia (las dos con alfa premultiplicado).
+// Además deja una vista previa .mp4 sobre negro en MIS ANIMACIONES/vista previa (la que se manda al chat: el .mov sin fondo ahí se ve en blanco).
+import puppeteer from 'puppeteer';
+import { spawn } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const [, , archivo, params = ''] = process.argv;
+if (!archivo) { console.log('Uso: node render.mjs animaciones/<nombre>.html "texto=...&color=#..."'); process.exit(1); }
+const nombre = path.basename(archivo, '.html');
+const datos = Object.fromEntries(new URLSearchParams(params));
+const marca = existsSync('marca.json') ? JSON.parse(readFileSync('marca.json', 'utf8')) : {};
+// paleta=… (comando copiado en una paleta del banco): sale EXACTO con esos colores; marca.json no lo toca
+if (!datos.paleta) {
+  if (marca.color && nombre !== 'subtitulos') datos.color = marca.color;      // los subtítulos se quedan blancos
+  for (const k of ['fuente', 'archivo_fuente']) if (marca[k]) datos[k] = marca[k];
+}
+const sufijo = (datos.texto || datos.palabra || '').replace(/[^\p{L}\p{N}]+/gu, '_').slice(0, 30);
+const VISTA = path.join('MIS ANIMACIONES', 'vista previa');
+mkdirSync(VISTA, { recursive: true });
+const mac = process.platform === 'darwin';
+const base = `${nombre}${sufijo ? '_' + sufijo : ''}`;
+const salida = path.join('MIS ANIMACIONES', `${base}.mov`), vista = path.join(VISTA, `${base}.mp4`);
+
+const navegador = await puppeteer.launch({ headless: true, args: ['--force-color-profile=srgb', '--font-render-hinting=none', '--allow-file-access-from-files'] });
+const pagina = await navegador.newPage();
+await pagina.setViewport({ width: 1080, height: 1920, deviceScaleFactor: 1 });
+await pagina.goto(pathToFileURL(path.resolve(archivo)).href + '?' + new URLSearchParams(datos), { waitUntil: 'load' });
+await pagina.evaluate(async () => { await window.LETRA; await window.READY; await document.fonts.ready; });
+const DUR = await pagina.evaluate(() => window.DUR), FPS = 30, N = Math.round(DUR * FPS);
+
+// Windows: el ProRes necesita pasar de RGB a YUV con la matriz 709 de verdad; si no, ffmpeg usa la 601 y los colores
+// fuertes salen más claros. En Mac no hace falta: la HEVC con alfa la convierte la Mac misma.
+const A709 = ',format=gbrap,scale=out_color_matrix=bt709:out_range=tv,format=yuva444p10le';
+const codec = mac
+  ? ['-c:v', 'hevc_videotoolbox', '-alpha_quality', '0.9', '-b:v', '12M', '-tag:v', 'hvc1', '-pix_fmt', 'bgra']
+  : ['-c:v', 'prores_ks', '-profile:v', '4444', '-pix_fmt', 'yuva444p10le', '-alpha_bits', '16'];
+const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'png', '-i', '-',
+  '-vf', 'format=rgba,premultiply=inplace=1' + (mac ? '' : A709), ...codec, '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', salida], { stdio: ['pipe', 'inherit', 'inherit'] });
+const fv = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'png', '-i', '-',
+  '-f', 'lavfi', '-i', `color=c=black:s=1080x1920:r=${FPS}`, '-filter_complex', '[0:v]format=gbrap,scale=out_color_matrix=bt709:out_range=tv,format=yuva420p[o];[1:v][o]overlay=shortest=1,scale=540:960,format=yuv420p',
+  '-c:v', 'libx264', '-crf', '22', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-movflags', '+faststart', vista], { stdio: ['pipe', 'inherit', 'inherit'] });
+const escribe = (p, png) => p.stdin.write(png) ? null : new Promise(r => p.stdin.once('drain', r));
+
+for (let i = 0; i < N; i++) {
+  await pagina.evaluate(t => window.seek(t), i / FPS);
+  const png = await pagina.screenshot({ type: 'png', omitBackground: true });
+  await Promise.all([escribe(ff, png), escribe(fv, png)]);
+  if (i % 30 === 0) process.stdout.write(`\r${nombre}: ${Math.round(i / N * 100)} %`);
+}
+ff.stdin.end(); fv.stdin.end();
+await Promise.all([ff, fv].map(p => new Promise(r => p.on('close', r))));
+await navegador.close();
+console.log(`\r${nombre}: listo → ${salida}  ·  vista previa para el chat → ${vista}`);
+```
+
+5. Crea el archivo componer.mjs (arma el video completo) con exactamente este contenido:
+
+```js
+// Banco Sam Villaz · arma el VIDEO COMPLETO: tu video + las animaciones en su segundo + los subtítulos, en un solo .mp4.
+// Uso: node componer.mjs "<tu video>" plan.json      ·  Otra vez el último video (p. ej. con tu marca nueva): node componer.mjs --otra-vez
+// plan.json = { "animaciones": [ { "archivo": "animaciones/numero.html", "params": "numero=10%&linea1=...", "inicio": 3.2 } ], "subtitulos": true }
+// Si existe marca.json (tu color y tu letra), se usa sola en todas las capas. Los subtítulos usan palabras.js (lo hace transcribir.py).
+// Sale en MIS ANIMACIONES/<tu video>_completo.mp4 (1080×1920); si ya existe, _completo_v2, _v3… (nunca borra el anterior).
+import puppeteer from 'puppeteer';
+import { spawn, execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+let [, , video, planArchivo] = process.argv;
+if (video === '--otra-vez') {
+  if (!existsSync('ultimo.json')) { console.log('Todavía no hay un video completo hecho.'); process.exit(1); }
+  ({ video, plan: planArchivo } = JSON.parse(readFileSync('ultimo.json', 'utf8')));
+}
+if (!video || !planArchivo) { console.log('Uso: node componer.mjs "<tu video>" plan.json'); process.exit(1); }
+writeFileSync('ultimo.json', JSON.stringify({ video: path.resolve(video), plan: path.resolve(planArchivo) }, null, 1));
+const plan = JSON.parse(readFileSync(planArchivo, 'utf8'));
+const marca = existsSync('marca.json') ? JSON.parse(readFileSync('marca.json', 'utf8')) : {};
+const capas = [...(plan.animaciones || [])];
+// los subtítulos van primero (debajo): así no quedan letras blancas encima de una animación de fondo blanco
+if (plan.subtitulos) capas.unshift({ archivo: 'animaciones/subtitulos.html', params: 'datos=../palabras.js', inicio: 0 });
+function conMarca(c) {   // tu color y tu letra ganan; los subtítulos se quedan blancos
+  const d = Object.fromEntries(new URLSearchParams(c.params || ''));
+  if (d.paleta) return new URLSearchParams(d).toString();   // capa con paleta del banco: sus colores exactos
+  if (marca.color && !c.archivo.includes('subtitulos')) d.color = marca.color;
+  for (const k of ['fuente', 'archivo_fuente']) if (marca[k]) d[k] = marca[k];
+  return new URLSearchParams(d).toString();
+}
+const TMP = 'temp_componer'; mkdirSync(TMP, { recursive: true }); mkdirSync('MIS ANIMACIONES', { recursive: true });
+
+// 1 · cada animación a un .mov con transparencia (ProRes 4444, que ffmpeg sabe mezclar en Mac y Windows)
+const navegador = await puppeteer.launch({ headless: true, args: ['--force-color-profile=srgb', '--font-render-hinting=none', '--allow-file-access-from-files'] });
+const pagina = await navegador.newPage();
+await pagina.setViewport({ width: 1080, height: 1920, deviceScaleFactor: 1 });
+for (const [k, c] of capas.entries()) {
+  await pagina.goto(pathToFileURL(path.resolve(c.archivo)).href + '?' + conMarca(c), { waitUntil: 'load' });
+  await pagina.evaluate(async () => { await window.LETRA; await window.READY; await document.fonts.ready; });
+  const N = Math.round(await pagina.evaluate(() => window.DUR) * 30);
+  c.mov = path.join(TMP, `capa${k}.mov`);
+  const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'png', '-i', '-',
+    '-vf', 'format=gbrap,scale=out_color_matrix=bt709:out_range=tv,format=yuva444p10le',   // RGB → YUV 709 de verdad (si no, ffmpeg usa la 601 y los colores fuertes salen más claros)
+    '-c:v', 'prores_ks', '-profile:v', '4444', '-pix_fmt', 'yuva444p10le', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', c.mov], { stdio: ['pipe', 'inherit', 'inherit'] });
+  for (let i = 0; i < N; i++) {
+    await pagina.evaluate(t => window.seek(t), i / 30);
+    const png = await pagina.screenshot({ type: 'png', omitBackground: true });
+    if (!ff.stdin.write(png)) await new Promise(r => ff.stdin.once('drain', r));
+  }
+  ff.stdin.end(); await new Promise(r => ff.on('close', r));
+  console.log(`capa ${k + 1}/${capas.length}: ${path.basename(c.archivo)} lista`);
+}
+await navegador.close();
+
+// 2 · todo encima de tu video, cada capa en su segundo
+const entradas = ['-i', video];
+capas.forEach(c => entradas.push('-itsoffset', String(c.inicio || 0), '-i', c.mov));
+let filtro = '[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,fps=30[b0]';
+capas.forEach((c, k) => { filtro += `;[b${k}][${k + 1}:v]overlay=0:0:eof_action=pass[b${k + 1}]`; });
+const raiz = path.join('MIS ANIMACIONES', path.basename(video).replace(/\.[^.]+$/, '') + '_completo');
+let salida = raiz + '.mp4';
+for (let v = 2; existsSync(salida); v++) salida = `${raiz}_v${v}.mp4`;
+execFileSync('ffmpeg', ['-y', '-v', 'error', ...entradas, '-filter_complex', filtro, '-map', `[b${capas.length}]`, '-map', '0:a?',
+  '-c:v', 'libx264', '-crf', '20', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', salida], { stdio: 'inherit' });
+rmSync(TMP, { recursive: true, force: true });
+console.log(`Listo → ${salida}  (mándalo al chat)`);
+```
+
+6. Crea el archivo transcribir.py (saca lo que digo en un video, palabra por palabra) con exactamente este contenido:
+
+```python
+# Banco Sam Villaz · transcribe un video palabra por palabra (con el segundo exacto de cada una).
+# Uso: python transcribir.py "<video>"
+# Sale: palabras.js (para los subtítulos), palabras.json y transcripcion.txt (el texto con sus segundos).
+import json, sys
+from pathlib import Path
+from faster_whisper import WhisperModel
+
+video = sys.argv[1]
+modelo = WhisperModel('small', device='cpu', compute_type='int8')
+partes, info = modelo.transcribe(video, language=None, word_timestamps=True, vad_filter=True)
+palabras, lineas = [], []
+for p in partes:
+    lineas.append(f'[{p.start:6.2f} – {p.end:6.2f}] {p.text.strip()}')
+    for w in p.words or []:
+        t = w.word.strip()
+        if t:
+            palabras.append({'w': t, 's': round(w.start, 3), 'e': round(w.end, 3)})
+Path('palabras.json').write_text(json.dumps(palabras, ensure_ascii=False, indent=1), encoding='utf-8')
+Path('palabras.js').write_text('window.PALABRAS = ' + json.dumps(palabras, ensure_ascii=False) + ';\n', encoding='utf-8')
+Path('transcripcion.txt').write_text('\n'.join(lineas) + '\n', encoding='utf-8')
+print(f'Listo: {len(palabras)} palabras, idioma {info.language}. Archivos: palabras.js, palabras.json, transcripcion.txt')
+```
+
+7. Para transcribir: revisa si tengo Python 3 (si no, pídeme permiso e instálalo: Mac brew install python · Windows winget install -e --id Python.Python.3.12). Dentro de «Banco Sam Villaz» crea un entorno .venv e instala ahí faster-whisper. Deja descargado el modelo «small» (python -c "from faster_whisper import WhisperModel; WhisperModel('small', device='cpu', compute_type='int8')"), así después no hay que esperar.
+8. Crea en «Banco Sam Villaz» el archivo CLAUDE.md con estas reglas para siempre:
+   - «Cada vez que termines algo, mándamelo aquí en el chat para que lo vea sin buscarlo (el video, no solo la ruta): de una animación, su vista previa .mp4 (MIS ANIMACIONES/vista previa; el .mov sin fondo en el chat se ve blanco); de un video completo, el .mp4 completo. Todo queda también en MIS ANIMACIONES.»
+   - «Para transcribir un video: usa el python de .venv con transcribir.py "<video>". Para el video completo: node componer.mjs "<video>" plan.json.»
+   - «Mi color y mi letra van en marca.json; render.mjs y componer.mjs los usan solos, no hace falta ponerlos en los comandos.»
+   - «Si ya me armaste un video completo y te pido cambiar colores, letras o textos, me devuelves ESE MISMO VIDEO COMPLETO otra vez (node componer.mjs --otra-vez, o con el plan.json corregido), no las animaciones sueltas.»
+9. No instales nada más. Al terminar dime solo esto: «✳ Kit instalado. Ahora pega el comando de la primera animación.»

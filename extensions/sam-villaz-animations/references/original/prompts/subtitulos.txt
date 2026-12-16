@@ -1,0 +1,68 @@
+Animación gratis del Banco Sam Villaz: «Subtítulos delgados». En la carpeta «Banco Sam Villaz» (la del kit):
+
+1. Crea el archivo animaciones/subtitulos.html con exactamente este contenido:
+
+```html
+<!doctype html><html><head><meta charset="utf-8"><script>/* Tu letra: fuente=<nombre de Google Fonts o instalada> · archivo_fuente=../fuentes/<tu letra>.ttf */
+window.LETRA = (() => { const q = new URLSearchParams(location.search), n = q.get('fuente'), a = q.get('archivo_fuente');
+  if (!n && !a) return Promise.resolve();
+  const fam = n || 'LetraMarca', css = t => { const s = document.createElement('style'); s.textContent = t; document.head.appendChild(s); };
+  css(`*{font-family:"${fam}",Helvetica,Arial,sans-serif!important}`);
+  const pide = w => new Promise(r => { const l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=' + fam.trim().replace(/ /g, '+') + (w ? ':wght@' + w : '') + '&display=block';
+    l.onload = () => r(true); l.onerror = () => { l.remove(); r(false); }; document.head.appendChild(l); });
+  const listo = a ? (css(`@font-face{font-family:"${fam}";src:url("${a}")}`), Promise.resolve())
+                  : pide('300;400;700;900').then(ok => ok || pide('400;700')).then(ok => ok || pide(''));
+  return listo.then(() => Promise.all([300, 400, 700, 900].map(w => document.fonts.load(`${w} 40px "${fam}"`).catch(() => {}))));
+})();</script>
+<title>Subtítulos delgados · Banco Sam Villaz</title>
+<style>
+/* Subtítulos delgados (la línea de arriba del estilo de Sam): Helvetica Light 48 px blanca, letras pegadas (−0,045 em),
+   borde negro fino y sombra abajo; cada palabra SUBE 50 px en 0,5 s (easeOutQuad) mientras se le quita el desenfoque (5 → 0 px en 0,26 s).
+   Grupos de 3, 2 o 1 palabra; cada grupo se va cuando empieza el siguiente. */
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:transparent;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+#g{position:absolute;left:60px;right:60px;text-align:center;white-space:nowrap}
+#g span{display:inline-block;margin:0 .14em;font-size:48px;font-weight:300;letter-spacing:-.045em;color:#FFFFFF;line-height:1.1;
+  -webkit-text-stroke:2.2px rgba(0,0,0,.9);paint-order:stroke fill;text-shadow:0 4px 5px rgba(0,0,0,.45)}
+</style></head><body><div id="g"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const Y = +(q.get('y') || 1300), TAM = +(q.get('tam') || 48), COLOR = q.get('color') || '#FFFFFF';
+const g = document.getElementById('g'); g.style.top = (Y - TAM) + 'px';
+const c01 = x => Math.max(0, Math.min(1, x)), oq = x => 1 - (1 - c01(x)) ** 2;
+let P = [], grupos = [];
+// palabras con tiempos: archivo palabras.js (window.PALABRAS = [{w, s, e}, ...]) que hace transcribir.py; sin archivo, usa «texto» a ritmo de habla
+function cargar() {
+  const datos = q.get('datos');
+  if (datos) return new Promise(r => { const s = document.createElement('script'); s.src = datos; s.onload = () => r(window.PALABRAS || []); s.onerror = () => r([]); document.head.appendChild(s); });
+  const t = (q.get('texto') || 'Así se ven tus subtítulos con este estilo').split(/\s+/).filter(Boolean);
+  return Promise.resolve(t.map((w, i) => ({ w, s: .3 + i * .36, e: .3 + i * .36 + .3 })));
+}
+function agrupar(p) {   // máximo 3 palabras; corta antes si hay pausa o signo de puntuación
+  const gs = []; let a = [];
+  p.forEach((x, i) => {
+    a.push(x); const sig = p[i + 1];
+    if (a.length === 3 || !sig || sig.s - x.e > .3 || /[.,;:!?…]$/.test(x.w)) { gs.push(a); a = []; }
+  });
+  return gs.map((ws, i) => ({ ws, ini: ws[0].s, fin: gs[i + 1] ? gs[i + 1][0].s : ws[ws.length - 1].e + .5 }));
+}
+window.READY = cargar().then(p => { P = p; grupos = agrupar(P); window.DUR = P.length ? P[P.length - 1].e + .6 : 2; seek(0); });
+window.DUR = 3;
+let actual = -1;
+window.seek = t => {
+  const k = grupos.findIndex(gr => t >= gr.ini - .001 && t < gr.fin);
+  if (k !== actual) { actual = k; g.innerHTML = k < 0 ? '' : grupos[k].ws.map(x => `<span>${x.w}</span>`).join(''); }
+  if (k < 0) return;
+  [...g.children].forEach((el, i) => {
+    const d = t - grupos[k].ws[i].s;
+    el.style.color = COLOR; el.style.fontSize = TAM + 'px';
+    el.style.opacity = d < 0 ? 0 : c01(d / .32);
+    el.style.transform = `translateY(${50 * (1 - oq(d / .5))}px)`;
+    el.style.filter = `blur(${5 * (1 - c01(d / .26))}px)`;
+  });
+};
+</script></body></html>
+```
+
+2. Ejecuta: node render.mjs animaciones/subtitulos.html "texto=Así se ven tus subtítulos con este estilo"
+3. Mándame aquí en el chat la vista previa .mp4 que quedó en «MIS ANIMACIONES/vista previa» (no el .mov: en el chat se ve blanco) y ábreme la carpeta «MIS ANIMACIONES». Dime en una línea: «✳ Lista. Arrástrala desde MIS ANIMACIONES a CapCut, encima de tu video. Para cambiar el texto, el color o la altura (y=1300); en un video completo salen solos con lo que dices, solo dímelo.»

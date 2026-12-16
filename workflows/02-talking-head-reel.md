@@ -52,6 +52,18 @@ Turn raw camera/phone footage (with pauses, retakes, or dead air) into a crisp, 
    *(Or invoke `edit_pipeline.py --director pro --preview` directly for a fast 720p preview; omit `--preview` or pass `--sub-anim <preset>` as needed.)*
 2. Inspect `renders/qa_sheet.jpg` + safe-margin guide (`reframe_safe.py --guide-overlay`), then verify audio loudness (`-14.5 LUFS` social / `-16 LUFS` YouTube, `-1.5 dBTP`).
 
+## Step 4b (Automatic, Optional): Context-Aware Motion Graphics (`extensions/sam-villaz-animations`)
+Decide this yourself — the user never has to ask by template name. If the narration contains stats/percentages, follower milestones, a spoken list of 3–5 benefits/uses, AI tools (ChatGPT/Claude/Gemini/Perplexity/Copilot/Anthropic) or a "comment below / batao" CTA, add the matching Banco Sam Villaz animations:
+```bash
+# 1) plan + report only (approval gate) — reads the narration, never invents facts
+python extensions/sam-villaz-animations/scripts/auto_animate.py "<project>/deliverables/final.mp4" --project "<project>" --subtitles off --plan-only --json
+# 2) review <project>/work/sam_villaz/selection_report.md, then render the final
+python extensions/sam-villaz-animations/scripts/auto_animate.py "<project>/deliverables/final.mp4" --project "<project>" --subtitles off --json
+```
+- Output: `<project>/deliverables/final_animated.mp4` + `renders/sam_villaz/*_contact_sheet.jpg` (show it to the user).
+- Use `--subtitles on` (thin word-by-word Sam Villaz subtitles) instead **only** when EditBro captions were not burned in, and `--hinglish` for Roman Hinglish.
+- If the report says no animation is needed, deliver `final.mp4` unchanged.
+
 ## Step 5: Proactive Follow-Ups
 After delivering `<project>/deliverables/final.mp4`, offer:
 - **Self-Contained Collected Project Bundle (`/export-project`)** -> `00_OPEN_PROJECT/` (After Effects `.jsx`/`.aep`, relative-linked Premiere/Resolve XML, FCPXML native `<title>` layers, interactive `tweak.html`) + `01_Footage/` + `02_Audio_Stems/` + `03_Motion_Layers/` + `04_Subtitles/` + `05_Fonts/`
