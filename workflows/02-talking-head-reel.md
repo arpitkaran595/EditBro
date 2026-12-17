@@ -1,6 +1,15 @@
-# Workflow 02 — Talking-Head Video, Reels & Shorts (`/reel`, `/edit`, `/viral-talking-head`)
+# Workflow 02 — Talking-Head & UGC Video, Reels, Shorts & Testimonials (`/reel`, `/edit`, `/viral-talking-head`, `/ugc`)
 
-Turn raw camera/phone footage (with pauses, retakes, or dead air) into a crisp, retention-engineered viral edit powered by EditBro's **`Viral Talking Head EDITS`** living addon (`extensions/viral-talking-head-edits/ADDON.md` + `engines/viral_talking_head_engine.js`).
+Turn raw camera/phone talking-head or UGC footage into a maximum-impact viral edit using EditBro's unified **Viral Talking Head EDITS + Sam Villaz Animations Fusion** (`scripts/viral_ugc_fusion.py`).
+
+### One-Command Unified Fusion (Recommended Default for Talking Head & UGC)
+```bash
+# 1) Plan + moodboard + Sam Villaz semantic selection report (approval gate)
+python scripts/viral_ugc_fusion.py --input "<project>/raw/<video>" --project "<project>" --plan-only
+# 2) Full fused render + conflict-free Sam Villaz overlays + AE/Premiere export + QA gate
+python scripts/viral_ugc_fusion.py --input "<project>/raw/<video>" --project "<project>"
+```
+*(Pass `--hinglish` for Roman Hinglish captions. Automatically fuses virtual multi-cam choreography, neural rotoscoped behind-head typography, motion-bridged polarity cutaways, real macro product showcases, AND fact-checked Sam Villaz `numero`/`perfil`/`orbita`/`ranking`/`comentarios` overlays with zero timeline collisions.)*
 
 ## Step 1: Preflight, Auto-Classify & Project Init
 1. Verify tools via `python scripts/doctor.py` (`edit_pipeline.py` also auto-bootstraps fonts, Playwright motion-runtime, and `selfie_segmenter.tflite` on first run).

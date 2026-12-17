@@ -1,10 +1,11 @@
 # EditBro Addon — Viral Talking Head EDITS (v2.0)
 
-> **Addon ID:** `viral-talking-head-edits`
+> **Addon ID:** `viral-talking-head-edits` *(Merged with `sam-villaz-animations` via `scripts/viral_ugc_fusion.py`)*
 > **Parent Skill:** `editbro`
-> **Category:** Talking Head Edits (Instagram Reels / YouTube Shorts / TikTok)
+> **Category:** Talking Head & UGC Edits (Instagram Reels / YouTube Shorts / TikTok / Testimonials)
 > **Curated Reference Benchmark Profile:** `https://www.instagram.com/creativeedits.mov/` (37-video forensic frame-by-frame analysis)
-> **Core Engine:** `engines/viral_talking_head_engine.js`
+> **Core Engines:** `engines/viral_talking_head_engine.js` + `scripts/camera_choreographer.py` + `extensions/sam-villaz-animations/scripts/auto_animate.py`
+> **Unified Orchestrator:** `scripts/viral_ugc_fusion.py`
 > **Self-Checking QA Gate:** `scripts/viral_talking_head_qa.py`
 
 ## Core Purpose
