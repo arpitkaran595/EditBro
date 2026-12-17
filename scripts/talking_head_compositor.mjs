@@ -82,6 +82,7 @@ const FPS = spec.fps || 30;
 const jobs = spec.jobs || [];
 const ffmpegBin = process.env.EDITBRO_FFMPEG || 'ffmpeg';
 const userFontsDir = path.join(os.homedir(), '.editbro', 'fonts');
+const bundledFontsDir = path.join(REPO_ROOT, 'assets', 'fonts');
 const enginesDir = path.join(REPO_ROOT, 'engines');
 
 const STAGE_HTML = `<!doctype html>
@@ -512,7 +513,10 @@ const server = http.createServer((req, res) => {
   if (reqPath.startsWith('/__editbro_engines__/')) {
     fp = path.join(enginesDir, path.normalize(reqPath.slice('/__editbro_engines__/'.length)).replace(/^(\.\.[/\\])+/, ''));
   } else if (reqPath.startsWith('/__editbro_fonts__/')) {
-    fp = path.join(userFontsDir, path.normalize(reqPath.slice('/__editbro_fonts__/'.length)).replace(/^(\.\.[/\\])+/, ''));
+    const relFont = path.normalize(reqPath.slice('/__editbro_fonts__/'.length)).replace(/^(\.\.[/\\])+/, '');
+    const userFp = path.join(userFontsDir, relFont);
+    const bundledFp = path.join(bundledFontsDir, relFont);
+    fp = fs.existsSync(userFp) ? userFp : bundledFp;
   }
   if (!fp || !fs.existsSync(fp)) {
     res.writeHead(404);

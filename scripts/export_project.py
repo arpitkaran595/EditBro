@@ -147,11 +147,13 @@ def collect_project_bundle(timeline: dict, bundle_dir: Path, project_dir: Path) 
     if vo.get("words_json") and Path(vo["words_json"]).exists():
         _safe_copy(vo["words_json"], d_sub)
 
-    # 5. Fonts used
-    if USER_FONTS_DIR.exists():
-        for fp in USER_FONTS_DIR.iterdir():
-            if fp.suffix.lower() in (".ttf", ".otf", ".woff2"):
-                _safe_copy(str(fp), d_fnt)
+    # 5. Fonts used (user ~/.editbro/fonts + bundled repo assets/fonts so fresh installs always include pro OFL fonts)
+    bundled_fonts = Path(__file__).resolve().parent.parent / "assets" / "fonts"
+    for fdir in (bundled_fonts, USER_FONTS_DIR):
+        if fdir.exists():
+            for fp in fdir.iterdir():
+                if fp.suffix.lower() in (".ttf", ".otf", ".woff2"):
+                    _safe_copy(str(fp), d_fnt)
 
     return rel_tl, {
         "open_dir": d_open,
