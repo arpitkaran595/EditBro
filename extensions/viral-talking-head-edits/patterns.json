@@ -52,6 +52,13 @@
     "ui_3"
   ],
   "guardrails": {
+    "mandatory_live_reference_check_before_design": true,
+    "live_reference_urls": [
+      "https://www.instagram.com/creativeedits.mov/",
+      "https://makemoonshot.co/"
+    ],
+    "moonshot_priority_tabs": ["Trends", "Popular AI", "AI Edits", "Behind the Person", "Spatial AI", "Desi"],
+    "no_generic_premade_templates": true,
     "no_exact_copying": true,
     "no_fake_gradients": true,
     "no_fake_glow": true,

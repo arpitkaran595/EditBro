@@ -11,6 +11,12 @@ python scripts/viral_ugc_fusion.py --input "<project>/raw/<video>" --project "<p
 ```
 *(Pass `--hinglish` for Roman Hinglish captions. Automatically fuses virtual multi-cam choreography, neural rotoscoped behind-head typography, motion-bridged polarity cutaways, real macro product showcases, AND fact-checked Sam Villaz `numero`/`perfil`/`orbita`/`ranking`/`comentarios` overlays with zero timeline collisions.)*
 
+## Step 0: Mandatory Live Reference Check (Zero Generic / Premade Templates)
+Before designing any talking-head or UGC shot plan, ALWAYS check fresh real-world references instead of falling back to basic premade templates:
+- **`https://www.instagram.com/creativeedits.mov/`** — Latest viral talking-head motion graphics, rotoscope depth, smooth easing & 14-SFX rhythm.
+- **`https://makemoonshot.co/`** — Latest **`Trends` / `Popular AI` / `AI Edits` / `Behind the Person` / `Spatial AI` / `Desi`** showcase videos for zero-box editorial typography, rotoscope color-wall swaps, and 50/50 split-screen B-roll.
+- Run `python scripts/reference_library.py --query "<topic/niche>" --category talking-head` (or inspect live) and blend fresh ideas into an **original, subtly tweaked variant** tailored to the user's exact script and lighting.
+
 ## Step 1: Preflight, Auto-Classify & Project Init
 1. Verify tools via `python scripts/doctor.py` (`edit_pipeline.py` also auto-bootstraps fonts, Playwright motion-runtime, and `selfie_segmenter.tflite` on first run).
 2. **HARD ANTI-IMPROVISATION LAW (Mandatory on Every System & Model):** **NEVER write ad-hoc custom Python/Pillow/FFmpeg scripts that slap plain subtitles and static white/text boxes onto raw talking-head footage!** Always run `scripts/silence_cut.py` -> `scripts/transcribe.py` -> `scripts/edit_pipeline.py --director pro --style moonshot-shortform-pro`, which automatically runs `scripts/talking_head_compositor.mjs` (`viral_talking_head_engine.js` browser motion with `expoOut` per-letter stagger, velocity blur, wall-luminance auto-contrast, MediaPipe head-crown Y-anchoring, spring insight cards, and full-screen editorial polarity cutaways).

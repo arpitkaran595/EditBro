@@ -19,6 +19,12 @@ Deliver agency-grade viral talking-head edits out of the box inside **EditBro** 
 
 ---
 
+## Mandatory Step 0 — Live Reference Inspiration Gate (Anti-Generic / Anti-Premade Law)
+**NEVER default to basic, generic, or stale premade templates.** Before planning ANY talking-head or UGC edit, EditBro MUST actively draw fresh visual inspiration from its **live curated reference sources** (in addition to our locally distilled 14 archetypes in `patterns.json`):
+1. **`https://www.instagram.com/creativeedits.mov/`** — Check the creator's latest viral talking-head edits for fresh motion-graphics choreography, rotoscoped behind-head layouts, editorial cutaways, camera smoothness, and 14-SFX pacing.
+2. **`https://makemoonshot.co/`** — Check the **Latest / Trending** tabs (`Trends`, `Popular AI`, `AI Edits`, `Behind the Person`, `Spatial AI`, `Desi`, `Real Estate`) to pull fresh zero-box typography, color-wall swaps, stacked split-screen B-roll, and spatial layout ideas.
+3. Run `python scripts/reference_library.py --query "<video topic or niche>" --category talking-head` (or inspect live via browser/fetch when online) so every single edit feels current, fresh, and tailored to the user's footage — **always crafting a clean original variant and never copy-pasting**.
+
 ## Non-Negotiable Craft & Anti-Slop Laws
 1. **Zero Static Tripod Shots (Virtual Multi-Cam Mandatory)**: Run `scripts/camera_choreographer.py` BEFORE `subject_matte.py` so every talking-head video gets beat-locked reframing (`1.00× ↔ 1.16× ↔ 1.26×`), organic handheld float, and 6-frame radial zoom-blur whips — with rotoscope masks 100% pixel-locked.
 2. **Hard-Ban 2D Vector Clipart for Real-World Nouns**: NEVER draw fake polygonal gems, clipart icons, or mobile-game graphics for physical products/scenes. Use real macro crops of the speaker's footage, real vertical stock B-roll (`scripts/stock_media.py`), real brand product photography, or pure `@creativeedits.mov` paper/obsidian serif editorial typography (`renderEditorialPolarityCutaway`) bridged with a 6-frame editorial wipe bar.

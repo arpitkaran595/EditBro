@@ -63,6 +63,22 @@ REFERENCE_LIBRARIES: dict[str, dict] = {
             "explainer-videos", "product-demo-videos", "map-animation-videos", "text-animation",
         ],
     },
+    "creativeedits_mov": {
+        "name": "CreativeEdits.mov (Instagram)",
+        "url": "https://www.instagram.com/creativeedits.mov/",
+        "focus": "Primary viral talking-head & UGC motion-graphics benchmark: rotoscoped behind-head typography, editorial light/dark polarity cutaways, cascading photo fans, odometer cards, AE expoOut smoothness & 14-SFX grammar",
+        "categories": [
+            "talking-head", "ugc", "reels", "behind-the-person", "sfx-grammar", "editorial-cutaways",
+        ],
+    },
+    "moonshot_trending": {
+        "name": "Moonshot Trending & AI Edits (makemoonshot.co)",
+        "url": "https://makemoonshot.co/",
+        "focus": "Live short-form Trending, Popular AI, AI Edits, Behind the Person, Spatial AI & Desi creator styles: zero-box behind-head serif, rotoscope color-wall swaps, 50/50 rounded split-screen B-roll, 3-tier mixed typography & hollow outline figures",
+        "categories": [
+            "trends", "popular-ai", "ai-edits", "behind-the-person", "spatial-ai", "desi", "real-estate", "talking-head",
+        ],
+    },
 }
 
 
