@@ -18,6 +18,12 @@ Deliver agency-grade viral talking-head edits out of the box inside **EditBro** 
 
 ---
 
+## Non-Negotiable Craft & Anti-Slop Laws
+1. **Zero Static Tripod Shots (Virtual Multi-Cam Mandatory)**: Run `scripts/camera_choreographer.py` BEFORE `subject_matte.py` so every talking-head video gets beat-locked reframing (`1.00× ↔ 1.16× ↔ 1.26×`), organic handheld float, and 6-frame radial zoom-blur whips — with rotoscope masks 100% pixel-locked.
+2. **Hard-Ban 2D Vector Clipart for Real-World Nouns**: NEVER draw fake polygonal gems, clipart icons, or mobile-game graphics for physical products/scenes. Use real macro crops of the speaker's footage, real vertical stock B-roll (`scripts/stock_media.py`), real brand product photography, or pure `@creativeedits.mov` paper/obsidian serif editorial typography (`renderEditorialPolarityCutaway`) bridged with a 6-frame editorial wipe bar.
+3. **Strict Y-Zone Collision Guard & High-Contrast Captions**: Lock captions strictly to Lower-Safe (`68%–78%`) in crisp high-contrast `#FFFFFF` with clean optical shadow (never translucent gray/beige). Forbid UI toast/calendar cards from entering `y > 0.56` while captions are active.
+4. **Narrative Audio Arc**: Include 1–2 dramatic BGM silence drops (`350–500ms`) on tension/punchline words + subtle riser-to-soft-impact on the emotional turn + non-repeating CC0 SFX via `planSfxCues()`.
+
 ## Exact Animation Physics & Smoothness Spec (`engines/viral_talking_head_engine.js`)
 1. **Snappy AE Speed-Graph Easing (`EASING.expoOut`)**: `1 - 2^(-10t)` (≈ `cubic-bezier(0.16, 1, 0.3, 1)` — 0% in / 85% outgoing influence). Elements snap in within `180–260ms` and settle silk-smoothly. Never linear.
 2. **Tactile Card/Pill Spring Pop (`EASING.springPop`)**: Subtle `4.5%` overshoot settling in `220–240ms` for floating UI pills, photo fans, and metric cards.

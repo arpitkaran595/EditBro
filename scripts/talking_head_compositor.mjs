@@ -332,6 +332,20 @@ window.renderAt = function(localT) {
     const progW = (W - padX * 2) * Math.min(1, localT / dur);
     ctx.fillStyle = accent;
     ctx.fillRect(padX, Math.round(H * 0.84) - 4, progW, 4);
+
+    // 6-frame editorial motion-bridge wipe on entry & exit (eliminates jarring hard-cut slides)
+    const wipeCol = isObs ? '#F6F3EC' : '#0A0C12';
+    if (localT < 0.20) {
+      const wu = EASING.quartInOut(localT / 0.20);
+      const bw = W * 0.45;
+      ctx.fillStyle = wipeCol;
+      ctx.fillRect(-bw + wu * (W + bw * 1.5), 0, bw, H);
+    } else if (localT > dur - 0.18) {
+      const wu = EASING.quartInOut((localT - (dur - 0.18)) / 0.18);
+      const bw = W * 0.45;
+      ctx.fillStyle = wipeCol;
+      ctx.fillRect(-bw + wu * (W + bw * 1.5), 0, bw, H);
+    }
     return;
   }
 
@@ -344,7 +358,10 @@ window.renderAt = function(localT) {
     const cw = Math.round(W * 0.82);
     const ch = Math.round(H * 0.115);
     const cx = Math.round((W - cw) / 2);
-    const cy = Math.round(H * (JOB.y_ratio || 0.085));
+    // Strict Y-Zone Collision Guard: NEVER allow UI cards inside lower caption zone (0.64-0.86)
+    const rawYRatio = Number(JOB.y_ratio || 0.085);
+    const safeYRatio = rawYRatio > 0.56 ? 0.085 : rawYRatio;
+    const cy = Math.round(H * safeYRatio);
     const accent = JOB.accent || '#FF4B2B';
 
     ctx.save();

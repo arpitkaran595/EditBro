@@ -785,6 +785,26 @@ def render_edit(
             "beats_count": len(beats_all),
         }
 
+    # --- VIRTUAL MULTI-CAM & OPTICAL MOTION-BLUR CHOREOGRAPHY (Pre-Matte so rotoscope stays 100% pixel-locked) ---
+    choreo_script = Path(__file__).resolve().parent / "camera_choreographer.py"
+    effective_video_in = video_in
+    if choreo_script.exists() and director == "pro" and not preview:
+        choreo_out = work_dir / "choreographed_base.mp4"
+        choreo_cmd = [
+            sys.executable, str(choreo_script),
+            "--input", str(video_in),
+            "--out", str(choreo_out),
+            "--width", str(width),
+            "--height", str(height),
+            "--grain", "2.6",
+        ]
+        try:
+            subprocess.run(choreo_cmd, check=True, capture_output=True)
+            if choreo_out.exists() and choreo_out.stat().st_size > 10000:
+                effective_video_in = choreo_out
+        except Exception:
+            effective_video_in = video_in
+
     # --- RENDER BROWSER MOTION CLIPS (Behind-Subject Type + Editorial Polarity Cutaways + Spring Cards) ---
     motion_clip_map = _render_browser_motion_clips(beats_all, width, height, fps, work_dir, scene_probe)
 
@@ -792,12 +812,14 @@ def render_edit(
     pal = style.get("palette", {})
     accent_hex = scene_probe.get("auto_accent") or pal.get("accent", "#D9381E")
 
-    inputs = ["-i", str(video_in)]
+    inputs = ["-i", str(effective_video_in)]
     in_idx = 1
     filter_blocks: list[str] = []
 
-    # True dynamic per-beat camera punch-in (crop evaluates `t` per-frame natively, then scales cleanly to target WxH)
-    if zoom_beats:
+    # If camera_choreographer already ran, avoid double-cropping; otherwise keep lightweight fallback scale
+    if effective_video_in != video_in:
+        base_scale = f"scale={width}:{height}:flags=lanczos"
+    elif zoom_beats:
         cond = "+".join(f"between(t,{float(zb['in_sec']):.2f},{float(zb['out_sec']):.2f})" for zb in zoom_beats)
         base_scale = (
             f"scale={width}:{height}:flags=lanczos,"
@@ -823,7 +845,7 @@ def render_edit(
     active_behind = [bb for bb in behind_beats if str(bb.get("id")) in motion_clip_map]
     if active_behind:
         matte_mp4 = work_dir / "subject_matte.mp4"
-        generate_subject_mask_video(video_in, matte_mp4, width=width, height=height, max_duration_sec=dur)
+        generate_subject_mask_video(effective_video_in, matte_mp4, width=width, height=height, max_duration_sec=dur)
         filter_blocks.append(f"{cur_lbl}split=2[bg_src][fg_rgb]")
         bg_lbl = "[bg_src]"
         enable_all = "+".join(f"between(t,{float(b['in_sec']):.2f},{float(b['out_sec']):.2f})" for b in active_behind)
