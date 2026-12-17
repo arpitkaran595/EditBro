@@ -51,6 +51,15 @@ Deliver agency-grade viral talking-head edits out of the box inside **EditBro** 
 8. **`outdoor-foley-depth`** — Zero BGM, rapid-fire pitched bubble pops / shutter ticks / sub-thumps, walking speaker rotoscoped in front of monumental behind-head typography, plus a cascading diagonal tilted photo-card fan (`renderCascadingCardFan`) + clean white checklist toast cards.
 9. **`creator-sfx-ui-sprint`** — High-retention talking head driven by the **14-SFX Grammar** (`woosh`, `anime shine`, `bubble`, `camera shutter`, `ui 1/2/3`, `hard flash`, `click`, `counting`, `riser`, `impacts`, `glass break`, `data`) mapped via `planSfxCues()` to EditBro's non-repeating CC0 kit (`assets/sfx_cc0/`), paired with odometer metric cards, ranked `01/02/03` rows, and interactive DM CTA pills.
 
+### Mined from `makemoonshot.co` (11-Video Forensic Batch — Zero-Box Editorial Mastery)
+10. **`moonshot-golden-hour-serif`** — Zero boxes/pills: warm gold editorial serif physically behind the rotoscoped head + matching clean serif captions.
+11. **`moonshot-boldface-wall-split`** — Rotoscope solid brand-color wall replacement + giant scrolling outline marquee (`renderRotoscopeColorWallMarquee`) + 50/50 rounded-corner split-screen B-roll.
+12. **`moonshot-blue-muse-editorial`** — 3-tier mixed-font stacked captions (`renderBlueMuseThreeTierCaption`: Accent Bold Caps / White Bold Caps / *Playfair Italic lowercase*).
+13. **`moonshot-agent-outline-figure`** — Dual depth planes: behind-head keyword + giant edge-to-edge hollow-stroke outline numbers (`renderHollowOutlineGiantFigure`) with velocity blur-in.
+14. **`moonshot-blackboard-tactile`** — Concentric thin editorial rings behind rotoscoped speaker (`renderConcentricEditorialRings`) + framed B-roll + warm paper highlighter takeaway.
+
+*(All 14 archetypes fuse automatically with `extensions/sam-villaz-animations/` via `scripts/viral_ugc_fusion.py` with zero timeline collisions.)*
+
 ---
 
 ## Mandatory Self-Checking Script-vs-Video QA Loop (`scripts/viral_talking_head_qa.py`)

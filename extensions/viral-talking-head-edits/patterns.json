@@ -3,7 +3,7 @@
   "display_name": "Viral Talking Head EDITS",
   "parent_skill": "editbro",
   "category": "talking_head_edit",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "last_updated": "2026-12-17",
   "reference_profiles": [
     {
@@ -11,6 +11,18 @@
       "url": "https://www.instagram.com/creativeedits.mov/",
       "videos_analyzed": 37,
       "focus": "Clean high-retention talking-head motion graphics, rotoscoped behind-head typography, editorial light/dark polarity cutaways, tactile 14-SFX grammar, and AE speed-graph smoothness."
+    },
+    {
+      "handle": "Moonshot (makemoonshot.co)",
+      "url": "https://makemoonshot.co/",
+      "videos_analyzed": 11,
+      "focus": "Zero-box editorial serif behind-head (Golden Hour), rotoscope color-wall swap + outline marquee + 50/50 rounded split-screen B-roll (Boldface), 3-tier mixed sans+italic captions (Blue Muse), dual-depth hollow outline giant figures (Agent Story), concentric chalk rings (Blackboard), and asymmetric spatial typography (Spatial Red)."
+    },
+    {
+      "handle": "Banco Sam Villaz",
+      "url": "extensions/sam-villaz-animations/SKILL.md",
+      "videos_analyzed": 6,
+      "focus": "Transcript-driven, negation-aware fact-checked semantic overlays (numero, perfil, orbita, ranking, comentarios) fused conflict-free via scripts/viral_ugc_fusion.py."
     }
   ],
   "engine_module": "engines/viral_talking_head_engine.js",
@@ -117,6 +129,46 @@
       "typography": { "style": "bold_impact_kinetic_plus_native_dark_ui_cards", "word_lock": "whisper_exact" },
       "components": ["renderOdometerMetricCard", "renderBracketedStepper", "renderCascadingCardFan"],
       "audio": { "foley_density": "14_sfx_grammar_dense", "sfx_types": ["whoosh_air", "pop_in", "click_classic", "tick_crisp", "impact_soft", "riser_short"], "target_lufs": -13.0 }
+    },
+    {
+      "id": "moonshot-golden-hour-serif",
+      "bgm_mode": "warm_minimal_or_none",
+      "camera": { "reframe_scale_range": [1.0, 1.16], "depth_layering": "rotoscope_behind_head_serif" },
+      "typography": { "style": "zero_box_warm_gold_editorial_serif_behind_head", "word_lock": "whisper_exact", "decorations": "none" },
+      "components": ["renderBehindSubjectType"],
+      "audio": { "foley_density": "subtle_editorial", "sfx_types": ["whoosh_organic", "tick_soft"], "target_lufs": -13.5 }
+    },
+    {
+      "id": "moonshot-boldface-wall-split",
+      "bgm_mode": "punchy_rhythmic_ducked",
+      "camera": { "reframe_scale_range": [1.0, 1.20], "depth_layering": "rotoscope_solid_color_wall_swap_plus_50_50_split" },
+      "typography": { "style": "scrolling_outline_marquee_plus_red_highlight_pill", "word_lock": "whisper_exact" },
+      "components": ["renderRotoscopeColorWallMarquee", "renderWhiteBarWipe"],
+      "audio": { "foley_density": "snappy_cut", "sfx_types": ["swipe_clean", "whoosh_chop", "pop_in"], "target_lufs": -13.0 }
+    },
+    {
+      "id": "moonshot-blue-muse-editorial",
+      "bgm_mode": "airy_ambient_ducked",
+      "camera": { "reframe_scale_range": [1.0, 1.18], "smooth_expo_ease": true },
+      "typography": { "style": "three_tier_mixed_caps_and_playfair_italic", "word_lock": "whisper_exact" },
+      "components": ["renderBlueMuseThreeTierCaption"],
+      "audio": { "foley_density": "light_tactile", "sfx_types": ["tick_soft", "whoosh_air"], "target_lufs": -13.5 }
+    },
+    {
+      "id": "moonshot-agent-outline-figure",
+      "bgm_mode": "clean_groove_ducked",
+      "camera": { "reframe_scale_range": [1.0, 1.16], "depth_layering": "dual_plane_behind_head_plus_mid_torso_outline_figure" },
+      "typography": { "style": "behind_head_keyword_plus_hollow_outline_giant_number", "word_lock": "whisper_exact" },
+      "components": ["renderBehindSubjectType", "renderHollowOutlineGiantFigure"],
+      "audio": { "foley_density": "number_hits", "sfx_types": ["impact_soft", "tick_crisp", "whoosh_air"], "target_lufs": -13.0 }
+    },
+    {
+      "id": "moonshot-blackboard-tactile",
+      "bgm_mode": "light_editorial_ducked",
+      "camera": { "reframe_scale_range": [1.0, 1.18], "depth_layering": "rotoscope_concentric_rings_plus_paper_takeover" },
+      "typography": { "style": "concentric_rings_plus_paper_highlighter_takeaway", "word_lock": "whisper_exact" },
+      "components": ["renderConcentricEditorialRings", "renderEditorialPolarityCutaway"],
+      "audio": { "foley_density": "tactile_chalk_paper", "sfx_types": ["swipe_clean", "pop_soft", "tick_crisp"], "target_lufs": -13.5 }
     }
   ]
 }
