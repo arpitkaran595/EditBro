@@ -19,9 +19,13 @@ from urllib.parse import parse_qsl
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sv_semantic as sem  # noqa: E402
 
-REG = sem.REGISTRY
 ANIM_DIR = sem.SKILL_ROOT / "assets" / "animations"
-BY_TEMPLATE = {v["template"]: k for k, v in REG.items() if isinstance(v, dict) and "template" in v}
+
+
+def _registry_and_map():
+    reg = sem.get_registry()
+    by_tpl = {v["template"]: k for k, v in reg.items() if isinstance(v, dict) and "template" in v}
+    return reg, by_tpl
 
 
 def probe_duration(video: Path) -> float | None:
@@ -45,6 +49,7 @@ def spoken_norm(words) -> str:
 
 
 def validate(plan: dict, plan_dir: Path, words=None, video_dur: float | None = None) -> tuple[list[str], list[str]]:
+    REG, BY_TEMPLATE = _registry_and_map()
     errors, warns = [], []
     if not isinstance(plan, dict) or not isinstance(plan.get("animaciones", []), list):
         return ["plan must be an object with an 'animaciones' list"], warns

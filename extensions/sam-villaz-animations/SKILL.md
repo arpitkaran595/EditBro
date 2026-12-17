@@ -1,13 +1,14 @@
 ---
 name: sam-villaz-animations
 description: >
-  Context-aware motion graphics for EditBro using the six free Banco Sam Villaz animations (giant number,
-  social profile, orbit, AI ranking, comment bar, thin word-level subtitles). Use automatically whenever a
-  video is being edited and the narration has stats/percentages, follower milestones, spoken lists of
-  benefits/features, AI tool mentions (ChatGPT, Claude, Gemini, Perplexity, Copilot, Anthropic) or a
-  "comment below / batao" call-to-action — e.g. "edit this video", "make this reel engaging", "add motion
-  graphics", "documentary-style edit", "add animated subtitles", "AI tools explainer". Works in English,
-  Hindi and Hinglish. The user never needs to name templates or run node/python commands.
+  Context-aware motion graphics & Reference-to-Animation Learning Engine for EditBro. Includes the six free
+  Banco Sam Villaz animations plus any permanently learned animations recreated from Pinterest, Instagram,
+  YouTube, Vimeo, MP4, MOV, GIF, or screen-recording references. Activates automatically when editing videos
+  ("edit this video", "make this reel engaging", "add motion graphics", "documentary-style edit", "add
+  animated subtitles", "AI tools explainer") AND when learning/managing animations ("EditBro, learn this
+  animation", "recreate this Pinterest animation and save it", "add this motion graphic to my permanent
+  library", "show my animation library", "disable/enable/update this animation", "use this animation more
+  often"). Works in English, Hindi, and Hinglish without requiring manual commands.
 author: "Arpit Ak (EditBro) · animations: Banco Sam Villaz (free kit)"
 version: "1.0.0"
 ---
@@ -47,6 +48,16 @@ Accuracy > relevance > visual clarity > storytelling > smooth timing. Negated, h
 facts are never animated ("I don't have 100 followers", "ChatGPT is not my favorite"). Max ~1 animation per
 7 s, ≥1 s gap, no overlaps, templates never sped up; an animation that does not fit is moved within a small
 window around the spoken moment or skipped.
+
+## Reference-to-Animation Learning & Library Management
+When the user says *"EditBro, learn this animation"*, *"Recreate this Pinterest animation and save it"*, *"Add this motion graphic to my permanent library"*, *"Study this reference and make it reusable"*, or *"Make this animation part of EditBro"*:
+1. Read `references/reference-learning.md`.
+2. Run `scripts/analyze_reference_motion.py "<ref>" --out-dir "<work>/ref_learn" --json` and visually inspect `reference_contact_sheet.jpg`.
+3. Recreate as a deterministic reusable HTML template (`window.LETRA`, `window.READY`, `window.DUR`, `window.seek(t)`).
+4. Run `scripts/compare_reference.py --reference "<ref>" --recreated "<tpl.html>" --out-dir "<work>/ref_learn/cmp" --json`, inspect `comparison_sheet.png`, and refine until visually close.
+5. Register permanently via `scripts/library_manager.py register ... --render-check` (QC-gated; failed templates stay in `assets/animations/drafts/`).
+
+For library requests (*"Show my animation library"*, *"Disable/Enable/Update this animation"*, *"Use this animation more often"*): run `scripts/library_manager.py list|disable|enable|set-priority|update`.
 
 ## Files
 - `assets/animations/*.html` — the six templates (original code; `perfil`/`comentario` have optional

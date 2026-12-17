@@ -24,8 +24,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sv_semantic as sem  # noqa: E402
 
 SKILL_ROOT = sem.SKILL_ROOT
-REG = sem.REGISTRY
 PER_TYPE_MAX = {"numero": 3, "perfil": 1, "orbita": 2, "ranking": 2, "comentario": 1}
+DEFAULT_CUSTOM_MAX = 2
 THRESHOLD = 0.6
 SUB_Y_DURING_RANKING = 1500
 SUB_Y_DURING_COMENTARIO = 1180
@@ -53,6 +53,7 @@ def scene_cuts(video: Path, thresh: float = 0.35) -> list[float]:
 
 def schedule(cands: list[sem.Candidate], video_dur: float, cuts: list[float], max_anims: int, min_gap: float,
              max_screen_ratio: float) -> tuple[list[dict], list[dict]]:
+    reg = sem.get_registry()
     accepted: list[dict] = []
     rejected: list[dict] = []
     used_sentences: set[int] = set()
@@ -73,14 +74,15 @@ def schedule(cands: list[sem.Candidate], video_dur: float, cuts: list[float], ma
         if c.sentence.idx in used_sentences:
             rej(c, "sentence already has an animation")
             continue
-        if counts.get(c.animation, 0) >= PER_TYPE_MAX[c.animation]:
-            rej(c, f"max {PER_TYPE_MAX[c.animation]} x {c.animation} per video (keep it clean)")
+        type_cap = PER_TYPE_MAX.get(c.animation, int(reg.get(c.animation, {}).get("max_per_video", DEFAULT_CUSTOM_MAX)))
+        if counts.get(c.animation, 0) >= type_cap:
+            rej(c, f"max {type_cap} x {c.animation} per video (keep it clean)")
             continue
         if len(accepted) >= max_anims:
             rej(c, f"animation budget reached ({max_anims} for {video_dur:.0f}s)")
             continue
         D = c.duration
-        layer = REG[c.animation]["layer"]
+        layer = reg.get(c.animation, {}).get("layer", "overlay_center")
         if layer == "fullscreen_card" and video_dur and card_time > 0 and (card_time + D) / video_dur > max_screen_ratio:
             rej(c, "too much full-screen card time; keep the speaker visible")
             continue
@@ -133,10 +135,11 @@ def apply_brand_params(acc: list[dict], marca: dict) -> None:
 
 
 def to_plan(acc: list[dict], subtitles: bool, palabras_js: str | None, fps: int) -> dict:
+    reg = sem.get_registry()
     anims = []
     for a in acc:
         params = urlencode(a["params"], quote_via=quote, safe="")
-        anims.append({"archivo": f"animaciones/{REG[a['animation']]['template']}", "params": params, "inicio": a["inicio"],
+        anims.append({"archivo": f"animaciones/{reg[a['animation']]['template']}", "params": params, "inicio": a["inicio"],
                       "_meta": {"animation": a["animation"], "end": a["fin"], "score": a["score"], "spoken_at": a["anchor"],
                                 "sentence": a["sentence"], "reasons": a["reasons"], "params": a["params"]}})
     plan = {"animaciones": anims, "subtitulos": bool(subtitles)}

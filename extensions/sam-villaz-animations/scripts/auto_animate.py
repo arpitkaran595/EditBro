@@ -344,8 +344,9 @@ def main() -> int:
     for a in plan.get("animaciones", []):
         name = a.get("_meta", {}).get("animation") or Path(a["archivo"]).stem
         mids.append(a["inicio"] + peak.get(name, 1.5))
+    reg = sem.get_registry()
     if plan.get("subtitulos"):  # also sample subtitle-only moments between animations
-        busy = [(a["inicio"], a["inicio"] + float(sem.REGISTRY[(a.get("_meta", {}).get("animation") or Path(a["archivo"]).stem)]["duration"])) for a in plan.get("animaciones", [])]
+        busy = [(a["inicio"], a["inicio"] + float(reg.get(a.get("_meta", {}).get("animation") or Path(a["archivo"]).stem, {}).get("duration", 3.0))) for a in plan.get("animaciones", [])]
         for w in words[::max(1, len(words) // 6)]:
             if not any(s - 0.3 <= w.s + 0.4 <= e + 0.3 for s, e in busy) and len(mids) < 12:
                 mids.append(w.s + 0.4)

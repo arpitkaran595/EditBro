@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><script>/* EditBro learned template: kinetic_emphasis_01 · deterministic window.seek(t) */
+window.LETRA = (() => { const q = new URLSearchParams(location.search), n = q.get('fuente'), a = q.get('archivo_fuente');
+  if (!n && !a) return Promise.resolve();
+  const fam = n || 'LetraMarca', css = t => { const s = document.createElement('style'); s.textContent = t; document.head.appendChild(s); };
+  css(`*{font-family:"${fam}","Poppins","Helvetica Neue",Arial,sans-serif!important}`);
+  const pide = w => new Promise(r => { const l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=' + fam.trim().replace(/ /g, '+') + (w ? ':wght@' + w : '') + '&display=block';
+    l.onload = () => r(true); l.onerror = () => { l.remove(); r(false); }; document.head.appendChild(l); });
+  const listo = a ? (css(`@font-face{font-family:"${fam}";src:url("${a}")}`), Promise.resolve())
+                  : pide('600;700;800').then(ok => ok || pide('700')).then(ok => ok || pide(''));
+  return listo.then(() => Promise.all([600, 700, 800].map(w => document.fonts.load(`${w} 40px "${fam}"`).catch(() => {}))));
+})();</script>
+<title>Kinetic Emphasis 01 · EditBro Learned Animation</title>
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:"Poppins","Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+#wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center}
+#tag{position:absolute;top:786px;left:80px;right:80px;text-align:center;font-size:34px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:color-mix(in srgb,var(--c) 45%,white)}
+#bar{position:absolute;top:855px;left:50%;height:12px;width:220px;border-radius:6px;background:var(--c);transform-origin:50% 50%}
+#txt{position:absolute;top:912px;left:70px;right:70px;text-align:center;font-size:80px;font-weight:700;line-height:1.26;letter-spacing:0;text-transform:uppercase;color:#F8FAFC;word-wrap:break-word}
+</style></head><body>
+<div id="wrap"><div id="tag"></div><div id="bar"></div><div id="txt"></div></div>
+<script>
+const q = new URLSearchParams(location.search);
+const C = q.get('color') || '#3B82F6';
+document.documentElement.style.setProperty('--c', C);
+const fondo = q.get('fondo') || '#0E1117';
+document.body.style.background = fondo === 'transparente' ? 'transparent' : (fondo === 'blanco' ? '#FFFFFF' : fondo);
+if (fondo === 'blanco') {
+  document.getElementById('txt').style.color = '#0F172A';
+  document.getElementById('tag').style.color = C;
+}
+document.getElementById('tag').textContent = q.get('etiqueta') || 'KEY INSIGHT';
+const rawTxt = q.get('texto') || 'THE REAL SECRET\nNOBODY TELLS YOU';
+const txtEl = document.getElementById('txt');
+txtEl.innerHTML = '';
+rawTxt.split(/\n|\|/).forEach((line, idx) => {
+  if (idx > 0) txtEl.appendChild(document.createElement('br'));
+  txtEl.appendChild(document.createTextNode(line.trim()));
+});
+const c01 = x => Math.max(0, Math.min(1, x));
+const oc = x => 1 - (1 - c01(x)) ** 3;
+window.DUR = Math.max(1.5, Math.min(8.0, +(q.get('duracion') || 3.0)));
+window.READY = document.fonts.ready;
+window.seek = t => {
+  const exitK = 1 - c01((t - (window.DUR - 0.35)) / 0.30);
+  const barK = oc(t / 0.45) * exitK;
+  bar.style.transform = `translateX(-50%) scaleX(${barK})`;
+  bar.style.opacity = exitK;
+  const tagK = oc((t - 0.15) / 0.35) * exitK;
+  tag.style.opacity = tagK;
+  tag.style.transform = `translateY(${(1 - tagK) * 24}px)`;
+  const txtK = oc((t - 0.28) / 0.48) * exitK;
+  txtEl.style.opacity = txtK;
+  txtEl.style.transform = `translateY(${(1 - txtK) * 44}px)`;
+};
+window.seek(0);
+</script></body></html>

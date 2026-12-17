@@ -17,7 +17,16 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 SKILL_ROOT = Path(__file__).resolve().parent.parent
-REGISTRY = json.loads((SKILL_ROOT / "config" / "animations.json").read_text(encoding="utf-8"))
+REG_PATH = SKILL_ROOT / "config" / "animations.json"
+BUILTIN_IDS = {"numero", "perfil", "orbita", "ranking", "comentario", "subtitulos"}
+RESERVED_KEYS = {"_comment", "canvas"}
+
+
+def get_registry() -> dict:
+    return json.loads(REG_PATH.read_text(encoding="utf-8"))
+
+
+REGISTRY = get_registry()
 
 # --------------------------------------------------------------------------------------------- lexicons
 EN_NEG = {"not", "no", "never", "dont", "don't", "doesnt", "doesn't", "didnt", "didn't", "isnt", "isn't", "wasnt",
@@ -181,7 +190,8 @@ class Candidate:
 
     @property
     def duration(self) -> float:
-        return float(REGISTRY[self.animation]["duration"])
+        reg = get_registry()
+        return float(reg[self.animation]["duration"])
 
 
 # --------------------------------------------------------------------------------------------- helpers
@@ -727,29 +737,150 @@ def analyze_comentario(sent: Sentence, lang: str) -> list[Candidate]:
     return [c]
 
 
+LEARNED_CATEGORY_CUES = {
+    "typography": [r"\b(secret|truth|mistake|rule|lesson|never forget|remember|real reason|changed everything|game changer|most important|stop doing|listen|here is why|yeh sach hai|sabse bada|yaad rakho|asli wajah)\b"],
+    "hook": [r"\b(stop|wait|watch this|did you know|nobody tells you|secret|biggest mistake|listen closely|suno|ruko|ek minute|kya aapko pata)\b"],
+    "emphasis": [r"\b(important|crucial|matter|matters|key|real|truth|secret|never|always|exactly|finally|breakthrough|massive|huge|critical|zaroori|asli|sach)\b"],
+    "quote": [r"\b(said|quote|remember|rule|principle|motto|believe|mantra|kehte hain|kahawat)\b"],
+    "callout": [r"\b(pro tip|tip|note|warning|remember|hack|trick|shortcut|bonus|dhyan do|tip hai)\b"],
+    "stat": [r"\b(\d+%|\d+x|percent|growth|revenue|profit|sales|roi|views|subscribers|kamai|munafa|badha)\b"],
+    "counter": [r"\b(\d+%|\d+x|\d+\s*(k|thousand|lakh|crore|million)|reached|crossed|grew|views|users)\b"],
+    "map": [r"\b(country|countries|city|cities|travel|route|flight|location|india|usa|dubai|london|tokyo|delhi|mumbai|goa|world|global|shehar|desh)\b"],
+    "location": [r"\b(in|from|to|at)\s+[A-Z][a-z]+|\b(country|city|travel|location|place|route|map)\b"],
+}
+
+
+def analyze_learned(sent: Sentence, lang: str, reg: dict) -> list[Candidate]:
+    """Evaluate all enabled learned animations in config/animations.json using semantic context + triggers."""
+    out: list[Candidate] = []
+    mask = negation_mask(sent)
+    low = sent.low
+    disp = [clean_display(w.w) for w in sent.words]
+    if is_hypothetical(sent):
+        return []
+    # Skip sentences that are purely negated (except explicit "don't forget / never forget" emphasis)
+    neg_ratio = sum(mask) / max(1, len(mask))
+
+    for aid, spec in reg.items():
+        if aid in BUILTIN_IDS or aid in RESERVED_KEYS or not isinstance(spec, dict) or "template" not in spec:
+            continue
+        if not spec.get("enabled", True) or spec.get("draft", False):
+            continue
+        cat = str(spec.get("category", "motion_graphic")).lower()
+        kws = [str(k).lower() for k in (spec.get("keywords") or [])]
+        trigs = [str(t).lower() for t in (spec.get("semantic_triggers") or [])]
+        ctxs = [str(x).lower() for x in (spec.get("contexts") or [])]
+        all_phrases = [p for p in kws + trigs + ctxs if p]
+
+        reasons: list[str] = []
+        score = 0.0
+        # 1) Direct phrase / semantic trigger match in spoken text
+        matched_phrases = [p for p in all_phrases if re.search(rf"\b{re.escape(p)}\b", low)]
+        if matched_phrases:
+            score += min(0.45, 0.25 + 0.1 * (len(matched_phrases) - 1))
+            reasons.append(f"matches triggers: {', '.join(matched_phrases[:3])}")
+        # 2) Category-level semantic cues
+        cat_pats = LEARNED_CATEGORY_CUES.get(cat, [])
+        cat_hit = any(re.search(p, low) for p in cat_pats)
+        if cat_hit:
+            score += 0.35
+            reasons.append(f"fits {cat} semantic context")
+        # 3) Hook position bonus (first sentence of video for hook/typography categories)
+        if sent.idx == 0 and cat in ("hook", "typography", "emphasis") and 3 <= len(sent.words) <= 14 and (cat_hit or matched_phrases):
+            score += 0.15
+            reasons.append("opening hook sentence")
+        # 4) Punchy short statement bonus for typography/emphasis/callout
+        if cat in ("typography", "emphasis", "callout", "quote") and 3 <= len(sent.words) <= 12 and (cat_hit or matched_phrases):
+            score += 0.12
+            reasons.append("concise punchy statement")
+        # 5) Number requirement if stat/counter category
+        nums = find_numbers(sent)
+        if cat in ("stat", "counter"):
+            if not nums:
+                continue
+            score += 0.2
+            reasons.append(f"contains figure {display_number(nums[0])}")
+
+        if score <= 0.0:
+            continue
+
+        prio = float(spec.get("priority", 1.0))
+        score = round(min(0.94, score * prio), 3)
+        c = Candidate(aid, {}, score, sent.s, sent, reasons=reasons)
+        if neg_ratio > 0.6 and not re.search(r"\b(never forget|don'?t forget|most important)\b", low):
+            c.rejected = "negated statement"
+
+        # Fill supported parameters strictly from spoken words (never invent)
+        supported = set(spec.get("parameters") or [])
+        lim = spec.get("limits") or {}
+        clean_words = strip_lead([w for w in disp if w])
+        params: dict[str, str] = {}
+        if "texto" in supported:
+            max_c = int(lim.get("texto_chars", 36))
+            params["texto"] = cap_first(fit_words(clean_words, max_c)) or cap_first(fit_words(disp, max_c))
+        if "titulo" in supported:
+            max_c = int(lim.get("titulo_chars", 28))
+            params["titulo"] = cap_first(fit_words(clean_words[:4], max_c))
+        if "subtitulo" in supported:
+            max_c = int(lim.get("subtitulo_chars", 42))
+            rest = clean_words[4:] if "titulo" in supported and len(clean_words) > 4 else clean_words
+            params["subtitulo"] = cap_first(fit_words(rest, max_c)) or " "
+        if "linea1" in supported:
+            mid = max(1, len(clean_words) // 2)
+            params["linea1"] = cap_first(fit_words(clean_words[:mid], int(lim.get("linea1_chars", 28)))) or " "
+        if "linea2" in supported:
+            mid = max(1, len(clean_words) // 2)
+            params["linea2"] = fit_words(clean_words[mid:], int(lim.get("linea2_chars", 24))) or " "
+        if "numero" in supported and nums:
+            params["numero"] = display_number(nums[0])
+
+        # Verify required parameters are populated
+        missing_req = [r for r in (spec.get("required") or []) if not str(params.get(r, "")).strip()]
+        if missing_req:
+            continue
+        c.params = params
+        c.preferred_start = max(0.0, sent.s - 0.1)
+        c.lead_max, c.lag_max = 0.4, 0.6
+        out.append(c)
+    return out
+
+
 def analyze(sentences: list[Sentence], lang_hint: str | None = None) -> list[Candidate]:
+    reg = get_registry()
     cands: list[Candidate] = []
     k = 0
     while k < len(sentences):
         s = sentences[k]
         lang = lang_hint or detect_language(s.text)
-        per = analyze_perfil(s, lang)
+        per = analyze_perfil(s, lang) if reg.get("perfil", {}).get("enabled", True) else []
         cands += per
         perfil_nums = {c.anchor for c in per}
-        cands += [c for c in analyze_numero(s, lang) if c.anchor not in perfil_nums or c.rejected]
-        cands += analyze_orbita(s, lang)
-        cands += analyze_comentario(s, lang)
+        if reg.get("numero", {}).get("enabled", True):
+            cands += [c for c in analyze_numero(s, lang) if c.anchor not in perfil_nums or c.rejected]
+        if reg.get("orbita", {}).get("enabled", True):
+            cands += analyze_orbita(s, lang)
+        if reg.get("comentario", {}).get("enabled", True):
+            cands += analyze_comentario(s, lang)
         # ranking: merge consecutive sentences that each mention a tool (<= 1.5 s apart)
-        run = [s]
-        while k + len(run) < len(sentences):
-            nxt = sentences[k + len(run)]
-            if find_tools(run[-1])[0] and find_tools(nxt)[0] and nxt.s - run[-1].e <= 1.5:
-                run.append(nxt)
-            else:
-                break
-        cands += analyze_ranking(run, lang)
+        if reg.get("ranking", {}).get("enabled", True):
+            run = [s]
+            while k + len(run) < len(sentences):
+                nxt = sentences[k + len(run)]
+                if find_tools(run[-1])[0] and find_tools(nxt)[0] and nxt.s - run[-1].e <= 1.5:
+                    run.append(nxt)
+                else:
+                    break
+            cands += analyze_ranking(run, lang)
+        # Dynamic learned animations from config/animations.json
+        cands += analyze_learned(s, lang, reg)
         k += 1
-    # de-duplicate ranking candidates produced from overlapping runs
+    # apply priority multipliers to built-in animations too
+    for c in cands:
+        if c.animation in BUILTIN_IDS:
+            prio = float(reg.get(c.animation, {}).get("priority", 1.0))
+            if prio != 1.0:
+                c.score = round(min(0.98, c.score * prio), 3)
+    # de-duplicate candidates produced from overlapping runs
     seen, uniq = set(), []
     for c in cands:
         key = (c.animation, round(c.anchor, 2), json.dumps(c.params, sort_keys=True, ensure_ascii=False))
