@@ -1021,7 +1021,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="EditBro Pro Director video, browser motion, polarity cutaway & behind-subject render pipeline")
     parser.add_argument("--input", required=True, help="Source video path")
     parser.add_argument("--words", help="Optional words.json path from transcribe.py or tts_free.py")
-    parser.add_argument("--style", default="moonshot-shortform-pro", help="Style ID or path")
+    parser.add_argument("--style", default="viral-talking-head-edits", help="Style ID or path")
     parser.add_argument("--project", required=True, help="EditBro project directory")
     parser.add_argument("--music", help="Optional background music track (auto-ducked)")
     parser.add_argument("--broll", help="Optional JSON array of B-roll/card overlay cues")

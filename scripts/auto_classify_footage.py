@@ -87,7 +87,7 @@ def classify_footage(video_path: Path) -> dict:
         category = "talking_head"
         suite = "Suite 1 — Talking-Head & Viral Short-Form"
         workflow = "workflows/02-talking-head-reel.md"
-        style_pack = "moonshot-shortform-pro" if aspect == "9:16" else "viral-talking-head-edits"
+        style_pack = "viral-talking-head-edits"
         rationale = "Continuous spoken delivery with low cut density / person in frame -> pro talking-head edit with silence trim, behind-speaker titles, pattern interrupts, and word-locked captions."
     elif aspect == "16:9" and has_audio and speech_ratio >= 0.30 and dur > 300.0:
         category = "longform_documentary"

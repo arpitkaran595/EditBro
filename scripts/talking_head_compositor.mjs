@@ -102,7 +102,14 @@ const STAGE_HTML = `<!doctype html>
 <body>
 <canvas id="cv" width="${W}" height="${H}"></canvas>
 <script type="module">
-import { EASING, velocityBlurPx } from '/__editbro_engines__/viral_talking_head_engine.js';
+import {
+  EASING,
+  velocityBlurPx,
+  renderRotoscopeColorWallMarquee,
+  renderBlueMuseThreeTierCaption,
+  renderHollowOutlineGiantFigure,
+  renderConcentricEditorialRings,
+} from '/__editbro_engines__/viral_talking_head_engine.js';
 
 const cv = document.getElementById('cv');
 const ctx = cv.getContext('2d');
@@ -424,6 +431,63 @@ window.renderAt = function(localT) {
     ctx.fill();
 
     ctx.restore();
+    return;
+  }
+
+  if (JOB.kind === 'color_wall_marquee') {
+    renderRotoscopeColorWallMarquee(ctx, localT, {
+      word: JOB.headline || 'FOCUS',
+      startT: 0,
+      endT: dur,
+      bgColor: JOB.accent || '#D9381E',
+      width: W,
+      height: H,
+      fontFamily: "'InterTight', sans-serif",
+    });
+    return;
+  }
+
+  if (JOB.kind === 'hollow_figure') {
+    renderHollowOutlineGiantFigure(ctx, localT, {
+      text: JOB.headline || '$50,000',
+      startT: 0,
+      endT: dur,
+      x: W / 2,
+      y: Math.round(H * (JOB.y_ratio || 0.54)),
+      strokeColor: JOB.accent || '#F5E97E',
+      fontSize: Math.round(W * 0.18),
+      fontFamily: "'InterTight', sans-serif",
+    });
+    return;
+  }
+
+  if (JOB.kind === 'concentric_rings') {
+    renderConcentricEditorialRings(ctx, localT, {
+      startT: 0,
+      endT: dur,
+      cx: W / 2,
+      cy: Math.round(H * (JOB.y_ratio || 0.28)),
+      strokeColor: JOB.ink || 'rgba(255,255,255,0.78)',
+    });
+    return;
+  }
+
+  if (JOB.kind === 'three_tier_caption') {
+    renderBlueMuseThreeTierCaption(ctx, localT, {
+      tier1: JOB.tier1 || 'CREATE',
+      tier2: JOB.tier2 || 'CLARITY',
+      tier3: JOB.tier3 || 'first',
+      t1Start: 0,
+      t2Start: 0.24,
+      t3Start: 0.48,
+      endT: dur,
+      x: W / 2,
+      y: Math.round(H * 0.74),
+      accent: JOB.accent || '#5EB8FF',
+      sansFamily: "'InterTight', sans-serif",
+      serifFamily: "'PlayfairItalic', Georgia, serif",
+    });
+    return;
   }
 };
 </script>
