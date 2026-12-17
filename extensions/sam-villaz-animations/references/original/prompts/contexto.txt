@@ -1,0 +1,5 @@
+Te adjunté mi video. Transcríbelo con el kit y, con lo que digo, arma mi video completo:
+- Escoge las animaciones gratis que vayan con cada parte y cámbiales solo los textos, en frases cortas y sin inventar datos.
+- Ponlas en el segundo justo en que digo esa idea (plan.json) y agrégale los subtítulos delgados.
+- Si ya guardaste mi marca (marca.json), sale sola con mis colores y mi letra.
+Arma todo con componer.mjs y mándame aquí en el chat SOLO el video completo (no las animaciones sueltas).

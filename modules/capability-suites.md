@@ -52,3 +52,7 @@ Instead of scanning 40+ overlapping skills, every EditBro task maps cleanly to *
 2. **Scripts Over LLM Loops:** Offload media probing, footage classification (`auto_classify_footage.py`), silence cutting, Whisper alignment, and QA checks to Python/Node scripts (`0` LLM tokens).
 3. **One Stills Gate, One Final Render:** Always verify a single contact sheet (`--stills` or `--probe`) before committing to a full 60fps encode—never re-render full videos blindly.
 4. **Compact JSON Contracts:** Keep intermediate plans (`director_plan.json`, `vo_timing.json`) concise; never dump raw base64 or full transcripts into chat.
+
+## Low-Model-Proof Quality Floor (Mandatory Even on Fast/Small LLMs)
+- **Use deterministic scripts & style JSONs:** Always run `scripts/auto_classify_footage.py`, `scripts/edit_pipeline.py --director pro`, `scripts/audio_master.py`, and load `styles/<pack>/style.json` rather than inventing raw filtergraphs or generic dark-card layouts.
+- **4-Point Gate before delivery:** (1) Visual beat/motion change every `1.8–3.5s`, (2) Audio ducked (`-17 dB`) and mastered (`-14.5` to `-16 LUFS`) verified via `volumedetect`, (3) 1 stills QA sheet (`--stills`) checked for clipped text or safe-zone bleeds, (4) `raw/` untouched.

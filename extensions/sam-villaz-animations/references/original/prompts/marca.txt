@@ -1,0 +1,4 @@
+Te adjunté los colores y las letras de mi marca. Haz esto:
+1. Saca mi color principal (su código #) y el nombre de mi letra, y guárdalos en marca.json, así: {"color": "#…", "fuente": "…"}. Si te adjunté el archivo de la letra (.ttf u .otf), cópialo a una carpeta «fuentes» y agrega "archivo_fuente": "../fuentes/<archivo>". Si mi letra no está en Google Fonts ni en mi computador, usa la más parecida de Google Fonts y dime cuál.
+2. Si ya me armaste un video completo, vuelve a armarlo igualito con mi marca: node componer.mjs --otra-vez (mismo video, mismas animaciones, mismos textos, mismos segundos y los subtítulos). Mándame aquí en el chat SOLO ese video completo; no me mandes las animaciones sueltas.
+3. Si todavía no hay video completo, haz las 6 animaciones con mi marca (node render.mjs …) y mándame aquí sus vistas previas.
