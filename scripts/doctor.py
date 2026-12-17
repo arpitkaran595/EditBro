@@ -746,6 +746,8 @@ def collect_report() -> dict:
         "huashu_art_motion_skill": str(p) if (p := find_companion_dir("huashu-art-motion", "huashu-art-motion", ".")) else None,
         "motionmaxxing_skill": str(p) if (p := find_companion_dir("motionmaxxing", "motionmaxxing", ".")) else None,
         "anidoodle_skill": str(p) if (p := find_companion_dir("anidoodle", "anidoodle", "skills/anidoodle")) else None,
+        "motion_design_3d_local": str(p) if (p := find_companion_dir("motion-design-3d", "motion-design-3d", ".")) else None,
+        "master_animated_shorts_local": str(p) if (p := find_companion_dir("master-animated-shorts", "master-animated-shorts", ".")) else None,
         "skia_python": check_python_module(str(venv_py), "skia") if venv_py else False,
         "agent_reach_skill": str(p) if (p := find_companion_dir("agent-reach", "agent-reach", "agent_reach/skill")) else None,
         "agent_reach_cli": (

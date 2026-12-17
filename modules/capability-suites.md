@@ -18,7 +18,7 @@ Instead of scanning 40+ overlapping skills, every EditBro task maps cleanly to *
   - *Frontier-lab story & carried transitions:* `cinetic` (`Leonxlnx/cinetic`), `take-one` (`talsiach/take-one`).
   - *Frame-measured GSAP curves & strict visual QA:* `motionmaxxing` (`Tejashmakwana/motionmaxxing`), `gsap-skills`, `emilkowalski/skills`.
   - *Faux product UI & cursor walkthroughs:* `stageshow` (`benjitaylor/skills/stageshow`), `argo-guide`.
-  - *Point-at-frame commercial films & launch presets:* `huashu-motion`, `video-director`, `motion-graphics-skills` (15 presets), `hyperframes`.
+  - *Point-at-frame commercial films & launch presets:* `huashu-motion`, `video-director`, `motion-graphics-skills` (15 presets), `hyperframes`, plus locally-owned `motion-design-3d` (WebGL2 `gl3d.js` 3D UI-in-space + 12-subframe motion blur, auto-detected if installed locally).
 
 ## Suite 3 — Documentary, 3D & Code-Drawn Film Suite
 - **Trigger:** History/science documentaries, Vox/Johnny Harris boards, 3D mechanisms, math proofs, hand-drawn/editorial art films.
@@ -26,7 +26,7 @@ Instead of scanning 40+ overlapping skills, every EditBro task maps cleanly to *
 - **Merged Companions (pick 1 by visual medium):**
   - *Continuous-camera Skia documentaries (maps, stamps, archives, counters):* `cinematic-film` (`Moh4696/cinematic-skill`).
   - *Interactive 3D machine/mechanism cutaways & telemetry:* `teardown` (`elvarofficial/teardown`).
-  - *32-style code-drawn 2D/3D illustrations & explainers:* `anidoodle` (`alexgreensh/anidoodle`), `papercraft`.
+  - *32-style code-drawn 2D/3D illustrations & explainers:* `anidoodle` (`alexgreensh/anidoodle`), `papercraft`, plus locally-owned `master-animated-shorts` (vertical animated drama shorts in Remotion, auto-detected if installed locally).
   - *Gallery editorial & 15 quick motion templates:* `huashu-art-motion`, `mg-styles-15`, `rossark-motion-skill`.
   - *Math / CAD / Physics:* `manim`, `forma`, `rapier`, `pixelfx`, `blender-mcp`.
 
