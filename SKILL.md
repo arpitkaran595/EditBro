@@ -13,7 +13,7 @@ description: >
   /music-video, /whatsapp, /doctor, and /update.
 author: "Arpit Ak (https://arpitkaran595.github.io/arpit-portfolio/)"
 co_creator: "Shubham Sachdeva (https://www.behance.net/shubhamsachdeva6)"
-version: "3.3.0"
+version: "3.4.0"
 license: "MIT"
 ---
 

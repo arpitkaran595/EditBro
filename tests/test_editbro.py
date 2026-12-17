@@ -292,7 +292,7 @@ class EditBroSuiteTests(unittest.TestCase):
         self.assertTrue(converted["words"][0]["word"].isascii())
 
     def test_multinle_project_exporter_and_v2_manifest(self) -> None:
-        self.assertEqual(_common.get_version(), "3.3.0")
+        self.assertEqual(_common.get_version(), "3.4.0")
         self.assertIn("engines", install_skill.COPY_ITEMS)
         self.assertIn("assets", install_skill.COPY_ITEMS)
         pkg = json.loads((REPO / "package.json").read_text(encoding="utf-8"))
@@ -689,7 +689,7 @@ class EditBroSuiteTests(unittest.TestCase):
                     lang="hinglish",
                 )
                 self.assertIn("Rohan", upd_payload["script"])
-                self.assertIn("3.3.0", upd_payload["script"])
+                self.assertIn("3.4.0", upd_payload["script"])
                 self.assertIn("Hinglish Creator Reels", upd_payload["script"])
 
     def test_hindi_text_prep_and_voice_engine_fallback(self) -> None:

@@ -2,20 +2,23 @@
 
 All notable changes to **EditBro** are documented in this file.
 
-## [Unreleased] — Suggested version: 3.4.0
+## [3.4.0] — 2026-12-17
 
 ### Added
-- **6 Unified Capability Suites & Strict Token-Efficiency Protocol (`modules/capability-suites.md`, `SKILL.md`):**
-  - Consolidated all built-in engines and 40+ companion skills into 6 clean, non-overlapping Capability Suites (Talking-Head Short-Form, Launch/SaaS Motion, Documentary/3D/Code-Drawn, Reference Forensics, Voice/Audio, Multi-NLE Delivery) with zero feature loss and a `1+1` progressive-disclosure rule to minimize LLM token usage.
-- **Zero-Token Autonomous Footage Classifier (`scripts/auto_classify_footage.py`) & Moonshot Short-Form Pro Style Pack (`styles/moonshot-shortform-pro/`):**
-  - Added deterministic local raw-footage classification (`talking_head`, `screen_demo_or_saas`, `longform_documentary`, `broll_montage`) so even 3-word prompts auto-route to the right pro style pack.
-  - Reverse-engineered 8 trending pro short-form editing archetypes (behind-speaker depth, golden-hour serif, video-through-text cutout, mixed-weight aura/swiss, liquid-glass pill, editorial paper index card, podcast sticker outline, spatial orbit & big figure) into pure abstract layout/typography/pacing tokens.
-- **Live Reference & Prompt Library Router (`scripts/reference_library.py`, `modules/reference-and-prompt-libraries.md`, `SKILL.md`, `workflows/03` / `04` / `06`):**
-  - Integrated direct lookup plans & `agent-reach` fetching for 5 curated motion/video prompt and shot-reference platforms (`promptmotion.org`, `refs.video`, `createmotion.io`, `youmind.com/en-US/prompts`, and `motionvid.ai`) so EditBro researches fresh motion craft before building edits or promos.
+- **6 Unified Capability Suites, Token-Efficiency Protocol & Low-Model-Proof Quality Floor (`modules/capability-suites.md`, `SKILL.md`):**
+  - Consolidated all built-in engines and 40+ companion skills into 6 clean, non-overlapping Capability Suites (Talking-Head Short-Form, Launch/SaaS Motion, Documentary/3D/Code-Drawn, Reference Forensics, Voice/Audio, Multi-NLE Delivery) with zero feature loss, a `1+1` progressive-disclosure rule to minimize LLM token usage, and a mandatory 4-point pre-delivery quality floor that prevents low-level output even on smaller models.
 - **Hindi Voiceover Engine & Audition Suite (`scripts/voice_engine.py`, `scripts/hindi_text_prep.py`, `scripts/voice_audition.py`, `LICENSES/voices.md`):**
   - Unified `synthesize(text, voice_id, style, out_wav)` registry (`indic_parler -> indicf5 -> edge-tts -> offline`) in isolated per-engine virtual environments, outputting mono `48 kHz` WAV for existing ducking & mastering.
   - Devanagari text preprocessing converting ASCII/Devanagari numerals to Hindi words, keeping English words intact (optional `IndicXlit` guard), splitting `<= 15`-word sentences with natural comma & stop pauses.
   - Named Hindi speaker audition generator (`Rohit`, `Divya`, `Aman`, `Rani` × `calm cinematic`, `energetic friend`, `warm explainer` -> `voices/audition.html`), project voice locking (`voices/launch_voice.json`), user-level default setting, and `doctor.py --voices` 5s smoke-test setup.
+- **Zero-Token Autonomous Footage Classifier (`scripts/auto_classify_footage.py`) & Moonshot Short-Form Pro Style Pack (`styles/moonshot-shortform-pro/`):**
+  - Added deterministic local raw-footage classification (`talking_head`, `screen_demo_or_saas`, `longform_documentary`, `broll_montage`) so even 3-word prompts auto-route to the right pro style pack.
+  - Reverse-engineered 8 trending pro short-form editing archetypes (behind-speaker depth, golden-hour serif, video-through-text cutout, mixed-weight aura/swiss, liquid-glass pill, editorial paper index card, podcast sticker outline, spatial orbit & big figure) into pure abstract layout/typography/pacing tokens.
+- **WhatsApp Companion Bot (`extensions/whatsapp-bot/`, `workflows/13-whatsapp-bot-companion.md`) & Context-Aware `sam-villaz-animations` (`extensions/sam-villaz-animations/`):**
+  - Added local WhatsApp Companion Bot (`/whatsapp`) to send renders/moodboards, receive phone approvals, voice notes, 6-frame previews, and Google Drive backups.
+  - Integrated automatic transcript-to-animation semantic selection and compositing (`scripts/auto_animate.py`) for giant stats, follower milestones, orbit lists, AI-tool rankings, and comment CTAs across English, Hindi, and Hinglish.
+- **Live Reference & Prompt Library Router (`scripts/reference_library.py`, `modules/reference-and-prompt-libraries.md`, `SKILL.md`, `workflows/03` / `04` / `06`):**
+  - Integrated direct lookup plans & `agent-reach` fetching for 5 curated motion/video prompt and shot-reference platforms (`promptmotion.org`, `refs.video`, `createmotion.io`, `youmind.com/en-US/prompts`, and `motionvid.ai`) so EditBro researches fresh motion craft before building edits or promos.
 - **`take-one` Companion Integration (`scripts/take_one_bridge.py`, `workflows/06-launch-and-behance.md`):**
   - Integrated `talsiach/take-one` (MIT) into companion detection & provisioning (`--install-companions`), adding local frame-pinned Review Room (`--review-room`) and automated frame/edge/text/audio self-checks.
 - **Expanded MIT Companion Ecosystem (`scripts/doctor.py`, `scripts/extended_tools_bridge.py`, `workflows/08-sound-design.md`, `workflows/10-external-plugins-and-updates.md`):**
