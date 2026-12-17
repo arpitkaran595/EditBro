@@ -2,10 +2,11 @@
 
 Turn raw camera/phone footage (with pauses, retakes, or dead air) into a crisp, retention-engineered edit.
 
-## Step 1: Preflight & Project Init
+## Step 1: Preflight, Auto-Classify & Project Init
 1. Verify tools via `python scripts/doctor.py`.
-2. Scaffold project (`scripts/init_project.py`) and copy/reference raw footage in `raw/` (NEVER overwrite `raw/`).
-3. Load the selected `styles/<style_id>/style.json` (or prompt user with 3 best-matching presets if they didn't specify one). Optionally query `python scripts/reference_library.py --query "<reel topic or hook>" --category short-form-video-hooks --fetch` for fresh hook, B-roll, and cutaway pacing ideas (`modules/reference-and-prompt-libraries.md`) instead of repetitive stock edits.
+2. If the user gave raw footage with a short/vague prompt (e.g. *"isko next level edit kro"*), run `python scripts/auto_classify_footage.py "<raw_video>"` (zero LLM tokens) to auto-detect orientation, speech ratio, and cut cadence, defaulting vertical talking-head Reels to **`styles/moonshot-shortform-pro/`** (8 reverse-engineered short-form archetypes: behind-speaker depth, golden-hour serif, video-through-text cutout, mixed-weight aura/swiss, liquid-glass pill, editorial paper index card, podcast sticker outline, spatial orbit & big figure).
+3. Scaffold project (`scripts/init_project.py`) and copy/reference raw footage in `raw/` (NEVER overwrite `raw/`).
+4. Load the selected `styles/<style_id>/style.json` (or prompt user with 3 best-matching presets if they didn't specify one). Optionally query `python scripts/reference_library.py --query "<reel topic or hook>" --category short-form-video-hooks --fetch` for fresh hook, B-roll, and cutaway pacing ideas (`modules/reference-and-prompt-libraries.md`) instead of repetitive stock edits.
 
 ## Step 2: Inspect Footage, Trim Dead Air & Transcribe
 1. Probe metadata + contact sheet:

@@ -5,6 +5,11 @@ All notable changes to **EditBro** are documented in this file.
 ## [Unreleased] — Suggested version: 3.4.0
 
 ### Added
+- **6 Unified Capability Suites & Strict Token-Efficiency Protocol (`modules/capability-suites.md`, `SKILL.md`):**
+  - Consolidated all built-in engines and 40+ companion skills into 6 clean, non-overlapping Capability Suites (Talking-Head Short-Form, Launch/SaaS Motion, Documentary/3D/Code-Drawn, Reference Forensics, Voice/Audio, Multi-NLE Delivery) with zero feature loss and a `1+1` progressive-disclosure rule to minimize LLM token usage.
+- **Zero-Token Autonomous Footage Classifier (`scripts/auto_classify_footage.py`) & Moonshot Short-Form Pro Style Pack (`styles/moonshot-shortform-pro/`):**
+  - Added deterministic local raw-footage classification (`talking_head`, `screen_demo_or_saas`, `longform_documentary`, `broll_montage`) so even 3-word prompts auto-route to the right pro style pack.
+  - Reverse-engineered 8 trending pro short-form editing archetypes (behind-speaker depth, golden-hour serif, video-through-text cutout, mixed-weight aura/swiss, liquid-glass pill, editorial paper index card, podcast sticker outline, spatial orbit & big figure) into pure abstract layout/typography/pacing tokens.
 - **Live Reference & Prompt Library Router (`scripts/reference_library.py`, `modules/reference-and-prompt-libraries.md`, `SKILL.md`, `workflows/03` / `04` / `06`):**
   - Integrated direct lookup plans & `agent-reach` fetching for 5 curated motion/video prompt and shot-reference platforms (`promptmotion.org`, `refs.video`, `createmotion.io`, `youmind.com/en-US/prompts`, and `motionvid.ai`) so EditBro researches fresh motion craft before building edits or promos.
 - **Hindi Voiceover Engine & Audition Suite (`scripts/voice_engine.py`, `scripts/hindi_text_prep.py`, `scripts/voice_audition.py`, `LICENSES/voices.md`):**

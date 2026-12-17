@@ -71,7 +71,12 @@ Before running any media edit on a new system or project:
 
 ## 4. Zero-Command Auto-Router (Plain Language First)
 
-**NEVER force the user to type `/commands` (like `/reel`, `/effects`, or `/motion`) or ask them to pick scripts.** Whenever the user writes casually—even a vague line like *"bhai ye video ko motion me edit kro"*, *"make a 3D product showcase"*, *"cut dead air and put captions"*, or *"add orbit behind my head"*—automatically inspect their folder/media, classify intent, infer sensible creative defaults (`--director pro`, style preset, aspect ratio), and run the pipeline end-to-end. In voiceover scripts for promos/demos, **never speak literal `/slash` commands aloud** unless explicitly making a CLI tutorial.
+**NEVER force the user to type `/commands` (like `/reel`, `/effects`, or `/motion`) or ask them to pick scripts.** Whenever the user writes casually—even a vague 3-word line like *"isko next level edit kro"*, *"make a 3D product showcase"*, *"cut dead air and put captions"*, or *"add orbit behind my head"*—first run `python scripts/auto_classify_footage.py "<raw_video>"` (zero LLM tokens!) when raw footage is present, classify the video (`talking_head`, `screen_demo_or_saas`, `longform_documentary`, or `broll_montage`), consult **`modules/capability-suites.md`** (the 6 Unified Capability Suites), pick the best pro style pack (`styles/moonshot-shortform-pro/` for vertical talking-head Reels), and run the pipeline end-to-end. In voiceover scripts for promos/demos, **never speak literal `/slash` commands aloud** unless explicitly making a CLI tutorial.
+
+**Strict Token-Efficiency Protocol (Mandatory):**
+1. **1+1 Progressive Disclosure:** Read `SKILL.md` -> `modules/capability-suites.md` -> load at most **1 winning workflow + 1 style pack**. Never scan or read all 40+ companion `SKILL.md` files.
+2. **Deterministic Scripts First:** Offload probing, footage classification (`scripts/auto_classify_footage.py`), silence cutting, transcription, timing alignment, and QA checks to Python/Node scripts (`0` LLM tokens).
+3. **One Stills Gate, One Final Render:** Verify one contact sheet (`--stills` / `--probe`) before running the final encode—never burn tokens or CPU on blind trial-and-error full renders.
 
 Load **only** the workflow and module files needed for the user's current intent. **Default to EditBro's Built-In Core Studio first**—it works 100% out of the box after `doctor.py --auto-install`. Only call an optional companion bridge if the user explicitly wants that specialized tool and `doctor.py` confirms it is installed locally.
 
@@ -105,6 +110,7 @@ Never assume these are pre-installed on a fresh machine; check `python scripts/d
 - **Audio, Writing, Web Research & Launch Companions:** `scripts/extended_tools_bridge.py` (`earshot` MIT zero-model SFX/analysis CLI, `agent-reach` MIT zero-API-fee YouTube/web/GitHub/Reddit/X reader CLI, `humanizer` MIT, `i-have-adhd` MIT, `marketingskills` MIT, `FreeVideo` requiring >=8 GB VRAM, `gemini-mcp`, `craft-anything`, `harness2`).
 
 ### Deep Craft Modules (Read When Designing or Tuning)
+- `modules/capability-suites.md` — **Master 6-Suite Deduplicated Router & Token-Efficiency Protocol** (maps all built-in + 40+ companion skills cleanly with zero overlap).
 - `modules/captions-and-typography.md` — 7 built-in caption styles + safe-area geometry + Hinglish/multilingual handling.
 - `modules/color-grading-and-looks.md` — Film looks, FFmpeg filter recipes, OKLCH palettes, Rec.709 color consistency.
 - `modules/motion-and-engines.md` — Choosing between FFmpeg, HTML/Playwright, Remotion, HyperFrames, Manim, and Blender + spring/bezier presets.
@@ -117,7 +123,7 @@ Never assume these are pre-installed on a fresh machine; check `python scripts/d
 
 ## 5. Built-In Style Library (`styles/`)
 
-If the user has **no reference video**, pick or recommend from the 15 built-in packs in `styles/` (each contains `style.json` + `STYLE.md`):
+If the user has **no reference video**, pick or recommend from the 16 built-in packs in `styles/` (each contains `style.json` + `STYLE.md`, including `moonshot-shortform-pro` for next-level 9:16 talking-head Reels):
 - **Creator & Reels:** `viral-talking-head-edits` *(Living Addon — see `extensions/viral-talking-head-edits/ADDON.md`)*, `hormozi-kinetic-pop`, `iman-luxury-noir`, `ali-educational-clean`, `podcast-multi-cam`, `hinglish-creator-tech`
 - **Documentary & Explainers:** `vox-editorial-paper`, `dhruv-nitish-doc`, `zack-3d-explainer`, `manim-math-whiteboard`
 - **Commercial, Real Estate & Brand:** `luxury-real-estate`, `saas-launch-cinema`, `cosmic-brand-spotlight`, `warm-paper-monograph`, `isometric-storybook`

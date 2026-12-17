@@ -803,5 +803,10 @@ class EditBroSuiteTests(unittest.TestCase):
         self.assertIn("reference-and-prompt-libraries.md", skill_text)
 
 
+        self.assertTrue((REPO / "modules" / "capability-suites.md").exists())
+        self.assertTrue((REPO / "scripts" / "auto_classify_footage.py").exists())
+        ms_style = json.loads((REPO / "styles" / "moonshot-shortform-pro" / "style.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(ms_style["archetypes"]), 8)
+
 if __name__ == "__main__":
     unittest.main()

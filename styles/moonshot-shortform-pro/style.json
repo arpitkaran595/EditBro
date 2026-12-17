@@ -1,0 +1,97 @@
+{
+  "id": "moonshot-shortform-pro",
+  "name": "Moonshot Short-Form Pro (8 Reverse-Engineered Archetypes)",
+  "category": "talking_head_viral",
+  "aspect_ratios": ["9:16", "4:5"],
+  "aspect_default": "9:16",
+  "fps": 30,
+  "captions": {
+    "default_style": "mixed_weight_aura_swiss",
+    "max_words_per_line": 4,
+    "safe_width_px": 688,
+    "accent_keyword": true
+  },
+  "color_grade": {
+    "mode": "content_aware_adaptive",
+    "contrast": 1.06,
+    "saturation": 1.04,
+    "grain": "subtle_editorial"
+  },
+  "motion": {
+    "behind_speaker_mask": "mediapipe_cpu",
+    "zoom_punch_scale": [1.08, 1.15],
+    "spring_easing": "cubic-bezier(0.22, 1, 0.36, 1)"
+  },
+  "palette": {
+    "bg": "#0C0E14",
+    "surface": "#F6F3EB",
+    "text": "#FFFFFF",
+    "accent": "#FF4F2B",
+    "accent_secondary": "#FACC15",
+    "editorial_gold": "#F5E27A",
+    "aura_cyan": "#60A5FA"
+  },
+  "typography": {
+    "display_bold": "Inter Tight Bold",
+    "editorial_serif": "Playfair Display Bold Italic",
+    "caption_sans": "Poppins Bold",
+    "mono_badge": "JetBrains Mono"
+  },
+  "pacing": {
+    "cut_cadence_sec": [1.8, 3.2],
+    "zoom_punch_scale": [1.08, 1.15],
+    "pattern_interrupt_every_sec": 3.5,
+    "silence_trim_db": -35
+  },
+  "audio": {
+    "target_lufs": -14.5,
+    "true_peak_dbtp": -1.5,
+    "music_duck_db": -17,
+    "sfx_density": "crisp_tactile_low_gain"
+  },
+  "archetypes": [
+    {
+      "id": "behind_depth",
+      "use_for": "Hook & high-impact talking-head emphasis",
+      "behind_head_words": "1-2 ALL-CAPS bold words (180-220px, high contrast or vermilion/mango)",
+      "foreground_caption": "Clean small 2-4 word sans at lower chest with 1 accent keyword",
+      "mask": "local CPU MediaPipe foreground cutout"
+    },
+    {
+      "id": "golden_hour_serif",
+      "use_for": "Luxury, founder authority, philosophy, lifestyle reels",
+      "behind_head_words": "Giant warm-gold Playfair Display serif (#F5E27A) behind forehead",
+      "foreground_caption": "Refined upright + italic serif pair over lower chest"
+    },
+    {
+      "id": "video_through_text_cutout",
+      "use_for": "0.6s-1.2s high-retention hook or chapter reset",
+      "visual": "Full-black matte with live footage playing inside giant bold typography (alpha matte / background-clip:text)"
+    },
+    {
+      "id": "mixed_weight_aura_swiss",
+      "use_for": "Minimalist creator, design, agency & Swiss aesthetic reels",
+      "visual": "3-word floating stack mixing ALL-CAPS accent color + bold white sans + italic serif word (zero background box)"
+    },
+    {
+      "id": "liquid_glass_pill",
+      "use_for": "Clean tech, productivity, calm explainer reels",
+      "visual": "Translucent frosted-glass horizontal bar (blur 18px, 1px specular white border) across lower chest"
+    },
+    {
+      "id": "editorial_paper_card",
+      "use_for": "Breakdown points, numbered lessons, comparisons, finance/business",
+      "visual": "Warm cream paper index card (NO. 01, hairline rules, serif text, 2-column split) popping cleanly across torso"
+    },
+    {
+      "id": "podcast_sticker_outline",
+      "use_for": "Podcast clips, energetic opinions, Desi/Hinglish high-energy hooks",
+      "visual": "6px crisp white sticker contour traced around speaker silhouette + behind-head slam + red eyebrow label"
+    },
+    {
+      "id": "spatial_orbit_and_big_figure",
+      "use_for": "Stats, real-estate, viral numbers, curved kinetic emphasis",
+      "visual": "Curved SVG orbital text arcing around head/shoulders OR giant glowing upper-corner stat figure (e.g. 1 Million)"
+    }
+  ]
+}
