@@ -38,12 +38,12 @@ Instead of scanning 40+ overlapping skills, every EditBro task maps cleanly to *
 ## Suite 5 — Voice, Hindi TTS, Sound & Broadcast Audio Suite
 - **Trigger:** Hindi/English voiceovers, voice auditions, sound design, music generation, speech ducking, LUFS mastering.
 - **Primary Built-In Engine:** `scripts/voice_engine.py` (`indic_parler -> indicf5 -> edge-tts -> offline`), `scripts/hindi_text_prep.py`, `scripts/music_bed.py`, `assets/sfx_cc0/` + `scripts/sfx_forge.py`, `scripts/beat_sync.py`, `scripts/audio_master.py` (`-17 dB` ducking, `-14.5 LUFS`, 4 WAV stems).
-- **Merged Companions:** `earshot` (zero-model procedural SFX), `librosa` (advanced beat/onset tracking).
+- **Merged Companions:** `earshot` (`Leonxlnx/earshot` MIT — 922 CPU-only procedural SFX, `https://leonxlnx.github.io/earshot-site/` interactive catalog, `real-sound` film audio suite & MCP server), `librosa` (advanced beat/onset tracking).
 
 ## Suite 6 — Multi-NLE Zero-Lock-In Delivery & Packaging Suite
 - **Trigger:** Editable project exports, aspect reframing, thumbnails, Behance case studies, WhatsApp delivery.
-- **Primary Built-In Engine:** `scripts/export_project.py` (AE `.jsx`, Premiere/Resolve XML, FCPXML, CapCut draft, `tweak.html`), `scripts/reframe_safe.py` (`--max-mb`), `scripts/thumbnail_studio.py`, `scripts/behance_export.py`.
-- **Merged Companions:** `video-shotcraft`, `davinci-resolve-skills`.
+- **Primary Built-In Engine:** `scripts/export_project.py` (AE `.jsx`, Premiere/Resolve XML, FCPXML, CapCut draft, `tweak.html`), `scripts/reframe_safe.py` (`--max-mb`), `scripts/thumbnail_gen.py`, `scripts/behance_builder.py`.
+- **Merged Companions:** `video-shotcraft` (`Vincentwei1021/video-shotcraft` — 124 shot recipe cards, 150 motion previews, Motion Workbench, `render-stills-fast.mjs`, beat sync & JianYing/CapCut export via `scripts/shotcraft_bridge.py`), `davinci-resolve-skills`.
 
 ---
 
