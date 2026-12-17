@@ -1,10 +1,12 @@
-# Workflow 02 — Talking-Head Video, Reels & Shorts (`/reel`, `/edit`)
+# Workflow 02 — Talking-Head Video, Reels & Shorts (`/reel`, `/edit`, `/viral-talking-head`)
 
-Turn raw camera/phone footage (with pauses, retakes, or dead air) into a crisp, retention-engineered edit.
+Turn raw camera/phone footage (with pauses, retakes, or dead air) into a crisp, retention-engineered viral edit powered by EditBro's **`Viral Talking Head EDITS`** living addon (`extensions/viral-talking-head-edits/ADDON.md` + `engines/viral_talking_head_engine.js`).
 
 ## Step 1: Preflight, Auto-Classify & Project Init
 1. Verify tools via `python scripts/doctor.py`.
-2. If the user gave raw footage with a short/vague prompt (e.g. *"isko next level edit kro"*), run `python scripts/auto_classify_footage.py "<raw_video>"` (zero LLM tokens) to auto-detect orientation, speech ratio, and cut cadence, defaulting vertical talking-head Reels to **`styles/moonshot-shortform-pro/`** (8 reverse-engineered short-form archetypes: behind-speaker depth, golden-hour serif, video-through-text cutout, mixed-weight aura/swiss, liquid-glass pill, editorial paper index card, podcast sticker outline, spatial orbit & big figure).
+2. If the user gave raw footage with a short/vague prompt (e.g. *"isko next level edit kro"* or *"viral talking head edit banao"*), run `python scripts/auto_classify_footage.py "<raw_video>"` (zero LLM tokens) and **default vertical talking-head Reels to `styles/viral-talking-head-edits/`** (`extensions/viral-talking-head-edits/ADDON.md` & `patterns.json` — 9 archetypes including the 5 `@creativeedits.mov` styles: `white-studio-kinetic`, `editorial-podcast-polarity`, `dark-cinema-monumental`, `outdoor-foley-depth`, `creator-sfx-ui-sprint`).
+   - **Strict Craft Laws**: Always craft a subtly tweaked **original variant** (never copy-paste). **Zero fake gradients, zero fake glow, zero flat Canva boxes, zero random decorative clutter.** Use `engines/viral_talking_head_engine.js` (`EASING.expoOut`, `EASING.springPop`, `velocityBlurPx`, `planSfxCues`) for smooth AE-grade motion and non-repeating CC0 SFX.
+   - If the user ALSO provides a reference video, run `scripts/analyze_reference.py --use-rea-video` on it and fuse its pacing/rhythm with `Viral Talking Head EDITS` craft laws.
 3. Scaffold project (`scripts/init_project.py`) and copy/reference raw footage in `raw/` (NEVER overwrite `raw/`).
 4. Load the selected `styles/<style_id>/style.json` (or prompt user with 3 best-matching presets if they didn't specify one). Optionally query `python scripts/reference_library.py --query "<reel topic or hook>" --category short-form-video-hooks --fetch` for fresh hook, B-roll, and cutaway pacing ideas (`modules/reference-and-prompt-libraries.md`) instead of repetitive stock edits.
 
@@ -64,6 +66,25 @@ python extensions/sam-villaz-animations/scripts/auto_animate.py "<project>/deliv
 - Output: `<project>/deliverables/final_animated.mp4` + `renders/sam_villaz/*_contact_sheet.jpg` (show it to the user).
 - Use `--subtitles on` (thin word-by-word Sam Villaz subtitles) instead **only** when EditBro captions were not burned in, and `--hinglish` for Roman Hinglish.
 - If the report says no animation is needed, deliver `final.mp4` unchanged.
+
+## Step 4c (Mandatory Self-Check QA Gate + Editable AE/Premiere Export)
+1. Always export the **exact layer-by-layer editable After Effects & Premiere Pro project bundle**:
+   ```bash
+   python scripts/export_project.py \
+     --timeline "<project>/work/timeline.json" \
+     --out-dir "<project>/deliverables/<Project>_EditBro_Project" \
+     --build-aep
+   ```
+2. Run the **Viral Talking Head Self-Checking QA Gate** against the user's script/timeline before delivering:
+   ```bash
+   python scripts/viral_talking_head_qa.py \
+     --video "<project>/deliverables/final.mp4" \
+     --timeline "<project>/work/timeline.json" \
+     --script "<project>/work/script.txt" \
+     --project-dir "<project>/deliverables/<Project>_EditBro_Project" \
+     --out-dir "<project>/renders/qa"
+   ```
+3. Visually inspect `<project>/renders/qa/qa_contact_sheet.jpg` and check `qa_report.json`. If `score < 85` or `blockers > 0`, automatically apply the recommended fixes and re-run until it passes cleanly.
 
 ## Step 5: Proactive Follow-Ups
 After delivering `<project>/deliverables/final.mp4`, offer:
