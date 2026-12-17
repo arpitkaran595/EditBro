@@ -108,23 +108,32 @@ def choreograph_video(
                 break
             t = frame_idx / src_fps
 
-            # Find active beat
-            active = beats[0]
-            for b in beats:
+            # Find active beat + previous beat for smooth expoOut camera interpolation (no abrupt 1-frame crop jumps)
+            active_idx = 0
+            for bi, b in enumerate(beats):
                 if float(b["in_sec"]) <= t <= float(b["out_sec"]) + 0.05:
-                    active = b
+                    active_idx = bi
                     break
+            active = beats[active_idx]
+            prev_beat = beats[active_idx - 1] if active_idx > 0 else active
 
             t0 = float(active["in_sec"])
             t1 = max(t0 + 0.2, float(active["out_sec"]))
             local_u = max(0.0, min(1.0, (t - t0) / (t1 - t0)))
 
-            base_sc = float(active.get("scale", 1.02))
-            drift_sc = float(active.get("drift", 0.035))
-            sc = base_sc + drift_sc * local_u
-
-            cx = float(active.get("cx", 0.50))
-            cy = float(active.get("cy", 0.38))
+            target_sc = float(active.get("scale", 1.02)) + float(active.get("drift", 0.035)) * local_u
+            prev_end_sc = float(prev_beat.get("scale", 1.02)) + float(prev_beat.get("drift", 0.035))
+            # Smooth 260ms AE expoOut ease between beats (unless explicit hard_cut=True)
+            ease_dur = 0.0 if active.get("hard_cut") else 0.26
+            if active_idx > 0 and ease_dur > 0 and (t - t0) < ease_dur:
+                eu = 1.0 - (2.0 ** (-10.0 * ((t - t0) / ease_dur)))
+                sc = prev_end_sc + (target_sc - prev_end_sc) * eu
+                cx = float(prev_beat.get("cx", 0.50)) + (float(active.get("cx", 0.50)) - float(prev_beat.get("cx", 0.50))) * eu
+                cy = float(prev_beat.get("cy", 0.38)) + (float(active.get("cy", 0.38)) - float(prev_beat.get("cy", 0.38))) * eu
+            else:
+                sc = target_sc
+                cx = float(active.get("cx", 0.50))
+                cy = float(active.get("cy", 0.38))
 
             # Subtle organic handheld lens breathing
             hx = handheld_px * (0.65 * math.sin(t * 1.15) + 0.35 * math.cos(t * 2.41))

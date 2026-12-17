@@ -413,6 +413,180 @@ export function planSfxCues(events) {
     });
 }
 
+/**
+ * 8. Moonshot Boldface — Rotoscope Color-Wall Swap + Giant Scrolling Outline Marquee
+ * Placed BEHIND foreground subject matte to replace a plain wall with high-energy editorial color.
+ */
+export function renderRotoscopeColorWallMarquee(ctx, t, cfg) {
+  const {
+    word = "DISCIPLINE",
+    startT = 0,
+    endT = 3.5,
+    bgColor = "#D9381E",
+    width = 1080,
+    height = 1920,
+    fontFamily = "'Inter Tight', sans-serif",
+  } = cfg;
+
+  if (t < startT || t > endT) return;
+  const lt = t - startT;
+  const dur = Math.max(0.4, endT - startT);
+  const enterU = EASING.expoOut(lt / 0.24);
+  const exitU = t > endT - 0.22 ? EASING.expoOut((endT - t) / 0.22) : 1;
+
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, Math.min(1, enterU * exitU));
+  ctx.fillStyle = bgColor;
+  ctx.fillRect(0, 0, width, height);
+
+  const text = `${word.toUpperCase()}   `;
+  // Row 1 (top solid white kinetic marquee)
+  ctx.font = `900 124px ${fontFamily}`;
+  ctx.fillStyle = "#FFFFFF";
+  ctx.textBaseline = "middle";
+  const w1 = ctx.measureText(text).width;
+  const off1 = -((lt * 210) % w1);
+  for (let x = off1 - w1; x < width + w1; x += w1) {
+    ctx.fillText(text, x, 130);
+  }
+
+  // Row 2 (hollow thin outline marquee moving opposite direction)
+  ctx.font = `900 132px ${fontFamily}`;
+  ctx.strokeStyle = "rgba(255,255,255,0.68)";
+  ctx.lineWidth = 2.5;
+  const w2 = ctx.measureText(text).width;
+  const off2 = (lt * 165) % w2;
+  for (let x = off2 - w2; x < width + w2; x += w2) {
+    ctx.strokeText(text, x, 275);
+  }
+
+  // Row 3 (monumental hollow outline marquee behind torso)
+  ctx.font = `900 340px ${fontFamily}`;
+  ctx.strokeStyle = "rgba(255,255,255,0.38)";
+  ctx.lineWidth = 3.5;
+  const w3 = ctx.measureText(text).width;
+  const off3 = -((lt * 130) % w3);
+  for (let x = off3 - w3; x < width + w3; x += w3) {
+    ctx.strokeText(text, x, 640);
+  }
+  ctx.restore();
+}
+
+/**
+ * 9. Moonshot Blue Muse — 3-Tier Editorial Mixed-Font Stacked Captions
+ * Line 1: Accent Bold Caps | Line 2: Crisp White Bold Caps | Line 3: Playfair Italic Lowercase
+ */
+export function renderBlueMuseThreeTierCaption(ctx, t, cfg) {
+  const {
+    tier1 = "CREATE",
+    tier2 = "CLARITY",
+    tier3 = "first",
+    t1Start = 0,
+    t2Start = 0.28,
+    t3Start = 0.56,
+    endT = 2.2,
+    x = 540,
+    y = 1420,
+    accent = "#5EB8FF",
+    sansFamily = "'Inter Tight', sans-serif",
+    serifFamily = "'Playfair Display', Georgia, serif",
+  } = cfg;
+
+  if (t < t1Start || t > endT) return;
+  const exitFade = t > endT - 0.16 ? Math.max(0, (endT - t) / 0.16) : 1;
+
+  const drawTier = (txt, start, dy, font, col, ox) => {
+    if (!txt || t < start) return;
+    const lt = t - start;
+    const u = EASING.expoOut(lt / 0.22);
+    const blur = velocityBlurPx(lt, 0.2, 8);
+    ctx.save();
+    ctx.globalAlpha = exitFade * Math.min(1, u * 1.4);
+    ctx.translate(x + ox, y + dy + (1 - u) * 24);
+    if (blur > 0.6) ctx.filter = `blur(${blur.toFixed(1)}px)`;
+    ctx.font = font;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.shadowColor = "rgba(0,0,0,0.65)";
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 4;
+    ctx.fillStyle = col;
+    ctx.fillText(txt, 0, 0);
+    ctx.restore();
+  };
+
+  drawTier(tier1.toUpperCase(), t1Start, -58, `900 58px ${sansFamily}`, accent, -28);
+  drawTier(tier2.toUpperCase(), t2Start, 0, `900 62px ${sansFamily}`, "#FFFFFF", 0);
+  drawTier(tier3, t3Start, 58, `italic 700 72px ${serifFamily}`, "#FFFFFF", 24);
+}
+
+/**
+ * 10. Moonshot Agent Story — Giant Hollow-Stroke Outline Figure Spanning Frame
+ * Ideal for spoken prices, percentages, or timelines ($600,000 / 3 WEEKS / 97%).
+ */
+export function renderHollowOutlineGiantFigure(ctx, t, cfg) {
+  const {
+    text = "$600,000",
+    startT = 0,
+    endT = 2.2,
+    x = 540,
+    y = 1040,
+    strokeColor = "#F5E97E",
+    fontSize = 196,
+    fontFamily = "'Inter Tight', sans-serif",
+  } = cfg;
+
+  if (t < startT || t > endT) return;
+  const lt = t - startT;
+  const u = EASING.expoOut(lt / 0.26);
+  const blur = velocityBlurPx(lt, 0.24, 12);
+  const exitFade = t > endT - 0.16 ? Math.max(0, (endT - t) / 0.16) : 1;
+
+  ctx.save();
+  ctx.globalAlpha = exitFade * Math.min(1, u * 1.3);
+  ctx.translate(x + (1 - u) * 140, y);
+  if (blur > 0.6) ctx.filter = `blur(${blur.toFixed(1)}px)`;
+  ctx.font = `italic 900 ${fontSize}px ${fontFamily}`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.lineWidth = 3.5;
+  ctx.strokeStyle = strokeColor;
+  ctx.strokeText(text, 0, 0);
+  ctx.restore();
+}
+
+/**
+ * 11. Moonshot Blackboard — Crisp Concentric Editorial Rings Behind Rotoscoped Speaker
+ */
+export function renderConcentricEditorialRings(ctx, t, cfg) {
+  const {
+    startT = 0,
+    endT = 3.0,
+    cx = 540,
+    cy = 480,
+    strokeColor = "rgba(255,255,255,0.78)",
+    radii = [240, 355, 470],
+  } = cfg;
+
+  if (t < startT || t > endT) return;
+  const lt = t - startT;
+  const exitFade = t > endT - 0.18 ? Math.max(0, (endT - t) / 0.18) : 1;
+
+  ctx.save();
+  ctx.strokeStyle = strokeColor;
+  ctx.lineWidth = 3;
+  radii.forEach((r, i) => {
+    const rlt = lt - i * 0.08;
+    if (rlt <= 0) return;
+    const u = EASING.expoOut(rlt / 0.34);
+    ctx.globalAlpha = exitFade * (0.9 - i * 0.18) * u;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * (0.82 + 0.18 * u), 0, Math.PI * 2);
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
