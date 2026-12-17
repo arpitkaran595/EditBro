@@ -1,51 +1,68 @@
-# EditBro Addon — Viral Talking Head EDITS
+# EditBro Addon — Viral Talking Head EDITS (v2.0)
 
 > **Addon ID:** `viral-talking-head-edits`
 > **Parent Skill:** `editbro`
-> **Status:** Living Addon — continuously expanded as new viral reference edits are reverse-engineered.
+> **Category:** Talking Head Edits (Instagram Reels / YouTube Shorts / TikTok)
+> **Curated Reference Benchmark Profile:** `https://www.instagram.com/creativeedits.mov/` (37-video forensic frame-by-frame analysis)
+> **Core Engine:** `engines/viral_talking_head_engine.js`
+> **Self-Checking QA Gate:** `scripts/viral_talking_head_qa.py`
 
 ## Core Purpose
-Upgrade EditBro's talking-head editing capability to agency-grade viral Instagram Reels / Shorts quality — grounded in forensic frame-by-frame analysis of real high-retention edits, while **always producing original, subtly tweaked variants** (never copy-pasted templates).
+Deliver agency-grade viral talking-head edits out of the box inside **EditBro** — combining smooth After-Effects-grade animation physics, rotoscoped behind-subject typography, clean editorial polarity cutaways, tactile non-repeating SFX, an automated **script-vs-video self-checking QA loop**, and **mandatory layer-by-layer editable After Effects & Premiere Pro project files**.
 
 ---
 
-## Non-Negotiable Craft & Anti-Slop Laws
-1. **Original Variants Only**: Extract pacing, camera physics, typographic hierarchy, and sound rhythm from references — then subtly adapt framing, palette, typography, and motion to fit the speaker and brand. Never clone specific reference gimmicks verbatim.
-2. **Zero Fake / Cheap Visual Clutter**:
-   - **NO** fake gradients or muddy multi-color neon washes.
+## Activation (Zero-Command + Hybrid Reference Mode)
+- **Standalone Mode (Raw talking-head clip only):** Automatically activates whenever the user asks for a clean/viral talking-head edit, Reels edit, or invokes `/viral-talking-head`. Picks the optimal archetype from `patterns.json` based on the speaker's lighting, framing, and script tone.
+- **Hybrid Mode (Raw clip + User's own reference video):** Runs `scripts/analyze_reference.py --use-rea-video` on the user's reference, fuses its pacing/rhythm with `Viral Talking Head EDITS` craft laws (always crafting a clean, subtly tweaked **original variant** — never copy-pasting).
+
+---
+
+## Exact Animation Physics & Smoothness Spec (`engines/viral_talking_head_engine.js`)
+1. **Snappy AE Speed-Graph Easing (`EASING.expoOut`)**: `1 - 2^(-10t)` (≈ `cubic-bezier(0.16, 1, 0.3, 1)` — 0% in / 85% outgoing influence). Elements snap in within `180–260ms` and settle silk-smoothly. Never linear.
+2. **Tactile Card/Pill Spring Pop (`EASING.springPop`)**: Subtle `4.5%` overshoot settling in `220–240ms` for floating UI pills, photo fans, and metric cards.
+3. **Velocity-Coupled Motion Blur (`velocityBlurPx`)**: 2–3 frame directional blur proportional to `dx/dt` during fast entrances and camera punches; drops cleanly to `0px` on settle.
+4. **Zero Fake / Cheap Visual Clutter**:
+   - **NO** fake gradients or muddy neon washes.
    - **NO** fake/overblown glow around random UI or text.
-   - **NO** random decorative stickers, badges, floating icons, or flat Canva/HTML boxes.
-   - Every visual layer must have optical justification (real lighting, real depth/rotoscoping, clean editorial typography, subtle film texture).
-3. **Real Camera Dynamics & Optical Motion**:
-   - Razor-tight dead-air jump-cutting.
-   - Natural multi-angle reframing (`1.00× ↔ 1.28×` punch-ins on emphasis phrases) + subtle handheld micro-float.
-   - Real optical motion blur (directional / 5-tap radial zoom blur) on fast transitions and camera hits.
-   - Speed-ramped B-roll cuts matched to spoken cadence.
-4. **Frame-Locked Kinetic Typography**:
-   - Lock every spoken word to exact Whisper timestamps.
-   - Crisp setup-vs-hero typographic contrast (size, weight, or italic serif accent) with clean velocity entry — never whole-paragraph static blocks.
-   - Use neural rotoscoping (`subject_matte.mp4` / `silueta.onnx`) when placing monumental typography or 3D/graphic elements physically behind the speaker.
-5. **Disciplined Sound Design**:
-   - Either **Zero-BGM + hyper-tactile foley** (clicks, mechanical snaps, subtle air whooshes) OR **minimal deep atmospheric underscore with real sidechain ducking (`-5 dB` to `-15 dB`) and dramatic dead-silence drops** on key punchlines.
-   - **NEVER** use cheesy, repetitive stock synth loops.
-   - Master cleanly to `-12.8` to `-14.5 LUFS`, `-0.8` to `-1.5 dBTP`.
-6. **Mandatory Layer-by-Layer Editable AE & Premiere Project Delivery**:
-   - Every edit produced under `Viral Talking Head EDITS` MUST ship with a self-contained, exact layer-by-layer editable project bundle via EditBro's `/export-project` pipeline (`scripts/export_project.py --build-aep`):
-     - **Adobe After Effects**: Native `.aep` + `After_Effects_Builder.jsx` with separate editable footage cuts, camera/transform nulls, native editable Text Layers, adjustment layers, rotoscope Luma Track Mattes (`FG_Subject_Cutout` + `MATTE_Subject_Luma`), and separated audio/SFX tracks.
-     - **Adobe Premiere Pro / DaVinci Resolve**: Linked multi-track `Premiere_DaVinci_Timeline.xml` (`V1` Cuts, `V2` B-Roll/Depth, `V3` Graphics/Text, `A1` Dialogue, `A2` SFX, `A3` Music).
+   - **NO** flat Canva boxes or random decorative stickers.
+   - Every element uses clean solid inks, hairline borders (`1–1.5px`), realistic soft drop shadows, or true neural rotoscoping depth (`subject_matte.mp4` / `silueta.onnx`).
 
 ---
 
-## Sub-Archetypes Mined So Far (See `patterns.json`)
-1. **`raw-foley-authority`** — Zero BGM, razor jump-cuts, hyper-tactile mechanical foley, clean minimal contrasty typography.
-2. **`velocity-tech-cut`** — High-velocity optical blur transitions, crisp word-by-word pops, ultra-clean native UI inserts, tight whoosh/snap audio hits.
-3. **`editorial-moody-luxe`** — Warm editorial color grade, deep minimal sub-bass underscore with real sidechain ducking + dead-silence punchline drops, refined serif/sans hierarchy, subtle rotoscoped depth.
-4. **`high-contrast-dark-head`** — Zero BGM, dark studio contrast, center-locked high-legibility kinetic emphasis captions, punch-in reframing on hooks.
+## The 9 Talking-Head Archetypes (`patterns.json`)
+### Baseline 4
+1. **`raw-foley-authority`** — Zero BGM, razor dead-air cuts, hyper-tactile mechanical foley, crisp minimal typography.
+2. **`velocity-tech-cut`** — Velocity-blur transitions, bold kinetic pops, clean native UI inserts, punchy whoosh/snap hits.
+3. **`editorial-moody-luxe`** — Warm editorial grade, deep minimal sidechain-ducked underscore + dead-silence punchline drops, serif/sans hierarchy.
+4. **`high-contrast-dark-head`** — Zero BGM, dark studio contrast, center-locked emphasis captions, punch-in reframing.
+
+### Mined from `@creativeedits.mov` (37-Video Forensic Batch)
+5. **`white-studio-kinetic`** — Bright off-white canvas (`#F7F7F8`), rotoscoped speaker in front of letter-staggered kinetic display type (`renderBehindSubjectType`), crisp dark setup micro-captions, floating native dark profile/DM cards, animated odometer counters (`renderOdometerMetricCard`), and cascading Reels card fan (`renderCascadingCardFan`).
+6. **`editorial-podcast-polarity`** — Alternates warm podcast live-action with crisp off-white paper `#F7F6F2` serif cutaways (`renderEditorialPolarityCutaway` with progressive word dimming/highlighting), huge behind-head titles with solid underline accents, 3-panel archival frames with L-corner brackets, and vertical marquee walls.
+7. **`dark-cinema-monumental`** — Dark studio talking head with giant bold display words physically behind the rotoscoped speaker and B-roll objects, crisp white horizontal wipe-bar transitions (`renderWhiteBarWipe`), and vector-bracketed 3-node horizontal steppers (`renderBracketedStepper`) synced word-by-word.
+8. **`outdoor-foley-depth`** — Zero BGM, rapid-fire pitched bubble pops / shutter ticks / sub-thumps, walking speaker rotoscoped in front of monumental behind-head typography, plus a cascading diagonal tilted photo-card fan (`renderCascadingCardFan`) + clean white checklist toast cards.
+9. **`creator-sfx-ui-sprint`** — High-retention talking head driven by the **14-SFX Grammar** (`woosh`, `anime shine`, `bubble`, `camera shutter`, `ui 1/2/3`, `hard flash`, `click`, `counting`, `riser`, `impacts`, `glass break`, `data`) mapped via `planSfxCues()` to EditBro's non-repeating CC0 kit (`assets/sfx_cc0/`), paired with odometer metric cards, ranked `01/02/03` rows, and interactive DM CTA pills.
 
 ---
 
-## Living Update Workflow
-When new viral talking-head references are analyzed:
-1. Run forensic breakdown (`rea-video` + isolated stems + 30fps frame-by-frame inspection).
-2. Add the newly distilled sub-archetype (abstract craft rules only — zero copyrighted footage/assets) to `extensions/viral-talking-head-edits/patterns.json` & `ADDON.md` and refine `styles/viral-talking-head-edits/style.json`.
-3. Validate with an original-variant demo render + full `/export-project` editable AE & Premiere Pro project bundle.
+## Mandatory Self-Checking Script-vs-Video QA Loop (`scripts/viral_talking_head_qa.py`)
+Before delivering ANY finished talking-head video to the user, EditBro MUST run:
+```bash
+python scripts/viral_talking_head_qa.py \
+  --video "<project>/deliverables/final.mp4" \
+  --timeline "<project>/work/timeline.json" \
+  --script "<project>/work/script.txt" \
+  --project-dir "<project>/deliverables/<Project>_EditBro_Project" \
+  --out-dir "<project>/renders/qa"
+```
+- Inspects **script coverage (`>= 75%`)**, **0–2.5s hook motion**, **max static hold (`<= 4.2s`)**, **anti-slop oversaturation check**, **loudness (`-12.8` to `-14.5 LUFS`, `<= -0.8 dBTP`)**, **dead-air gaps (`<= 2` over 650ms)**, **SFX transient density**, and **editable AE + Premiere project bundle presence**.
+- Generates a 20-frame `qa_contact_sheet.jpg` + `qa_report.json`.
+- **Gate Rule**: If `score < 85` or `blockers > 0`, EditBro MUST automatically apply the listed fixes and re-verify before presenting the final video to the user.
+
+---
+
+## Mandatory Layer-by-Layer Editable AE & Premiere Project Delivery
+Always run EditBro's `/export-project` pipeline (`python scripts/export_project.py --timeline ... --out-dir ... --build-aep`) so every finished talking-head edit ships with:
+- **Adobe After Effects**: Native `.aep` + `After_Effects_Builder.jsx` (separate editable footage cuts, transform nulls, native editable Text Layers, adjustment layers, rotoscope Luma Track Mattes, and separated SFX/audio tracks).
+- **Adobe Premiere Pro / DaVinci Resolve**: Linked multi-track `Premiere_DaVinci_Timeline.xml` (`V1–V3`, `A1–A3`).

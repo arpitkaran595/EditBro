@@ -2,8 +2,43 @@
   "addon_id": "viral-talking-head-edits",
   "display_name": "Viral Talking Head EDITS",
   "parent_skill": "editbro",
-  "version": "1.0.0",
-  "last_updated": "2026-12-15",
+  "category": "talking_head_edit",
+  "version": "2.0.0",
+  "last_updated": "2026-12-17",
+  "reference_profiles": [
+    {
+      "handle": "@creativeedits.mov",
+      "url": "https://www.instagram.com/creativeedits.mov/",
+      "videos_analyzed": 37,
+      "focus": "Clean high-retention talking-head motion graphics, rotoscoped behind-head typography, editorial light/dark polarity cutaways, tactile 14-SFX grammar, and AE speed-graph smoothness."
+    }
+  ],
+  "engine_module": "engines/viral_talking_head_engine.js",
+  "qa_gate_script": "scripts/viral_talking_head_qa.py",
+  "animation_physics": {
+    "primary_ease": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "spring_pop": "cubic-bezier(0.34, 1.42, 0.64, 1)",
+    "enter_duration_ms": [180, 260],
+    "letter_stagger_ms": 28,
+    "velocity_blur_max_px": 14,
+    "fps_targets": [24, 30, 60]
+  },
+  "sfx_grammar_14": [
+    "woosh",
+    "anime_shine",
+    "bubble",
+    "camera_shutter",
+    "ui_1",
+    "hard_flash",
+    "click",
+    "counting",
+    "riser",
+    "impacts",
+    "ui_2",
+    "glass_break",
+    "data",
+    "ui_3"
+  ],
   "guardrails": {
     "no_exact_copying": true,
     "no_fake_gradients": true,
@@ -11,85 +46,77 @@
     "no_random_clutter": true,
     "no_flat_canva_boxes": true,
     "no_cheesy_stock_bgm": true,
+    "require_script_qa_pass_score": 85,
     "require_editable_ae_and_premiere_project": true
   },
   "archetypes": [
     {
       "id": "raw-foley-authority",
       "bgm_mode": "none",
-      "camera": {
-        "reframe_scale_range": [1.0, 1.22],
-        "dead_air_cut": "aggressive",
-        "handheld_float": "subtle"
-      },
-      "typography": {
-        "style": "crisp_editorial_clean",
-        "word_lock": "whisper_exact",
-        "decorations": "none"
-      },
-      "audio": {
-        "foley_density": "high_tactile",
-        "sfx_types": ["click_crisp", "snap_transition", "whoosh_short"],
-        "target_lufs": -13.5
-      }
+      "camera": { "reframe_scale_range": [1.0, 1.22], "dead_air_cut": "aggressive", "handheld_float": "subtle" },
+      "typography": { "style": "crisp_editorial_clean", "word_lock": "whisper_exact", "decorations": "none" },
+      "audio": { "foley_density": "high_tactile", "sfx_types": ["click_crisp", "swipe_clean", "whoosh_air"], "target_lufs": -13.5 }
     },
     {
       "id": "velocity-tech-cut",
       "bgm_mode": "minimal_or_none",
-      "camera": {
-        "reframe_scale_range": [1.0, 1.28],
-        "transition_fx": ["optical_directional_blur", "radial_zoom_slam"],
-        "speed_ramp_broll": true
-      },
-      "typography": {
-        "style": "bold_sans_velocity_pop",
-        "word_lock": "whisper_exact",
-        "decorations": "none"
-      },
-      "audio": {
-        "foley_density": "punchy_sync",
-        "sfx_types": ["whoosh_fast", "impact_soft", "tick_ui"],
-        "target_lufs": -13.0
-      }
+      "camera": { "reframe_scale_range": [1.0, 1.28], "transition_fx": ["optical_directional_blur", "radial_zoom_slam"], "speed_ramp_broll": true },
+      "typography": { "style": "bold_sans_velocity_pop", "word_lock": "whisper_exact", "decorations": "none" },
+      "audio": { "foley_density": "punchy_sync", "sfx_types": ["whoosh_chop", "impact_soft", "tick_ui"], "target_lufs": -13.0 }
     },
     {
       "id": "editorial-moody-luxe",
       "bgm_mode": "minimal_dark_underscore_sidechain_ducked",
-      "camera": {
-        "reframe_scale_range": [1.0, 1.25],
-        "handheld_float": "organic",
-        "depth_layering": "neural_rotoscope_behind_subject"
-      },
-      "typography": {
-        "style": "serif_sans_asymmetric_editorial",
-        "word_lock": "whisper_exact",
-        "decorations": "none"
-      },
-      "audio": {
-        "sidechain_duck_db": -5.5,
-        "silence_drops_on_punchlines": true,
-        "sfx_types": ["impact_cine", "whoosh_cinematic", "click_soft"],
-        "target_lufs": -12.8
-      }
+      "camera": { "reframe_scale_range": [1.0, 1.25], "handheld_float": "organic", "depth_layering": "neural_rotoscope_behind_subject" },
+      "typography": { "style": "serif_sans_asymmetric_editorial", "word_lock": "whisper_exact", "decorations": "none" },
+      "audio": { "sidechain_duck_db": -5.5, "silence_drops_on_punchlines": true, "sfx_types": ["impact_cine", "whoosh_organic", "click_classic"], "target_lufs": -12.8 }
     },
     {
       "id": "high-contrast-dark-head",
       "bgm_mode": "none",
-      "camera": {
-        "reframe_scale_range": [1.0, 1.24],
-        "dead_air_cut": "tight",
-        "punch_in_on_emphasis": true
-      },
-      "typography": {
-        "style": "high_legibility_center_kinetic",
-        "word_lock": "whisper_exact",
-        "decorations": "none"
-      },
-      "audio": {
-        "foley_density": "selective_emphasis",
-        "sfx_types": ["pop_soft", "whoosh_short", "click_crisp"],
-        "target_lufs": -13.5
-      }
+      "camera": { "reframe_scale_range": [1.0, 1.24], "dead_air_cut": "tight", "punch_in_on_emphasis": true },
+      "typography": { "style": "high_legibility_center_kinetic", "word_lock": "whisper_exact", "decorations": "none" },
+      "audio": { "foley_density": "selective_emphasis", "sfx_types": ["pop_soft", "whoosh_air", "click_classic"], "target_lufs": -13.5 }
+    },
+    {
+      "id": "white-studio-kinetic",
+      "bgm_mode": "clean_minimal_groove_ducked",
+      "camera": { "reframe_scale_range": [1.0, 1.18], "depth_layering": "rotoscope_behind_speaker_and_chair" },
+      "typography": { "style": "letter_stagger_behind_head_plus_micro_setup", "word_lock": "whisper_exact", "canvas": "#F7F7F8" },
+      "components": ["renderBehindSubjectType", "renderCascadingCardFan", "renderOdometerMetricCard"],
+      "audio": { "foley_density": "high_tactile_ui", "sfx_types": ["pop_drop1", "whoosh_air", "click_classic", "tick_crisp"], "target_lufs": -13.0 }
+    },
+    {
+      "id": "editorial-podcast-polarity",
+      "bgm_mode": "subtle_rhythmic_underscore_ducked",
+      "camera": { "reframe_scale_range": [1.0, 1.2], "polarity_cutaways": true, "depth_layering": "rotoscope_behind_head_titles" },
+      "typography": { "style": "playfair_italic_paper_cutaway_plus_bold_behind_head", "word_lock": "whisper_exact", "canvas_cutaway": "#F7F6F2" },
+      "components": ["renderEditorialPolarityCutaway", "renderBehindSubjectType", "renderWhiteBarWipe"],
+      "audio": { "foley_density": "editorial_crisp", "sfx_types": ["swipe_clean", "tick_soft", "whoosh_organic"], "target_lufs": -13.5 }
+    },
+    {
+      "id": "dark-cinema-monumental",
+      "bgm_mode": "cinematic_pulse_ducked",
+      "camera": { "reframe_scale_range": [1.0, 1.24], "depth_layering": "rotoscope_behind_speaker_and_broll" },
+      "typography": { "style": "monumental_caps_behind_subject_plus_white_setup", "word_lock": "whisper_exact" },
+      "components": ["renderBehindSubjectType", "renderWhiteBarWipe", "renderBracketedStepper"],
+      "audio": { "foley_density": "cinematic_hits", "sfx_types": ["impact_cine", "swipe_clean", "select_1", "riser_short"], "target_lufs": -13.0 }
+    },
+    {
+      "id": "outdoor-foley-depth",
+      "bgm_mode": "none",
+      "camera": { "reframe_scale_range": [1.0, 1.15], "depth_layering": "rotoscope_walking_speaker" },
+      "typography": { "style": "monumental_behind_head_plus_clean_setup", "word_lock": "whisper_exact" },
+      "components": ["renderBehindSubjectType", "renderCascadingCardFan"],
+      "audio": { "foley_density": "rapid_pitched_pops", "sfx_types": ["pop_drop1", "pop_drop2", "pop_drop3", "impact_soft"], "target_lufs": -13.5 }
+    },
+    {
+      "id": "creator-sfx-ui-sprint",
+      "bgm_mode": "modern_hiphop_or_minimal_ducked",
+      "camera": { "reframe_scale_range": [1.0, 1.26], "dead_air_cut": "aggressive", "punch_in_on_emphasis": true },
+      "typography": { "style": "bold_impact_kinetic_plus_native_dark_ui_cards", "word_lock": "whisper_exact" },
+      "components": ["renderOdometerMetricCard", "renderBracketedStepper", "renderCascadingCardFan"],
+      "audio": { "foley_density": "14_sfx_grammar_dense", "sfx_types": ["whoosh_air", "pop_in", "click_classic", "tick_crisp", "impact_soft", "riser_short"], "target_lufs": -13.0 }
     }
   ]
 }

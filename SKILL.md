@@ -8,7 +8,7 @@ description: >
   or underspecified prompts like "isko motion me edit kro", "add behind-head
   text", "3D product video banao", "cut boring parts", or "fix audio") without
   requiring any slash commands—while also supporting /watch, /edit, /reel,
-  /effects, /doc, /script, /broll, /clone-style, /brand, /captions, /reframe,
+  /viral-talking-head, /effects, /doc, /script, /broll, /clone-style, /brand, /captions, /reframe,
   /sound, /thumbnail, /brag, /behance, /export-project, /rea-video, /3d-short,
   /music-video, /whatsapp, /doctor, and /update.
 author: "Arpit Ak (https://arpitkaran595.github.io/arpit-portfolio/)"
@@ -95,7 +95,7 @@ Load **only** the workflow and module files needed for the user's current intent
 | Watch & dissect any video (`/watch`) — scene frames, 0–10s hook, pacing, transcript | `workflows/04-clone-style.md` | `scripts/watch_video.py` |
 | Search live prompt & reference libraries (`promptmotion.org`, `refs.video`, `createmotion.io`, `youmind.com`, `motionvid.ai`) | `modules/reference-and-prompt-libraries.md` | `scripts/reference_library.py` |
 | Build or import brand design system (`/brand`) | `workflows/01-brand-system.md` | `scripts/init_project.py` |
-| Edit talking-head video, Reel, Short (`/reel`, `/edit`) | `workflows/02-talking-head-reel.md` | `scripts/silence_cut.py`, `scripts/transcribe.py`, `scripts/subject_matte.py`, `scripts/edit_pipeline.py`, `scripts/storyboard_studio.py` |
+| Edit talking-head video, Reel, Short (`/reel`, `/edit`, `/viral-talking-head`) — standalone OR fused with user's reference video | `workflows/02-talking-head-reel.md`, `extensions/viral-talking-head-edits/ADDON.md` | `scripts/silence_cut.py`, `scripts/transcribe.py`, `scripts/subject_matte.py`, `engines/viral_talking_head_engine.js`, `scripts/edit_pipeline.py`, `scripts/viral_talking_head_qa.py`, `scripts/export_project.py` |
 | Script-to-video, 60fps UI motion graphics, 12 parametric components, line-art ink walkers & free TTS (`/script`, `/broll`) | `workflows/03-script-to-video.md` | `scripts/tts_free.py`, `scripts/stock_media.py`, `scripts/motion_render.py`, `scripts/frame_render.mjs`, `engines/motion_components.js`, `engines/line_art_bridge.js` |
 | Clone style or 7-layer reverse-engineer (`/clone-style`, `/rea-video`) -> `VIDEO.md` | `workflows/04-clone-style.md` | `scripts/analyze_reference.py` (`--use-rea-video`) |
 | Three.js 3D motion scenes, procedural 3D, music video beat/lyric cut planner (`/3d-short`, `/music-video`) | `workflows/12-music-video-and-3d-shorts.md` | `engines/three_studio.js`, `scripts/music_video_prep.py` |
@@ -173,4 +173,4 @@ EditBro works seamlessly alongside any external skill the user installs later (s
 
 ### Built-In Living Addons (`extensions/`)
 - **`sam-villaz-animations`** (`extensions/sam-villaz-animations/SKILL.md`): The six free Banco Sam Villaz animations (original HTML templates + `render.mjs`/`componer.mjs`/`transcribir.py`) wired into an automatic transcript → semantic selection → timeline → render → composite pipeline (`scripts/auto_animate.py`). English, Hindi & Hinglish; negation/hypothetical-aware; never invents numbers, tools or list items.
-- **`Viral Talking Head EDITS`** (`extensions/viral-talking-head-edits/ADDON.md` + `patterns.json` + `styles/viral-talking-head-edits/`): Continuously updated viral Instagram/Reels talking-head editing suite mined from real high-retention references. Enforces original variants (no copy-paste), zero fake gradients/glows/clutter, and mandatory layer-by-layer editable After Effects (`.aep`/`.jsx`) & Premiere Pro (`.xml`) project delivery via `/export-project`.
+- **`Viral Talking Head EDITS`** (`extensions/viral-talking-head-edits/ADDON.md` + `patterns.json` + `styles/viral-talking-head-edits/` + `engines/viral_talking_head_engine.js` + `scripts/viral_talking_head_qa.py`): Continuously updated viral Instagram/Reels talking-head editing suite mined from real high-retention references (including 37-video `@creativeedits.mov` forensic analysis). Activates automatically for talking-head edits (standalone or hybrid with user reference), enforces original variants, zero fake gradients/glows/clutter, self-checks script-vs-video perfection (`score >= 85`), and delivers layer-by-layer editable After Effects (`.aep`/`.jsx`) & Premiere Pro (`.xml`) projects via `/export-project`.
