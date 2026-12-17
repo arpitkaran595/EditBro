@@ -63,6 +63,16 @@ STOPWORDS = {
 }
 
 
+def _resolve_fonts_dir() -> Path:
+    """Return ~/.editbro/fonts if populated, else bundled repo assets/fonts for zero-setup offline rendering."""
+    bundled = REPO_ROOT / "assets" / "fonts"
+    if (USER_FONTS_DIR / "InterTight-Bold.ttf").exists():
+        return USER_FONTS_DIR
+    if (bundled / "InterTight-Bold.ttf").exists():
+        return bundled
+    return USER_FONTS_DIR
+
+
 def ensure_studio_runtime() -> None:
     """Auto-bootstrap studio fonts, MediaPipe selfie model, and Playwright motion runtime on fresh machines."""
     ensure_selfie_model()
@@ -70,7 +80,8 @@ def ensure_studio_runtime() -> None:
         (USER_HOME / "motion-runtime" / "node_modules" / "playwright-core" / "index.mjs").exists()
         or (REPO_ROOT / "node_modules" / "playwright-core" / "index.mjs").exists()
     )
-    fonts_ok = (USER_FONTS_DIR / "InterTight-Bold.ttf").exists() and (USER_FONTS_DIR / "PlayfairDisplay-BoldItalic.ttf").exists()
+    fdir = _resolve_fonts_dir()
+    fonts_ok = (fdir / "InterTight-Bold.ttf").exists() and (fdir / "PlayfairDisplay-BoldItalic.ttf").exists()
     if not pw_ok or not fonts_ok:
         py = str(get_venv_python() or sys.executable)
         doctor_script = Path(__file__).resolve().parent / "doctor.py"
@@ -147,12 +158,12 @@ def compute_subtitle_geometry(width: int, height: int, style: dict, sub_anim: st
         scale_y = height / 1920.0
         bottom_px = int(round(410 * scale_y))
         font_size = max(28, int(round(74 * scale_y)))
-        font_name = "Inter Tight" if (USER_FONTS_DIR / "InterTight-Bold.ttf").exists() else "Poppins"
+        font_name = "Inter Tight" if (_resolve_fonts_dir() / "InterTight-Bold.ttf").exists() else "Poppins"
     else:
         font_size = int(cap.get("font_size_px")) if (cap.get("font_size_px") and preset == "hormozi_pop" and aspect_label != "9:16") else default_font_px
         if aspect_label == "9:16" and anim == "strip_banner_90":
             font_size = max(24, int(round(77 * (height / 1920.0))))
-        font_name = "Poppins" if anim in ("strip_banner_90", "pill_capsule") or (USER_FONTS_DIR / "Poppins-Bold.ttf").exists() else style.get("typography", {}).get("title_font", "Arial").split()[0]
+        font_name = "Poppins" if anim in ("strip_banner_90", "pill_capsule") or (_resolve_fonts_dir() / "Poppins-Bold.ttf").exists() else style.get("typography", {}).get("title_font", "Arial").split()[0]
 
     strip_y = max(0, height - bottom_px - strip_h)
     margin_v = bottom_px + max(0, (strip_h - font_size) // 2) if anim == "strip_banner_90" else bottom_px
@@ -235,7 +246,7 @@ def build_ass_subtitles(
         outline_px = 6 if anim == "pill_capsule" else (4 if anim in ("pop_bounce", "word_slam") else 2)
         shadow_px = 0 if anim == "pill_capsule" else 2
 
-    serif_font = "Playfair Display" if (USER_FONTS_DIR / "PlayfairDisplay-BoldItalic.ttf").exists() else font_name
+    serif_font = "Playfair Display" if (_resolve_fonts_dir() / "PlayfairDisplay-BoldItalic.ttf").exists() else font_name
     header = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {width}
@@ -949,7 +960,8 @@ def render_edit(
         cur_lbl = "[with_strip]"
 
     if ass_path:
-        fonts_arg = f":fontsdir='{escape_ffmpeg_filter_path(USER_FONTS_DIR)}'" if USER_FONTS_DIR.exists() else ""
+        fdir = _resolve_fonts_dir()
+        fonts_arg = f":fontsdir='{escape_ffmpeg_filter_path(fdir)}'" if fdir.exists() else ""
         filter_blocks.append(f"{cur_lbl}ass='{escape_ffmpeg_filter_path(ass_path)}'{fonts_arg},setsar=1[vout]")
     else:
         filter_blocks.append(f"{cur_lbl}setsar=1[vout]")

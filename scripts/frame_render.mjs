@@ -80,6 +80,7 @@ const htmlRel = path.basename(htmlAbs);
 const outAbs = path.resolve(outArg);
 const ffmpegBin = process.env.EDITBRO_FFMPEG || 'ffmpeg';
 const userFontsDir = path.join(os.homedir(), '.editbro', 'fonts');
+const bundledFontsDir = path.join(REPO_ROOT, 'assets', 'fonts');
 const enginesDir = path.join(REPO_ROOT, 'engines');
 
 const MIME = {
@@ -108,7 +109,9 @@ const server = http.createServer((req, res) => {
   if (reqPath.startsWith('/__editbro_engines__/')) {
     filePath = path.join(enginesDir, path.normalize(reqPath.slice('/__editbro_engines__/'.length)).replace(/^(\.\.[/\\])+/, ''));
   } else if (reqPath.startsWith('/__editbro_fonts__/')) {
-    filePath = path.join(userFontsDir, path.normalize(reqPath.slice('/__editbro_fonts__/'.length)).replace(/^(\.\.[/\\])+/, ''));
+    const relFont = path.normalize(reqPath.slice('/__editbro_fonts__/'.length)).replace(/^(\.\.[/\\])+/, '');
+    const userCand = path.join(userFontsDir, relFont);
+    filePath = fs.existsSync(userCand) ? userCand : path.join(bundledFontsDir, relFont);
   } else if (reqPath.startsWith('/__editbro_runtime__/')) {
     filePath = path.join(path.dirname(path.dirname(pwEntry)), path.normalize(reqPath.slice('/__editbro_runtime__/'.length)).replace(/^(\.\.[/\\])+/, ''));
   } else {
