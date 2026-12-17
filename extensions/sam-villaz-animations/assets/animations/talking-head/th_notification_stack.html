@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><script>/* EditBro Talking Head: th_notification_stack · translucent alert cards overlay */
+window.LETRA = (() => { const q = new URLSearchParams(location.search), n = q.get('fuente'), a = q.get('archivo_fuente');
+  if (!n && !a) return Promise.resolve();
+  const fam = n || 'LetraMarca', css = t => { const s = document.createElement('style'); s.textContent = t; document.head.appendChild(s); };
+  css(`*{font-family:"${fam}","Helvetica Neue",Helvetica,Arial,sans-serif!important}`);
+  const pide = w => new Promise(r => { const l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=' + fam.trim().replace(/ /g, '+') + (w ? ':wght@' + w : '') + '&display=block';
+    l.onload = () => r(true); l.onerror = () => { l.remove(); r(false); }; document.head.appendChild(l); });
+  const listo = a ? (css(`@font-face{font-family:"${fam}";src:url("${a}")}`), Promise.resolve())
+                  : pide('400;600;700').then(ok => ok || pide('700')).then(ok => ok || pide(''));
+  return listo.then(() => Promise.all([400, 600, 700].map(w => document.fonts.load(`${w} 40px "${fam}"`).catch(() => {}))));
+})();</script>
+<title>Notification Stack · EditBro Talking Head</title>
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:transparent;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+#stack{position:absolute;left:95px;right:95px;top:980px;display:flex;flex-direction:column;gap:18px}
+.card{background:rgba(18,20,26,.86);border:1.5px solid rgba(255,255,255,.18);border-radius:28px;padding:24px 28px;display:flex;align-items:center;gap:22px;box-shadow:0 18px 42px rgba(0,0,0,.48)}
+.ic{width:76px;height:76px;border-radius:20px;background:var(--c);display:grid;place-items:center;font-size:40px;flex:none}
+.bd{flex:1;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:26px;font-weight:700;color:#fff}
+.tm{font-size:22px;font-weight:400;color:rgba(255,255,255,.55)}
+.msg{font-size:28px;font-weight:400;color:rgba(255,255,255,.88);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style></head><body>
+<div id="stack"></div>
+<script>
+const q = new URLSearchParams(location.search), C = q.get('color') || '#3B82F6';
+document.documentElement.style.setProperty('--c', C);
+const app = q.get('app') || 'Alert';
+const icono = q.get('icono') || '🔔';
+const items = (q.get('items') || q.get('mensaje') || 'New client inquiry received|Payment confirmed!|Project approved').split('|').slice(0, 3);
+const els = items.map((msg, i) => {
+  const c = document.createElement('div'); c.className = 'card';
+  c.innerHTML = `<div class="ic">${icono}</div><div class="bd"><div class="top"><span>${app}</span><span class="tm">now</span></div><div class="msg">${msg.trim()}</div></div>`;
+  stack.appendChild(c); return c;
+});
+const c01 = x => Math.max(0, Math.min(1, x)), oc = x => 1 - (1 - c01(x)) ** 3;
+window.DUR = Math.max(2.2, Math.min(5.5, +(q.get('duracion') || 3.5)));
+window.READY = document.fonts.ready;
+window.seek = t => {
+  const sal = c01((t - (window.DUR - 0.18)) / 0.18);
+  els.forEach((e, i) => {
+    const dt = t - (0.1 + i * 0.42);
+    const k = oc(dt / 0.38);
+    e.style.opacity = k * (1 - sal);
+    e.style.transform = `translateY(${(1 - k) * 44}px) scale(${0.92 + 0.08 * k})`;
+    e.style.filter = `blur(${6 * (1 - k)}px)`;
+  });
+};
+window.seek(0);
+</script></body></html>

@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><script>/* EditBro Talking Head: th_pill_badges · transparent keyword pills overlay */
+window.LETRA = (() => { const q = new URLSearchParams(location.search), n = q.get('fuente'), a = q.get('archivo_fuente');
+  if (!n && !a) return Promise.resolve();
+  const fam = n || 'LetraMarca', css = t => { const s = document.createElement('style'); s.textContent = t; document.head.appendChild(s); };
+  css(`*{font-family:"${fam}","Helvetica Neue",Helvetica,Arial,sans-serif!important}`);
+  const pide = w => new Promise(r => { const l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=' + fam.trim().replace(/ /g, '+') + (w ? ':wght@' + w : '') + '&display=block';
+    l.onload = () => r(true); l.onerror = () => { l.remove(); r(false); }; document.head.appendChild(l); });
+  const listo = a ? (css(`@font-face{font-family:"${fam}";src:url("${a}")}`), Promise.resolve())
+                  : pide('400;700').then(ok => ok || pide(''));
+  return listo.then(() => Promise.all([400, 700].map(w => document.fonts.load(`${w} 40px "${fam}"`).catch(() => {}))));
+})();</script>
+<title>Pill Badges · EditBro Talking Head</title>
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:transparent;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+#wrap{position:absolute;left:60px;right:60px;top:1140px;text-align:center}
+#ti{font-size:40px;font-weight:500;color:#fff;text-shadow:0 4px 14px rgba(0,0,0,.78);margin-bottom:22px}
+#row{display:flex;justify-content:center;flex-wrap:wrap;gap:22px}
+.pill{padding:18px 36px;border-radius:16px;background:var(--c);color:#fff;font-size:38px;font-weight:700;letter-spacing:-.01em;box-shadow:0 12px 28px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.28)}
+</style></head><body>
+<div id="wrap"><div id="ti"></div><div id="row"></div></div>
+<script>
+const q = new URLSearchParams(location.search), C = q.get('color') || '#3B82F6';
+document.documentElement.style.setProperty('--c', C);
+ti.textContent = q.get('titulo') || 'Key pillars';
+const badges = (q.get('badges') || 'Automation|Systems').split('|').slice(0, 3);
+const els = badges.map(b => { const d = document.createElement('div'); d.className = 'pill'; d.textContent = b.trim(); row.appendChild(d); return d; });
+const c01 = x => Math.max(0, Math.min(1, x)), oc = x => 1 - (1 - c01(x)) ** 3;
+const spring = x => { const k = c01(x); return k === 0 ? 0 : (k === 1 ? 1 : 1 - Math.exp(-6.5 * k) * Math.cos(8.5 * k)); };
+window.DUR = Math.max(2.0, Math.min(5.0, +(q.get('duracion') || 3.0)));
+window.READY = document.fonts.ready;
+window.seek = t => {
+  const sal = c01((t - (window.DUR - 0.18)) / 0.18);
+  const tk = oc(t / 0.3);
+  ti.style.opacity = tk * (1 - sal); ti.style.transform = `translateY(${(1 - tk) * 18}px)`;
+  els.forEach((e, i) => {
+    const dt = t - (0.25 + i * 0.28);
+    const sp = spring(dt / 0.45);
+    e.style.opacity = c01(dt / 0.12) * (1 - sal);
+    e.style.transform = `scale(${0.65 + 0.35 * sp}) translateY(${(1 - c01(dt / 0.28)) * 20}px)`;
+  });
+};
+window.seek(0);
+</script></body></html>

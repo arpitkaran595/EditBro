@@ -24,7 +24,11 @@ ANIM_DIR = sem.SKILL_ROOT / "assets" / "animations"
 
 def _registry_and_map():
     reg = sem.get_registry()
-    by_tpl = {v["template"]: k for k, v in reg.items() if isinstance(v, dict) and "template" in v}
+    by_tpl = {}
+    for k, v in reg.items():
+        if isinstance(v, dict) and "template" in v:
+            by_tpl[v["template"]] = k
+            by_tpl[Path(v["template"]).name] = k
     return reg, by_tpl
 
 
@@ -38,7 +42,10 @@ def probe_duration(video: Path) -> float | None:
 
 
 def resolve_template(archivo: str, plan_dir: Path) -> Path | None:
-    for c in (plan_dir / archivo, Path.cwd() / archivo, ANIM_DIR / Path(archivo).name):
+    rel = re.sub(r"^animaciones[\\/]", "", archivo, flags=re.I)
+    name = Path(archivo).name
+    for c in (plan_dir / archivo, Path.cwd() / archivo, ANIM_DIR / rel, ANIM_DIR / name,
+              ANIM_DIR / "motion-graphics" / name, ANIM_DIR / "talking-head" / name):
         if c.exists():
             return c
     return None

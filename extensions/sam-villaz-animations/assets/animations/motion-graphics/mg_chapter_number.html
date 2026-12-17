@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><script>/* EditBro Motion Graphics: mg_chapter_number · deterministic window.seek(t) */
+window.LETRA = (() => { const q = new URLSearchParams(location.search), n = q.get('fuente'), a = q.get('archivo_fuente');
+  if (!n && !a) return Promise.resolve();
+  const fam = n || 'LetraMarca', css = t => { const s = document.createElement('style'); s.textContent = t; document.head.appendChild(s); };
+  css(`*{font-family:"${fam}","Helvetica Neue",Helvetica,Arial,sans-serif!important}`);
+  const pide = w => new Promise(r => { const l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=' + fam.trim().replace(/ /g, '+') + (w ? ':wght@' + w : '') + '&display=block';
+    l.onload = () => r(true); l.onerror = () => { l.remove(); r(false); }; document.head.appendChild(l); });
+  const listo = a ? (css(`@font-face{font-family:"${fam}";src:url("${a}")}`), Promise.resolve())
+                  : pide('400;700;900').then(ok => ok || pide('700')).then(ok => ok || pide(''));
+  return listo.then(() => Promise.all([400, 700, 900].map(w => document.fonts.load(`${w} 40px "${fam}"`).catch(() => {}))));
+})();</script>
+<title>Chapter Number · EditBro Motion Graphics</title>
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+#m{position:absolute;inset:0;transform-origin:540px 960px}
+#num{position:absolute;left:90px;right:90px;top:540px;text-align:center;font-size:560px;font-weight:900;line-height:.92;transform:skewX(-10deg);background:linear-gradient(180deg,var(--c) 35%,color-mix(in srgb,var(--c) 22%,white));-webkit-background-clip:text;background-clip:text;color:transparent}
+#pill{position:absolute;left:50%;top:1140px;padding:18px 46px;border-radius:999px;background:var(--c);color:#fff;font-size:38px;font-weight:700;letter-spacing:.02em;white-space:nowrap;box-shadow:0 14px 32px color-mix(in srgb,var(--c) 40%,transparent)}
+#ti{position:absolute;left:70px;right:70px;top:1245px;text-align:center;font-size:64px;font-weight:700;color:#111;letter-spacing:-.03em;line-height:1.15}
+</style></head><body><div id="m">
+<div id="num"></div><div id="pill"></div><div id="ti"></div>
+</div><script>
+const q = new URLSearchParams(location.search), C = q.get('color') || '#3B82F6';
+document.documentElement.style.setProperty('--c', C);
+const fondo = q.get('fondo') || 'blanco';
+document.body.style.background = fondo === 'transparente' ? 'transparent' : (fondo === 'blanco' ? '#FFFFFF' : fondo);
+num.textContent = q.get('numero') || '01';
+pill.textContent = q.get('etiqueta') || 'STEP ONE';
+ti.textContent = q.get('titulo') || 'Start with the hook';
+const c01 = x => Math.max(0, Math.min(1, x)), oc = x => 1 - (1 - c01(x)) ** 3;
+window.DUR = Math.max(1.8, Math.min(5.0, +(q.get('duracion') || 2.8)));
+window.READY = document.fonts.ready;
+window.seek = t => {
+  const sal = c01((t - (window.DUR - 0.16)) / 0.16);
+  m.style.opacity = 1 - sal;
+  m.style.filter = `blur(${10 * (1 - oc(t / 0.3)) + 10 * sal}px)`;
+  const nk = oc(t / 0.42);
+  num.style.transform = `skewX(-10deg) scale(${1.32 - 0.32 * nk})`;
+  num.style.opacity = c01(t / 0.15);
+  const pk = oc((t - 0.25) / 0.35);
+  pill.style.transform = `translateX(-50%) translateY(${(1 - pk) * 30}px) scale(${0.85 + 0.15 * pk})`;
+  pill.style.opacity = pk;
+  const tk = oc((t - 0.45) / 0.38);
+  ti.style.transform = `translateY(${(1 - tk) * 28}px)`;
+  ti.style.opacity = tk;
+};
+window.seek(0);
+</script></body></html>

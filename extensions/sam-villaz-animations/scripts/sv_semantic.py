@@ -739,14 +739,25 @@ def analyze_comentario(sent: Sentence, lang: str) -> list[Candidate]:
 
 LEARNED_CATEGORY_CUES = {
     "typography": [r"\b(secret|truth|mistake|rule|lesson|never forget|remember|real reason|changed everything|game changer|most important|stop doing|listen|here is why|yeh sach hai|sabse bada|yaad rakho|asli wajah)\b"],
-    "hook": [r"\b(stop|wait|watch this|did you know|nobody tells you|secret|biggest mistake|listen closely|suno|ruko|ek minute|kya aapko pata)\b"],
-    "emphasis": [r"\b(important|crucial|matter|matters|key|real|truth|secret|never|always|exactly|finally|breakthrough|massive|huge|critical|zaroori|asli|sach)\b"],
-    "quote": [r"\b(said|quote|remember|rule|principle|motto|believe|mantra|kehte hain|kahawat)\b"],
-    "callout": [r"\b(pro tip|tip|note|warning|remember|hack|trick|shortcut|bonus|dhyan do|tip hai)\b"],
+    "hook": [r"\b(stop doing|wait a second|watch this|did you know|nobody tells you|real secret|real luxury|biggest mistake|listen closely|suno|ruko|kya aapko pata)\b"],
+    "emphasis": [r"\b(important|crucial|real reason|truth|secret|breakthrough|massive|critical|zaroori|asli)\b"],
+    "quote": [r"\b(said|quote|remember|rule|principle|motto|mantra|kehte hain|kahawat)\b"],
+    "callout": [r"\b(pro tip|warning|remember|hack|shortcut|bonus|dhyan do|tip hai)\b"],
     "stat": [r"\b(\d+%|\d+x|percent|growth|revenue|profit|sales|roi|views|subscribers|kamai|munafa|badha)\b"],
     "counter": [r"\b(\d+%|\d+x|\d+\s*(k|thousand|lakh|crore|million)|reached|crossed|grew|views|users)\b"],
     "map": [r"\b(country|countries|city|cities|travel|route|flight|location|india|usa|dubai|london|tokyo|delhi|mumbai|goa|world|global|shehar|desh)\b"],
     "location": [r"\b(in|from|to|at)\s+[A-Z][a-z]+|\b(country|city|travel|location|place|route|map)\b"],
+    "workflow": [r"\b(workflow|pipeline|step by step|how it works|automated|end to end|process hai)\b"],
+    "myth_vs_fact": [r"\b(people think|most people think|the truth is|myth|actually wrong|stop believing|log sochte hain)\b"],
+    "radar": [r"\b(target audience|find clients|reach people|looking for clients|searching for|discover)\b"],
+    "grid": [r"\b(four pillars|three pillars|key elements|main types|core skills)\b"],
+    "chapter": [r"\b(step (one|two|three|1|2|3)|rule (one|two|three|1|2|3)|number (one|two|three|1|2|3)|pehla step|doosra step)\b"],
+    "diagram": [r"\b(funnel|blueprint|architecture|framework|roadmap|marketing funnel)\b"],
+    "comparison": [r"\b(versus|\bvs\b|old way|new way|difference between|compared to)\b"],
+    "badges": [r"\b(depends on|comes down to|two things|three things|key pillars)\b"],
+    "keyword_cta": [r"\b(comment the word|drop the word|send it to you|dm you|bhej dunga)\b"],
+    "notification": [r"\b(got a message|notifications|new client|payment received|dm aaya)\b"],
+    "dock": [r"\b(apps i use|editing apps|my stack|best tools|types of ads)\b"],
 }
 
 
@@ -833,6 +844,39 @@ def analyze_learned(sent: Sentence, lang: str, reg: dict) -> list[Candidate]:
             params["linea2"] = fit_words(clean_words[mid:], int(lim.get("linea2_chars", 24))) or " "
         if "numero" in supported and nums:
             params["numero"] = display_number(nums[0])
+        elif "numero" in supported and cat == "chapter":
+            m_ch = re.search(r"\b(1|2|3|4|5|one|two|three|four|five|pehla|doosra|teesra)\b", low)
+            ch_map = {"one": "01", "two": "02", "three": "03", "four": "04", "five": "05", "pehla": "01", "doosra": "02", "teesra": "03"}
+            if m_ch:
+                raw_n = m_ch.group(1)
+                params["numero"] = ch_map.get(raw_n, f"0{raw_n}" if raw_n.isdigit() and len(raw_n) == 1 else raw_n)
+        if "palabra" in supported and cat == "keyword_cta":
+            m_kw = re.search(r'(?:comment|drop|type)\s+(?:the\s+word\s+)?["\']?([A-Za-z0-9]+)["\']?', sent.text, re.I)
+            if m_kw and m_kw.group(1).lower() not in {"below", "down", "here", "this", "your", "me", "in"}:
+                kw = m_kw.group(1).upper()[:14]
+                params["palabra"] = kw
+                params["titulo"] = f'Comment "{kw}"'
+                c.score = round(min(0.95, c.score + 0.2), 3)
+        if "pasos" in supported or "items" in supported or "badges" in supported or "nodos" in supported:
+            # Extract comma/colon/and separated spoken items if present
+            txt_for_list = sent.text.split(":")[-1] if ":" in sent.text else " ".join(clean_words)
+            raw_parts = [p.strip(" .?!") for p in re.split(r",|\band\b|\baur\b", txt_for_list) if p.strip()]
+            short_parts = [cap_first(fit_words(p.split(), 18)) for p in raw_parts if 1 <= len(p.split()) <= 4]
+            if len(short_parts) >= 2:
+                key_list = next(k for k in ("pasos", "items", "badges", "nodos") if k in supported)
+                params[key_list] = "|".join(short_parts[:4])
+                if "emojis" in supported:
+                    params["emojis"] = "|".join(_emoji_for(it, EMOJI_MAP, "✨") for it in short_parts[:4])
+        if "texto1" in supported and "texto2" in supported and cat == "myth_vs_fact":
+            parts = re.split(r"\b(but|however|actually|lekin|par)\b", " ".join(clean_words), maxsplit=1, flags=re.I)
+            if len(parts) >= 3:
+                params["texto1"] = cap_first(fit_words(parts[0].split(), 26))
+                params["texto2"] = cap_first(fit_words(parts[2].split(), 26))
+        if "izq_titulo" in supported and "der_titulo" in supported and cat == "comparison":
+            parts = re.split(r"\b(vs|versus|instead of|compared to)\b", " ".join(clean_words), maxsplit=1, flags=re.I)
+            if len(parts) >= 3:
+                params["izq_titulo"] = cap_first(fit_words(parts[0].split()[-2:], 16))
+                params["der_titulo"] = cap_first(fit_words(parts[2].split()[:2], 16))
 
         # Verify required parameters are populated
         missing_req = [r for r in (spec.get("required") or []) if not str(params.get(r, "")).strip()]

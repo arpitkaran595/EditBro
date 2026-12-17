@@ -47,7 +47,8 @@
       "numero": 0.0,
       "linea1": 0.63,
       "linea2": 1.55
-    }
+    },
+    "track": "motion-graphics"
   },
   "perfil": {
     "id": "perfil",
@@ -103,7 +104,8 @@
       "frase1": 0.0,
       "frase2": 1.52,
       "frase3": 2.0
-    }
+    },
+    "track": "motion-graphics"
   },
   "orbita": {
     "id": "orbita",
@@ -154,7 +156,8 @@
         4.2,
         5.4
       ]
-    }
+    },
+    "track": "motion-graphics"
   },
   "ranking": {
     "id": "ranking",
@@ -206,7 +209,8 @@
       "logos": 0.52,
       "titulo": 0.2,
       "subtitulo": 0.3
-    }
+    },
+    "track": "talking-head"
   },
   "comentario": {
     "id": "comentario",
@@ -246,7 +250,8 @@
       "typing_start": 0.9,
       "typing_end": 2.4,
       "heart": 3.3
-    }
+    },
+    "track": "talking-head"
   },
   "subtitulos": {
     "id": "subtitulos",
@@ -277,7 +282,8 @@
       "tam": "48",
       "color": "#FFFFFF"
     },
-    "notes": "datos = palabras.js (window.PALABRAS=[{w,s,e}]) produced by transcribir.py. Groups of max 3 words, split on pauses > 0.3 s or punctuation. Brand colour never overrides subtitles (original rule)."
+    "notes": "datos = palabras.js (window.PALABRAS=[{w,s,e}]) produced by transcribir.py. Groups of max 3 words, split on pauses > 0.3 s or punctuation. Brand colour never overrides subtitles (original rule).",
+    "track": "talking-head"
   },
   "kinetic_emphasis_01": {
     "id": "kinetic_emphasis_01",
@@ -340,6 +346,791 @@
     "priority": 1.0,
     "source": "learned-reference",
     "reference": "kinetic_emphasis_ref.mp4",
-    "registered_at": "2026-12-17T11:18:24"
+    "registered_at": "2026-12-17T11:18:24",
+    "track": "motion-graphics"
+  },
+  "mg_pipeline_flow": {
+    "id": "mg_pipeline_flow",
+    "name": "Pipeline Flow",
+    "track": "motion-graphics",
+    "category": "workflow",
+    "template": "motion-graphics/mg_pipeline_flow.html",
+    "duration": 4.5,
+    "layer": "fullscreen_card",
+    "background_default": "blanco",
+    "aspect_ratios": [
+      "9:16"
+    ],
+    "keywords": [
+      "workflow",
+      "process",
+      "pipeline",
+      "step by step",
+      "automation",
+      "system",
+      "connect",
+      "steps",
+      "process hai",
+      "kaam karta hai"
+    ],
+    "semantic_triggers": [
+      "step by step",
+      "automated workflow",
+      "how it works",
+      "first you",
+      "then it",
+      "pipeline",
+      "end to end"
+    ],
+    "contexts": [
+      "explaining a 3-4 step workflow",
+      "automation pipeline",
+      "how a system works"
+    ],
+    "parameters": [
+      "titulo",
+      "subtitulo",
+      "pasos",
+      "emojis",
+      "color",
+      "fondo",
+      "fuente",
+      "archivo_fuente",
+      "duracion"
+    ],
+    "required": [
+      "titulo",
+      "pasos"
+    ],
+    "list_separator": "|",
+    "defaults": {
+      "subtitulo": "Step by step",
+      "titulo": "Automated workflow",
+      "pasos": "Connect|Process|Deliver",
+      "emojis": "🔗|⚙️|🚀|✅"
+    },
+    "limits": {
+      "titulo_chars": 28,
+      "subtitulo_chars": 30,
+      "item_chars": 16
+    },
+    "enabled": true,
+    "draft": false,
+    "priority": 1.0,
+    "source": "editbro-studio-pack",
+    "registered_at": "2026-12-17T11:26:44"
+  },
+  "mg_check_vs_cross": {
+    "id": "mg_check_vs_cross",
+    "name": "Check vs Cross Flip",
+    "track": "motion-graphics",
+    "category": "myth_vs_fact",
+    "template": "motion-graphics/mg_check_vs_cross.html",
+    "duration": 3.8,
+    "layer": "fullscreen_card",
+    "background_default": "blanco",
+    "aspect_ratios": [
+      "9:16"
+    ],
+    "keywords": [
+      "myth",
+      "truth",
+      "wrong",
+      "mistake",
+      "actually",
+      "instead",
+      "reality",
+      "galat",
+      "asli sach"
+    ],
+    "semantic_triggers": [
+      "people think",
+      "most people think",
+      "the truth is",
+      "actually wrong",
+      "stop believing",
+      "log sochte hain"
+    ],
+    "contexts": [
+      "myth busting",
+      "expectation vs reality",
+      "correcting a common mistake"
+    ],
+    "parameters": [
+      "sub1",
+      "texto1",
+      "sub2",
+      "texto2",
+      "color",
+      "fondo",
+      "fuente",
+      "archivo_fuente",
+      "duracion"
+    ],
+    "required": [
+      "texto1",
+      "texto2"
+    ],
+    "defaults": {
+      "sub1": "What people expect",
+      "texto1": "One template fits all",
+      "sub2": "The real truth",
+      "texto2": "Custom wins every time"
+    },
+    "limits": {
+      "texto_chars": 26
+    },
+    "enabled": true,
+    "draft": false,
+    "priority": 1.0,
+    "source": "editbro-studio-pack",
+    "registered_at": "2026-12-17T11:26:44"
+  },
+  "mg_radar_pulse": {
+    "id": "mg_radar_pulse",
+    "name": "Radar Pulse",
+    "track": "motion-graphics",
+    "category": "radar",
+    "template": "motion-graphics/mg_radar_pulse.html",
+    "duration": 3.2,
+    "layer": "fullscreen_card",
+    "background_default": "blanco",
+    "aspect_ratios": [
+      "9:16"
+    ],
+    "keywords": [
+      "audience",
+      "target",
+      "search",
+      "find",
+      "reach",
+      "discover",
+      "clients",
+      "leads",
+      "network",
+      "dhundhna"
+    ],
+    "semantic_triggers": [
+      "target audience",
+      "find clients",
+      "reach people",
+      "looking for",
+      "searching for",
+      "discover"
+    ],
+    "contexts": [
+      "targeting audience",
+      "finding leads or clients",
+      "discovery and reach"
+    ],
+    "parameters": [
+      "titulo",
+      "subtitulo",
+      "centro",
+      "color",
+      "fondo",
+      "fuente",
+      "archivo_fuente",
+      "duracion"
+    ],
+    "required": [
+      "titulo"
+    ],
+    "defaults": {
+      "subtitulo": "Finding the right",
+      "titulo": "Target audience",
+      "centro": "🎯"
+    },
+    "limits": {
+      "titulo_chars": 26,
+      "subtitulo_chars": 30
+    },
+    "enabled": true,
+    "draft": false,
+    "priority": 1.0,
+    "source": "editbro-studio-pack",
+    "registered_at": "2026-12-17T11:26:44"
+  },
+  "mg_icon_grid_pop": {
+    "id": "mg_icon_grid_pop",
+    "name": "Icon Grid Pop",
+    "track": "motion-graphics",
+    "category": "grid",
+    "template": "motion-graphics/mg_icon_grid_pop.html",
+    "duration": 3.8,
+    "layer": "fullscreen_card",
+    "background_default": "blanco",
+    "aspect_ratios": [
+      "9:16"
+    ],
+    "keywords": [
+      "pillars",
+      "categories",
+      "types",
+      "options",
+      "elements",
+      "skills",
+      "parts",
+      "tarike",
+      "cheezein"
+    ],
+    "semantic_triggers": [
+      "four pillars",
+      "three things",
+      "key elements",
+      "main types",
+      "depends on"
+    ],
+    "contexts": [
+      "2-4 key pillars",
+      "core categories or skills",
+      "compact visual breakdown"
+    ],
+    "parameters": [
+      "titulo",
+      "subtitulo",
+      "items",
+      "emojis",
+      "color",
+      "fondo",
+      "fuente",
+      "archivo_fuente",
+      "duracion"
+    ],
+    "required": [
+      "titulo",
+      "items"
+    ],
+    "list_separator": "|",
+    "defaults": {
+      "subtitulo": "Four pillars of",
+      "titulo": "Better content",
+      "items": "Hook|Story|Pacing|Audio",
+      "emojis": "⚡|🎬|⏱️|🎧"
+    },
+    "limits": {
+      "titulo_chars": 26,
+      "item_chars": 16
+    },
+    "enabled": true,
+    "draft": false,
+    "priority": 1.0,
+    "source": "editbro-studio-pack",
+    "registered_at": "2026-12-17T11:26:44"
+  },
+  "mg_chapter_number": {
+    "id": "mg_chapter_number",
+    "name": "Chapter Number",
+    "track": "motion-graphics",
+    "category": "chapter",
+    "template": "motion-graphics/mg_chapter_number.html",
+    "duration": 2.8,
+    "layer": "fullscreen_card",
+    "background_default": "blanco",
+    "aspect_ratios": [
+      "9:16"
+    ],
+    "keywords": [
+      "step 1",
+      "step 2",
+      "step 3",
+      "number one",
+      "number two",
+      "number three",
+      "rule 1",
+      "point 1",
+      "pehla",
+      "doosra",
+      "teesra"
+    ],
+    "semantic_triggers": [
+      "step one",
+      "step two",
+      "step three",
+      "first rule",
+      "second rule",
+      "number one",
+      "number two",
+      "pehla step",
+      "doosra step"
+    ],
+    "contexts": [
+      "numbered listicle chapters",
+      "step transitions",
+      "rule breakdowns"
+    ],
+    "parameters": [
+      "numero",
+      "etiqueta",
+      "titulo",
+      "color",
+      "fondo",
+      "fuente",
+      "archivo_fuente",
+      "duracion"
+    ],
+    "required": [
+      "numero",
+      "titulo"
+    ],
+    "defaults": {
+      "numero": "01",
+      "etiqueta": "STEP ONE",
+      "titulo": "Start with the hook"
+    },
+    "limits": {
+      "titulo_chars": 30
+    },
+    "enabled": true,
+    "draft": false,
+    "priority": 1.0,
+    "source": "editbro-studio-pack",
+    "registered_at": "2026-12-17T11:26:44"
+  },
+  "mg_mindmap_zoom": {
+    "id": "mg_mindmap_zoom",
+    "name": "Mindmap Zoom",
+    "track": "motion-graphics",
+    "category": "diagram",
+    "template": "motion-graphics/mg_mindmap_zoom.html",
+    "duration": 3.8,
+    "layer": "fullscreen_card",
+    "background_default": "blanco",
+    "aspect_ratios": [
+      "9:16"
+    ],
+    "keywords": [
+      "funnel",
+      "strategy",
+      "blueprint",
+      "architecture",
+      "system",
+      "framework",
+      "email marketing",
+      "roadmap"
+    ],
+    "semantic_triggers": [
+      "growth funnel",
+      "system blueprint",
+      "marketing funnel",
+      "strategy",
+      "framework",
+      "architecture"
+    ],
+    "contexts": [
+      "explaining a funnel or blueprint",
+      "system architecture",
+      "connected strategy"
+    ],
+    "parameters": [
+      "titulo",
+      "subtitulo",
+      "nodos",
+      "color",
+      "fondo",
+      "fuente",
+      "archivo_fuente",
+      "duracion"
+    ],
+    "required": [
+      "titulo",
+      "nodos"
+    ],
+    "list_separator": "|",
+    "defaults": {
+      "subtitulo": "System blueprint",
+      "titulo": "Growth funnel",
+      "nodos": "Traffic|Landing|Email|Sale"
+    },
+    "limits": {
+      "titulo_chars": 28,
+      "item_chars": 14
+    },
+    "enabled": true,
+    "draft": false,
+    "priority": 1.0,
+    "source": "editbro-studio-pack",
+    "registered_at": "2026-12-17T11:26:44"
+  },
+  "th_bold_hook": {
+    "id": "th_bold_hook",
+    "name": "Bold Hook Overlay",
+    "track": "talking-head",
+    "category": "hook",
+    "template": "talking-head/th_bold_hook.html",
+    "duration": 3.2,
+    "layer": "overlay_center",
+    "background_default": "transparente",
+    "aspect_ratios": [
+      "9:16"
+    ],
+    "keywords": [
+      "luxury",
+      "truth",
+      "secret",
+      "stop",
+      "listen",
+      "wait",
+      "real reason",
+      "suno",
+      "ruko",
+      "asli"
+    ],
+    "semantic_triggers": [
+      "the real",
+      "stop doing",
+      "nobody tells you",
+      "watch this",
+      "listen closely",
+      "biggest mistake",
+      "sabse bada"
+    ],
+    "contexts": [
+      "talking-head opening hook",
+      "bold punchline overlay",
+      "high-retention emphasis"
+    ],
+    "parameters": [
+      "linea1",
+      "linea2",
+      "color",
+      "y",
+      "fuente",
+      "archivo_fuente",
+      "duracion"
+    ],
+    "required": [
+      "linea1",
+      "linea2"
+    ],
+    "defaults": {
+      "linea1": "THE REAL LUXURY",
+      "linea2": "IS YOUR TIME"
+    },
+    "limits": {
+      "linea1_chars": 24,
+      "linea2_chars": 20
+    },
+    "enabled": true,
+    "draft": false,
+    "priority": 1.0,
+    "source": "editbro-studio-pack",
+    "registered_at": "2026-12-17T11:26:44"
+  },
+  "th_vs_split": {
+    "id": "th_vs_split",
+    "name": "VS Split Overlay",
+    "track": "talking-head",
+    "category": "comparison",
+    "template": "talking-head/th_vs_split.html",
+    "duration": 4.8,
+    "layer": "overlay_center",
+    "background_default": "transparente",
+    "aspect_ratios": [
+      "9:16"
+    ],
+    "keywords": [
+      "versus",
+      "vs",
+      "compare",
+      "difference",
+      "old way",
+      "new way",
+      "before",
+      "after",
+      "better than",
+      "fark"
+    ],
+    "semantic_triggers": [
+      "compared to",
+      "versus",
+      "difference between",
+      "old way",
+      "new way",
+      "instead of",
+      "better than"
+    ],
+    "contexts": [
+      "comparing two approaches over talking head",
+      "before vs after",
+      "pros vs cons"
+    ],
+    "parameters": [
+      "izq_titulo",
+      "der_titulo",
+      "izq_items",
+      "der_items",
+      "color",
+      "fuente",
+      "archivo_fuente",
+      "duracion"
+    ],
+    "required": [
+      "izq_titulo",
+      "der_titulo"
+    ],
+    "list_separator": "|",
+    "defaults": {
+      "izq_titulo": "Old Way",
+      "der_titulo": "New Way",
+      "izq_items": "Slow manual work|Inconsistent quality|Hours wasted",
+      "der_items": "Automated pipeline|Studio consistency|Done in minutes"
+    },
+    "limits": {
+      "titulo_chars": 16,
+      "item_chars": 24
+    },
+    "enabled": true,
+    "draft": false,
+    "priority": 1.0,
+    "source": "editbro-studio-pack",
+    "registered_at": "2026-12-17T11:26:44"
+  },
+  "th_pill_badges": {
+    "id": "th_pill_badges",
+    "name": "Pill Badges Overlay",
+    "track": "talking-head",
+    "category": "badges",
+    "template": "talking-head/th_pill_badges.html",
+    "duration": 3.0,
+    "layer": "overlay_bottom",
+    "background_default": "transparente",
+    "aspect_ratios": [
+      "9:16"
+    ],
+    "keywords": [
+      "depends on",
+      "two things",
+      "three things",
+      "key",
+      "focus on",
+      "systems",
+      "automation",
+      "do cheezein"
+    ],
+    "semantic_triggers": [
+      "depends on",
+      "two things",
+      "comes down to",
+      "focus on",
+      "key pillars"
+    ],
+    "contexts": [
+      "highlighting 2-3 punchy terms over talking head",
+      "key takeaway tags"
+    ],
+    "parameters": [
+      "titulo",
+      "badges",
+      "color",
+      "fuente",
+      "archivo_fuente",
+      "duracion"
+    ],
+    "required": [
+      "titulo",
+      "badges"
+    ],
+    "list_separator": "|",
+    "defaults": {
+      "titulo": "Key pillars",
+      "badges": "Automation|Systems"
+    },
+    "limits": {
+      "titulo_chars": 28,
+      "item_chars": 16
+    },
+    "enabled": true,
+    "draft": false,
+    "priority": 1.0,
+    "source": "editbro-studio-pack",
+    "registered_at": "2026-12-17T11:26:44"
+  },
+  "th_cta_keyword": {
+    "id": "th_cta_keyword",
+    "name": "Keyword Comment CTA",
+    "track": "talking-head",
+    "category": "keyword_cta",
+    "template": "talking-head/th_cta_keyword.html",
+    "duration": 3.8,
+    "layer": "overlay_bottom",
+    "background_default": "transparente",
+    "aspect_ratios": [
+      "9:16"
+    ],
+    "keywords": [
+      "dm",
+      "send you",
+      "comment below",
+      "type",
+      "link",
+      "free guide",
+      "bhej dunga"
+    ],
+    "semantic_triggers": [
+      "comment the word",
+      "send it to you",
+      "dm you",
+      "drop the word",
+      "type below",
+      "bhej dunga"
+    ],
+    "contexts": [
+      "DM automation keyword CTA",
+      "lead magnet comment prompt"
+    ],
+    "parameters": [
+      "titulo",
+      "subtitulo",
+      "palabra",
+      "color",
+      "fuente",
+      "archivo_fuente",
+      "duracion"
+    ],
+    "required": [
+      "palabra"
+    ],
+    "defaults": {
+      "titulo": "Comment \"GUIDE\"",
+      "subtitulo": "and I'll send it to you",
+      "palabra": "GUIDE"
+    },
+    "limits": {
+      "titulo_chars": 24,
+      "palabra_chars": 14
+    },
+    "enabled": true,
+    "draft": false,
+    "priority": 1.0,
+    "source": "editbro-studio-pack",
+    "registered_at": "2026-12-17T11:26:44"
+  },
+  "th_notification_stack": {
+    "id": "th_notification_stack",
+    "name": "Notification Stack",
+    "track": "talking-head",
+    "category": "notification",
+    "template": "talking-head/th_notification_stack.html",
+    "duration": 3.5,
+    "layer": "overlay_center",
+    "background_default": "transparente",
+    "aspect_ratios": [
+      "9:16"
+    ],
+    "keywords": [
+      "notification",
+      "message",
+      "dm",
+      "email",
+      "alert",
+      "client",
+      "payment",
+      "order",
+      "inbox"
+    ],
+    "semantic_triggers": [
+      "got a message",
+      "notifications",
+      "new client",
+      "payment received",
+      "inbox",
+      "dm aaya"
+    ],
+    "contexts": [
+      "social proof alerts",
+      "client messages or results",
+      "inbox activity over talking head"
+    ],
+    "parameters": [
+      "app",
+      "icono",
+      "items",
+      "mensaje",
+      "color",
+      "fuente",
+      "archivo_fuente",
+      "duracion"
+    ],
+    "required": [
+      "items"
+    ],
+    "list_separator": "|",
+    "defaults": {
+      "app": "Alert",
+      "icono": "🔔",
+      "items": "New client inquiry received|Payment confirmed!|Project approved"
+    },
+    "limits": {
+      "item_chars": 36
+    },
+    "enabled": true,
+    "draft": false,
+    "priority": 1.0,
+    "source": "editbro-studio-pack",
+    "registered_at": "2026-12-17T11:26:44"
+  },
+  "th_icon_dock": {
+    "id": "th_icon_dock",
+    "name": "Icon Dock Overlay",
+    "track": "talking-head",
+    "category": "dock",
+    "template": "talking-head/th_icon_dock.html",
+    "duration": 3.5,
+    "layer": "overlay_center",
+    "background_default": "transparente",
+    "aspect_ratios": [
+      "9:16"
+    ],
+    "keywords": [
+      "apps",
+      "tools",
+      "stack",
+      "software",
+      "editing apps",
+      "formats",
+      "types of ads",
+      "best apps"
+    ],
+    "semantic_triggers": [
+      "apps i use",
+      "editing apps",
+      "my stack",
+      "best tools",
+      "types of"
+    ],
+    "contexts": [
+      "showcasing 3-5 apps/tools/formats over talking head"
+    ],
+    "parameters": [
+      "titulo",
+      "subtitulo",
+      "items",
+      "emojis",
+      "color",
+      "fuente",
+      "archivo_fuente",
+      "duracion"
+    ],
+    "required": [
+      "titulo",
+      "items"
+    ],
+    "list_separator": "|",
+    "defaults": {
+      "subtitulo": "My daily stack",
+      "titulo": "Top tools I use",
+      "items": "Script|Edit|Audio|Publish",
+      "emojis": "✍️|🎬|🎧|🚀|✨"
+    },
+    "limits": {
+      "titulo_chars": 26,
+      "item_chars": 12
+    },
+    "enabled": true,
+    "draft": false,
+    "priority": 1.0,
+    "source": "editbro-studio-pack",
+    "registered_at": "2026-12-17T11:26:44"
   }
 }

@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><script>/* EditBro Talking Head: th_cta_keyword · dark glass keyword CTA overlay */
+window.LETRA = (() => { const q = new URLSearchParams(location.search), n = q.get('fuente'), a = q.get('archivo_fuente');
+  if (!n && !a) return Promise.resolve();
+  const fam = n || 'LetraMarca', css = t => { const s = document.createElement('style'); s.textContent = t; document.head.appendChild(s); };
+  css(`*{font-family:"${fam}","Helvetica Neue",Helvetica,Arial,sans-serif!important}`);
+  const pide = w => new Promise(r => { const l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=' + fam.trim().replace(/ /g, '+') + (w ? ':wght@' + w : '') + '&display=block';
+    l.onload = () => r(true); l.onerror = () => { l.remove(); r(false); }; document.head.appendChild(l); });
+  const listo = a ? (css(`@font-face{font-family:"${fam}";src:url("${a}")}`), Promise.resolve())
+                  : pide('400;700;800').then(ok => ok || pide('700')).then(ok => ok || pide(''));
+  return listo.then(() => Promise.all([400, 700].map(w => document.fonts.load(`${w} 40px "${fam}"`).catch(() => {}))));
+})();</script>
+<title>Keyword Comment CTA · EditBro Talking Head</title>
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:transparent;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+#wrap{position:absolute;left:90px;right:90px;top:1050px;text-align:center}
+#ti{font-size:62px;font-weight:800;color:#fff;letter-spacing:-.025em;text-shadow:0 6px 20px rgba(0,0,0,.78)}
+#su{font-size:34px;font-weight:400;color:rgba(255,255,255,.88);margin-top:8px;text-shadow:0 4px 12px rgba(0,0,0,.75)}
+#bar{margin:28px auto 0;width:740px;height:94px;border-radius:999px;background:rgba(15,17,22,.84);border:2px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:space-between;padding:0 16px 0 36px;box-sizing:border-box;box-shadow:0 20px 44px rgba(0,0,0,.5)}
+#inp{font-size:38px;font-weight:600;color:#fff;letter-spacing:-.01em}
+#cur{display:inline-block;width:3px;height:40px;background:var(--c);vertical-align:-6px;margin-left:4px}
+#btn{width:68px;height:68px;border-radius:50%;background:var(--c);display:grid;place-items:center;box-shadow:0 8px 20px color-mix(in srgb,var(--c) 50%,transparent)}
+#btn svg{width:34px;height:34px;fill:#fff}
+</style></head><body>
+<div id="wrap"><div id="ti"></div><div id="su"></div>
+  <div id="bar"><div id="inp"></div><div id="btn"><svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></div></div>
+</div>
+<script>
+const q = new URLSearchParams(location.search), C = q.get('color') || '#3B82F6';
+document.documentElement.style.setProperty('--c', C);
+const W = q.get('palabra') || 'GUIDE';
+ti.textContent = q.get('titulo') || `Comment "${W}"`;
+su.textContent = q.get('subtitulo') || "and I'll send it to you";
+const c01 = x => Math.max(0, Math.min(1, x)), oc = x => 1 - (1 - c01(x)) ** 3;
+window.DUR = Math.max(2.5, Math.min(5.5, +(q.get('duracion') || 3.8)));
+window.READY = document.fonts.ready;
+window.seek = t => {
+  const sal = c01((t - (window.DUR - 0.18)) / 0.18);
+  const k = oc(t / 0.35);
+  wrap.style.opacity = k * (1 - sal);
+  wrap.style.transform = `translateY(${(1 - k) * 34}px)`;
+  const n = Math.floor(c01((t - 0.7) / 1.1) * W.length);
+  const blink = Math.floor(t * 2.5) % 2 === 0 || (t > 0.7 && t < 1.85);
+  inp.innerHTML = (n ? `"${W.slice(0, n)}"` : '<span style="color:#94A3B8">Type keyword…</span>') + (blink && t < 2.8 ? '<span id="cur"></span>' : '');
+  const tap = t > 2.2 && t < 2.45 ? 0.88 : 1.0;
+  btn.style.transform = `scale(${tap})`;
+};
+window.seek(0);
+</script></body></html>

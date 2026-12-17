@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><script>/* EditBro Motion Graphics: mg_radar_pulse · deterministic window.seek(t) */
+window.LETRA = (() => { const q = new URLSearchParams(location.search), n = q.get('fuente'), a = q.get('archivo_fuente');
+  if (!n && !a) return Promise.resolve();
+  const fam = n || 'LetraMarca', css = t => { const s = document.createElement('style'); s.textContent = t; document.head.appendChild(s); };
+  css(`*{font-family:"${fam}","Helvetica Neue",Helvetica,Arial,sans-serif!important}`);
+  const pide = w => new Promise(r => { const l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=' + fam.trim().replace(/ /g, '+') + (w ? ':wght@' + w : '') + '&display=block';
+    l.onload = () => r(true); l.onerror = () => { l.remove(); r(false); }; document.head.appendChild(l); });
+  const listo = a ? (css(`@font-face{font-family:"${fam}";src:url("${a}")}`), Promise.resolve())
+                  : pide('300;400;700;800').then(ok => ok || pide('400;700')).then(ok => ok || pide(''));
+  return listo.then(() => Promise.all([300, 400, 700].map(w => document.fonts.load(`${w} 40px "${fam}"`).catch(() => {}))));
+})();</script>
+<title>Radar Pulse · EditBro Motion Graphics</title>
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+#m{position:absolute;inset:0}
+#hd{position:absolute;top:400px;left:70px;right:70px;text-align:center}
+#t1{font-size:44px;font-weight:300;color:#444;letter-spacing:-.03em}
+#t2{font-size:74px;font-weight:700;color:var(--c);letter-spacing:-.04em;margin-top:8px}
+.ring{position:absolute;left:540px;top:980px;border-radius:50%;border:4px solid color-mix(in srgb,var(--c) 55%,transparent);transform:translate(-50%,-50%)}
+#cen{position:absolute;left:540px;top:980px;width:210px;height:210px;border-radius:50%;background:radial-gradient(circle at 50% 25%,#2D2E34,#141518 78%);box-shadow:0 18px 40px rgba(0,0,0,.38),inset 0 2px 0 rgba(255,255,255,.3);display:grid;place-items:center;font-size:96px;transform:translate(-50%,-50%);z-index:3}
+.dot{position:absolute;width:26px;height:26px;border-radius:50%;background:var(--c);box-shadow:0 0 18px var(--c);transform:translate(-50%,-50%);z-index:2}
+</style></head><body><div id="m">
+<div id="hd"><div id="t1"></div><div id="t2"></div></div>
+<div class="ring" id="r1" style="width:380px;height:380px"></div>
+<div class="ring" id="r2" style="width:620px;height:620px"></div>
+<div class="ring" id="r3" style="width:840px;height:840px"></div>
+<div id="dots"></div>
+<div id="cen"></div>
+</div><script>
+const q = new URLSearchParams(location.search), C = q.get('color') || '#3B82F6';
+document.documentElement.style.setProperty('--c', C);
+const fondo = q.get('fondo') || 'blanco';
+document.body.style.background = fondo === 'transparente' ? 'transparent' : (fondo === 'blanco' ? '#FFFFFF' : fondo);
+t1.textContent = q.get('subtitulo') || 'Finding the right';
+t2.textContent = q.get('titulo') || 'Target audience';
+cen.textContent = q.get('centro') || '🎯';
+const dotSpecs = [{ r: 190, a: 25, t0: 0.45 }, { r: 310, a: 145, t0: 0.7 }, { r: 310, a: 280, t0: 0.95 }, { r: 420, a: 60, t0: 1.2 }, { r: 420, a: 215, t0: 1.4 }];
+const dotEls = dotSpecs.map(d => { const e = document.createElement('div'); e.className = 'dot'; dots.appendChild(e); return { e, ...d }; });
+const c01 = x => Math.max(0, Math.min(1, x)), oc = x => 1 - (1 - c01(x)) ** 3;
+window.DUR = Math.max(2.0, Math.min(6.0, +(q.get('duracion') || 3.2)));
+window.READY = document.fonts.ready;
+window.seek = t => {
+  const sal = c01((t - (window.DUR - 0.16)) / 0.16);
+  m.style.opacity = 1 - sal;
+  const hk = oc(t / 0.4);
+  hd.style.opacity = hk; hd.style.transform = `translateY(${(1 - hk) * 24}px)`;
+  const ck = oc(t / 0.35);
+  cen.style.transform = `translate(-50%,-50%) scale(${0.6 + 0.4 * ck})`;
+  [r1, r2, r3].forEach((r, i) => {
+    const rk = oc((t - 0.15 - i * 0.18) / 0.55);
+    const pulse = 1 + 0.03 * Math.sin((t - i * 0.4) * 3.5);
+    r.style.transform = `translate(-50%,-50%) scale(${rk * pulse})`;
+    r.style.opacity = rk * (0.85 - i * 0.22);
+  });
+  dotEls.forEach(({ e, r, a, t0 }) => {
+    const dk = oc((t - t0) / 0.35);
+    const ang = (a + t * 28) * Math.PI / 180;
+    e.style.left = (540 + r * Math.cos(ang)) + 'px';
+    e.style.top = (980 + r * Math.sin(ang)) + 'px';
+    e.style.transform = `translate(-50%,-50%) scale(${dk})`;
+    e.style.opacity = dk;
+  });
+};
+window.seek(0);
+</script></body></html>

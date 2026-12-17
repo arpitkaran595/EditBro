@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><script>/* EditBro Motion Graphics: mg_icon_grid_pop · deterministic window.seek(t) */
+window.LETRA = (() => { const q = new URLSearchParams(location.search), n = q.get('fuente'), a = q.get('archivo_fuente');
+  if (!n && !a) return Promise.resolve();
+  const fam = n || 'LetraMarca', css = t => { const s = document.createElement('style'); s.textContent = t; document.head.appendChild(s); };
+  css(`*{font-family:"${fam}","Helvetica Neue",Helvetica,Arial,sans-serif!important}`);
+  const pide = w => new Promise(r => { const l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=' + fam.trim().replace(/ /g, '+') + (w ? ':wght@' + w : '') + '&display=block';
+    l.onload = () => r(true); l.onerror = () => { l.remove(); r(false); }; document.head.appendChild(l); });
+  const listo = a ? (css(`@font-face{font-family:"${fam}";src:url("${a}")}`), Promise.resolve())
+                  : pide('300;400;700;800').then(ok => ok || pide('400;700')).then(ok => ok || pide(''));
+  return listo.then(() => Promise.all([300, 400, 700].map(w => document.fonts.load(`${w} 40px "${fam}"`).catch(() => {}))));
+})();</script>
+<title>Icon Grid Pop · EditBro Motion Graphics</title>
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+#m{position:absolute;inset:0}
+#hd{position:absolute;top:430px;left:70px;right:70px;text-align:center}
+#t1{font-size:44px;font-weight:300;color:#444;letter-spacing:-.03em}
+#t2{font-size:72px;font-weight:700;color:var(--c);letter-spacing:-.04em;margin-top:8px}
+#grid{position:absolute;top:730px;left:130px;right:130px;display:grid;grid-template-columns:1fr 1fr;gap:64px 50px;justify-items:center}
+.it{display:flex;flex-direction:column;align-items:center}
+.disc{width:220px;height:220px;border-radius:50%;background:radial-gradient(circle at 50% 25%,#303138,#141519 78%);box-shadow:0 20px 40px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.32);display:grid;place-items:center;font-size:100px;border:4px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.lbl{margin-top:22px;font-size:36px;font-weight:600;color:#18181B;text-align:center;letter-spacing:-.02em}
+</style></head><body><div id="m">
+<div id="hd"><div id="t1"></div><div id="t2"></div></div>
+<div id="grid"></div>
+</div><script>
+const q = new URLSearchParams(location.search), C = q.get('color') || '#3B82F6';
+document.documentElement.style.setProperty('--c', C);
+const fondo = q.get('fondo') || 'blanco';
+document.body.style.background = fondo === 'transparente' ? 'transparent' : (fondo === 'blanco' ? '#FFFFFF' : fondo);
+t1.textContent = q.get('subtitulo') || 'Four pillars of';
+t2.textContent = q.get('titulo') || 'Better content';
+const items = (q.get('items') || 'Hook|Story|Pacing|Audio').split('|').slice(0, 4);
+const emojis = (q.get('emojis') || '⚡|🎬|⏱️|🎧').split('|');
+const els = items.map((lbl, i) => {
+  const d = document.createElement('div'); d.className = 'it';
+  d.innerHTML = `<div class="disc">${emojis[i] || '✨'}</div><div class="lbl">${lbl.trim()}</div>`;
+  grid.appendChild(d); return d;
+});
+const c01 = x => Math.max(0, Math.min(1, x)), oc = x => 1 - (1 - c01(x)) ** 3;
+const spring = x => { const k = c01(x); return k === 0 ? 0 : (k === 1 ? 1 : 1 - Math.exp(-6 * k) * Math.cos(8 * k)); };
+window.DUR = Math.max(2.5, Math.min(6.0, +(q.get('duracion') || 3.8)));
+window.READY = document.fonts.ready;
+window.seek = t => {
+  const sal = c01((t - (window.DUR - 0.16)) / 0.16);
+  m.style.opacity = 1 - sal;
+  const hk = oc(t / 0.35);
+  hd.style.opacity = hk; hd.style.transform = `translateY(${(1 - hk) * 24}px)`;
+  els.forEach((e, i) => {
+    const dt = t - (0.35 + i * 0.42);
+    const sp = spring(dt / 0.48);
+    e.style.opacity = c01(dt / 0.12);
+    e.style.transform = `scale(${0.5 + 0.5 * sp}) translateY(${(1 - c01(dt / 0.3)) * 26}px)`;
+  });
+};
+window.seek(0);
+</script></body></html>

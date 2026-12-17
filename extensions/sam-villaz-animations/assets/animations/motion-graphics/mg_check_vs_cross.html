@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><script>/* EditBro Motion Graphics: mg_check_vs_cross · deterministic window.seek(t) */
+window.LETRA = (() => { const q = new URLSearchParams(location.search), n = q.get('fuente'), a = q.get('archivo_fuente');
+  if (!n && !a) return Promise.resolve();
+  const fam = n || 'LetraMarca', css = t => { const s = document.createElement('style'); s.textContent = t; document.head.appendChild(s); };
+  css(`*{font-family:"${fam}","Helvetica Neue",Helvetica,Arial,sans-serif!important}`);
+  const pide = w => new Promise(r => { const l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=' + fam.trim().replace(/ /g, '+') + (w ? ':wght@' + w : '') + '&display=block';
+    l.onload = () => r(true); l.onerror = () => { l.remove(); r(false); }; document.head.appendChild(l); });
+  const listo = a ? (css(`@font-face{font-family:"${fam}";src:url("${a}")}`), Promise.resolve())
+                  : pide('300;400;700;800').then(ok => ok || pide('400;700')).then(ok => ok || pide(''));
+  return listo.then(() => Promise.all([300, 400, 700].map(w => document.fonts.load(`${w} 40px "${fam}"`).catch(() => {}))));
+})();</script>
+<title>Check vs Cross Flip · EditBro Motion Graphics</title>
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+#m{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#hd{position:absolute;top:580px;left:70px;right:70px;text-align:center}
+#s1{font-size:44px;font-weight:300;color:#444;letter-spacing:-.03em}
+#s2{font-size:74px;font-weight:700;color:var(--c);letter-spacing:-.04em;margin-top:8px}
+#badge{position:absolute;top:850px;left:50%;width:240px;height:240px;border-radius:54px;display:grid;place-items:center;box-shadow:0 24px 54px rgba(0,0,0,.24);transform-origin:50% 50%}
+#badge svg{width:130px;height:130px}
+</style></head><body><div id="m">
+<div id="hd"><div id="s1"></div><div id="s2"></div></div>
+<div id="badge"></div>
+</div><script>
+const q = new URLSearchParams(location.search), C = q.get('color') || '#3B82F6';
+document.documentElement.style.setProperty('--c', C);
+const fondo = q.get('fondo') || 'blanco';
+document.body.style.background = fondo === 'transparente' ? 'transparent' : (fondo === 'blanco' ? '#FFFFFF' : fondo);
+const A = { s1: q.get('sub1') || 'What people expect', s2: q.get('texto1') || 'One template fits all' };
+const B = { s1: q.get('sub2') || 'The real truth', s2: q.get('texto2') || 'Custom wins every time' };
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+const CROSS = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+const c01 = x => Math.max(0, Math.min(1, x)), oc = x => 1 - (1 - c01(x)) ** 3;
+const spring = x => { const k = c01(x); return k === 0 ? 0 : (k === 1 ? 1 : 1 - Math.exp(-6.5 * k) * Math.cos(8.5 * k)); };
+window.DUR = Math.max(2.5, Math.min(6.0, +(q.get('duracion') || 3.8)));
+window.READY = document.fonts.ready;
+window.seek = t => {
+  const mid = window.DUR * 0.48;
+  const sal = c01((t - (window.DUR - 0.16)) / 0.16);
+  const phase2 = t >= mid;
+  const cur = phase2 ? B : A;
+  s1.textContent = cur.s1; s2.textContent = cur.s2;
+  const dt = phase2 ? (t - mid) : t;
+  const k = oc(dt / 0.32), sp = spring(dt / 0.5);
+  hd.style.opacity = k * (1 - sal);
+  hd.style.transform = `translateY(${(1 - k) * 26}px)`;
+  hd.style.filter = `blur(${6 * (1 - k)}px)`;
+  badge.style.background = phase2 ? 'linear-gradient(135deg,#EF4444,#B91C1C)' : 'linear-gradient(135deg,#22C55E,#15803D)';
+  badge.innerHTML = phase2 ? CROSS : CHECK;
+  const rot = phase2 ? (1 - sp) * -90 : (1 - sp) * 90;
+  badge.style.transform = `translateX(-50%) scale(${(0.55 + 0.45 * sp) * (1 - 0.15 * sal)}) rotateY(${rot}deg)`;
+  badge.style.opacity = c01(dt / 0.12) * (1 - sal);
+};
+window.seek(0);
+</script></body></html>

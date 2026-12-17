@@ -1,0 +1,64 @@
+<!doctype html><html><head><meta charset="utf-8"><script>/* EditBro Motion Graphics: mg_mindmap_zoom · deterministic window.seek(t) */
+window.LETRA = (() => { const q = new URLSearchParams(location.search), n = q.get('fuente'), a = q.get('archivo_fuente');
+  if (!n && !a) return Promise.resolve();
+  const fam = n || 'LetraMarca', css = t => { const s = document.createElement('style'); s.textContent = t; document.head.appendChild(s); };
+  css(`*{font-family:"${fam}","Helvetica Neue",Helvetica,Arial,sans-serif!important}`);
+  const pide = w => new Promise(r => { const l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=' + fam.trim().replace(/ /g, '+') + (w ? ':wght@' + w : '') + '&display=block';
+    l.onload = () => r(true); l.onerror = () => { l.remove(); r(false); }; document.head.appendChild(l); });
+  const listo = a ? (css(`@font-face{font-family:"${fam}";src:url("${a}")}`), Promise.resolve())
+                  : pide('300;400;700').then(ok => ok || pide('400;700')).then(ok => ok || pide(''));
+  return listo.then(() => Promise.all([300, 400, 700].map(w => document.fonts.load(`${w} 40px "${fam}"`).catch(() => {}))));
+})();</script>
+<title>Mindmap Zoom · EditBro Motion Graphics</title>
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+#bg{position:absolute;inset:0;background:radial-gradient(circle at 20% 20%,color-mix(in srgb,var(--c) 35%,#E0F2FE),#F8FAFC 65%,color-mix(in srgb,var(--c) 20%,#DBEAFE))}
+#hd{position:absolute;top:470px;left:70px;right:70px;text-align:center}
+#t1{font-size:42px;font-weight:300;color:#334155}
+#t2{font-size:68px;font-weight:700;color:var(--c);letter-spacing:-.035em;margin-top:6px}
+#board{position:absolute;left:90px;top:740px;width:900px;height:520px;border-radius:30px;background:#fff;box-shadow:0 28px 65px rgba(15,23,42,.18);border:2px solid rgba(15,23,42,.08);transform-origin:50% 50%}
+.box{position:absolute;padding:18px 28px;border-radius:16px;background:#F8FAFC;border:2.5px solid var(--c);font-size:30px;font-weight:600;color:#0F172A;transform:translate(-50%,-50%);white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.06)}
+#root{background:var(--c);color:#fff;font-size:34px;font-weight:700}
+svg#wires{position:absolute;inset:0;width:900px;height:520px}
+</style></head><body><div id="bg"></div>
+<div id="hd"><div id="t1"></div><div id="t2"></div></div>
+<div id="board"><svg id="wires" viewBox="0 0 900 520"></svg></div>
+<script>
+const q = new URLSearchParams(location.search), C = q.get('color') || '#3B82F6';
+document.documentElement.style.setProperty('--c', C);
+if (q.get('fondo') === 'transparente') bg.style.display = 'none';
+t1.textContent = q.get('subtitulo') || 'System blueprint';
+t2.textContent = q.get('titulo') || 'Growth funnel';
+const nodos = (q.get('nodos') || 'Traffic|Landing|Email|Sale').split('|').slice(0, 4);
+const root = document.createElement('div'); root.className = 'box'; root.id = 'root'; root.textContent = nodos[0].trim();
+root.style.left = '450px'; root.style.top = '120px'; board.appendChild(root);
+const kids = nodos.slice(1);
+const xs = kids.length === 1 ? [450] : (kids.length === 2 ? [250, 650] : [180, 450, 720]);
+const kidEls = kids.map((txt, i) => {
+  const b = document.createElement('div'); b.className = 'box'; b.textContent = txt.trim();
+  b.style.left = xs[i] + 'px'; b.style.top = '370px'; board.appendChild(b);
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('d', `M450 160 C450 260, ${xs[i]} 240, ${xs[i]} 330`);
+  p.setAttribute('fill', 'none'); p.setAttribute('stroke', C); p.setAttribute('stroke-width', '4');
+  p.setAttribute('stroke-dasharray', '400'); wires.appendChild(p);
+  return { b, p };
+});
+const c01 = x => Math.max(0, Math.min(1, x)), oc = x => 1 - (1 - c01(x)) ** 3;
+window.DUR = Math.max(2.5, Math.min(6.0, +(q.get('duracion') || 3.8)));
+window.READY = document.fonts.ready;
+window.seek = t => {
+  const sal = c01((t - (window.DUR - 0.18)) / 0.18);
+  const hk = oc(t / 0.4);
+  hd.style.opacity = hk * (1 - sal); hd.style.transform = `translateY(${(1 - hk) * 24}px)`;
+  const bk = oc((t - 0.15) / 0.55);
+  board.style.opacity = bk * (1 - sal);
+  board.style.transform = `scale(${0.86 + 0.14 * bk + 0.04 * c01(t / window.DUR)})`;
+  kidEls.forEach(({ b, p }, i) => {
+    const dk = oc((t - 0.55 - i * 0.35) / 0.45);
+    p.setAttribute('stroke-dashoffset', String(400 * (1 - dk)));
+    b.style.opacity = dk; b.style.transform = `translate(-50%,-50%) scale(${0.8 + 0.2 * dk})`;
+  });
+};
+window.seek(0);
+</script></body></html>

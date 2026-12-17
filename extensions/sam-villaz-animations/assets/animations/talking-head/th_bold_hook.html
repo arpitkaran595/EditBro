@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><script>/* EditBro Talking Head: th_bold_hook · transparent overlay, deterministic window.seek(t) */
+window.LETRA = (() => { const q = new URLSearchParams(location.search), n = q.get('fuente'), a = q.get('archivo_fuente');
+  if (!n && !a) return Promise.resolve();
+  const fam = n || 'LetraMarca', css = t => { const s = document.createElement('style'); s.textContent = t; document.head.appendChild(s); };
+  css(`*{font-family:"${fam}","Helvetica Neue",Helvetica,Arial,sans-serif!important}`);
+  const pide = w => new Promise(r => { const l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=' + fam.trim().replace(/ /g, '+') + (w ? ':wght@' + w : '') + '&display=block';
+    l.onload = () => r(true); l.onerror = () => { l.remove(); r(false); }; document.head.appendChild(l); });
+  const listo = a ? (css(`@font-face{font-family:"${fam}";src:url("${a}")}`), Promise.resolve())
+                  : pide('600;800;900').then(ok => ok || pide('700')).then(ok => ok || pide(''));
+  return listo.then(() => Promise.all([600, 800, 900].map(w => document.fonts.load(`${w} 40px "${fam}"`).catch(() => {}))));
+})();</script>
+<title>Bold Hook Overlay · EditBro Talking Head</title>
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:transparent;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+#box{position:absolute;left:60px;right:60px;top:980px;text-align:center}
+#l1{font-size:48px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:#FFFFFF;text-shadow:0 4px 16px rgba(0,0,0,.78);-webkit-text-stroke:1.5px rgba(0,0,0,.6);paint-order:stroke fill}
+#l2{font-size:84px;font-weight:900;letter-spacing:-.03em;text-transform:uppercase;color:var(--c);margin-top:6px;line-height:1.05;text-shadow:0 8px 26px rgba(0,0,0,.82);-webkit-text-stroke:2px rgba(0,0,0,.65);paint-order:stroke fill}
+</style></head><body>
+<div id="box"><div id="l1"></div><div id="l2"></div></div>
+<script>
+const q = new URLSearchParams(location.search), C = q.get('color') || '#3B82F6';
+document.documentElement.style.setProperty('--c', C);
+if (q.get('y')) box.style.top = q.get('y') + 'px';
+l1.textContent = q.get('linea1') || 'THE REAL LUXURY';
+l2.textContent = q.get('linea2') || 'IS YOUR TIME';
+const c01 = x => Math.max(0, Math.min(1, x)), oc = x => 1 - (1 - c01(x)) ** 3;
+window.DUR = Math.max(1.8, Math.min(5.0, +(q.get('duracion') || 3.2)));
+window.READY = document.fonts.ready;
+window.seek = t => {
+  const sal = c01((t - (window.DUR - 0.18)) / 0.18);
+  const k1 = oc(t / 0.30), k2 = oc((t - 0.18) / 0.34);
+  l1.style.opacity = k1 * (1 - sal);
+  l1.style.transform = `translateY(${(1 - k1) * 24}px)`;
+  l1.style.filter = `blur(${6 * (1 - k1) + 8 * sal}px)`;
+  l2.style.opacity = k2 * (1 - sal);
+  l2.style.transform = `translateY(${(1 - k2) * 34}px) scale(${1.12 - 0.12 * k2})`;
+  l2.style.filter = `blur(${10 * (1 - k2) + 10 * sal}px)`;
+};
+window.seek(0);
+</script></body></html>

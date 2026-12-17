@@ -70,9 +70,18 @@ export function resolveAssetRef(value, baseDir) {
   return hit ? pathToFileURL(hit).href : value;
 }
 
-/** Template lookup: as given (relative to plan/cwd), else bundled copy in assets/animations/. */
+/** Template lookup: as given (relative to plan/cwd), then bundled copy in assets/animations/ (including category subfolders). */
 export function resolveTemplate(archivo, baseDir) {
-  const cands = [path.resolve(baseDir, archivo), path.resolve(process.cwd(), archivo), path.join(ANIM_DIR, path.basename(archivo))];
+  const base = path.basename(archivo);
+  const rel = archivo.replace(/^animaciones[\\/]/i, '');
+  const cands = [
+    path.resolve(baseDir, archivo),
+    path.resolve(process.cwd(), archivo),
+    path.join(ANIM_DIR, rel),
+    path.join(ANIM_DIR, base),
+    path.join(ANIM_DIR, 'motion-graphics', base),
+    path.join(ANIM_DIR, 'talking-head', base),
+  ];
   const hit = cands.find(c => existsSync(c));
   if (!hit) throw new Error(`Animation template not found: ${archivo}`);
   return hit;
