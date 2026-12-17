@@ -588,7 +588,15 @@ def _render_browser_motion_clips(
 
     for i, b in enumerate(beats):
         kind = b.get("kind")
-        if kind not in ("behind_subject", "polarity_cutaway", "kinetic_card"):
+        if kind not in (
+            "behind_subject",
+            "polarity_cutaway",
+            "kinetic_card",
+            "color_wall_marquee",
+            "hollow_figure",
+            "concentric_rings",
+            "three_tier_caption",
+        ):
             continue
         bid = str(b.get("id", f"m_{i}"))
         dur = max(0.5, round(float(b["out_sec"]) - float(b["in_sec"]), 3))
@@ -601,6 +609,9 @@ def _render_browser_motion_clips(
             "duration": dur,
             "headline": b.get("headline", "FOCUS"),
             "kicker": b.get("kicker", ""),
+            "tier1": b.get("tier1", ""),
+            "tier2": b.get("tier2", ""),
+            "tier3": b.get("tier3", ""),
             "ink": b.get("color") or scene.get("auto_ink", "#14161E"),
             "kicker_color": scene.get("auto_kicker", "#52525B"),
             "accent": b.get("accent") or scene.get("auto_accent", "#D9381E"),
@@ -697,11 +708,11 @@ def render_edit(
     plan_file.write_text(json.dumps(director_plan, indent=2), encoding="utf-8")
 
     beats_all = director_plan.get("beats", [])
-    behind_beats = [b for b in beats_all if b.get("kind") == "behind_subject" or b.get("behind_subject")]
+    behind_beats = [b for b in beats_all if b.get("kind") in ("behind_subject", "color_wall_marquee", "concentric_rings") or b.get("behind_subject")]
     split_beats = [b for b in beats_all if b.get("kind") == "split_screen"]
     zoom_beats = [b for b in beats_all if b.get("kind") == "zoom_punch"]
     cutaway_beats = [b for b in beats_all if b.get("kind") == "polarity_cutaway"]
-    card_beats = [b for b in beats_all if b.get("kind") in ("kinetic_card", "floating_card", "pip_card")]
+    card_beats = [b for b in beats_all if b.get("kind") in ("kinetic_card", "floating_card", "pip_card", "hollow_figure", "three_tier_caption") and not b.get("behind_subject")]
 
     # Suppress bottom ASS captions during full-screen editorial polarity cutaways so they never double-render
     cutaway_windows = [(float(b["in_sec"]), float(b["out_sec"])) for b in cutaway_beats]
@@ -788,7 +799,7 @@ def render_edit(
     # --- VIRTUAL MULTI-CAM & OPTICAL MOTION-BLUR CHOREOGRAPHY (Pre-Matte so rotoscope stays 100% pixel-locked) ---
     choreo_script = Path(__file__).resolve().parent / "camera_choreographer.py"
     effective_video_in = video_in
-    if choreo_script.exists() and director == "pro" and not preview:
+    if choreo_script.exists() and director_mode == "pro" and not preview:
         choreo_out = work_dir / "choreographed_base.mp4"
         choreo_cmd = [
             sys.executable, str(choreo_script),

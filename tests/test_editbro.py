@@ -782,7 +782,7 @@ class EditBroSuiteTests(unittest.TestCase):
     def test_reference_library_router_and_docs(self) -> None:
         self.assertEqual(
             set(reference_library.REFERENCE_LIBRARIES.keys()),
-            {"promptmotion", "refs_video", "createmotion", "youmind", "motionvid"},
+            {"promptmotion", "refs_video", "createmotion", "youmind", "motionvid", "moonshot_trending", "creativeedits_mov"},
         )
         plan = reference_library.build_lookup_plan(
             "SaaS launch bento",
