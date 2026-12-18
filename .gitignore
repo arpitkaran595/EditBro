@@ -52,3 +52,5 @@ voices/audition.html
 *.ckpt
 *.onnx
 *.tflite
+
+!assets/sfx_cc0/*.wav

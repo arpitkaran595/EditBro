@@ -33,3 +33,19 @@ Read `contact_sheet.jpg` directly using your vision capability and refine the ge
 
 ## Step 4: Save Permanently to User's Custom Library
 Save the finalized `style.json` + `STYLE.md` into `~/.editbro/styles/<style_slug>/` (so future EditBro updates never erase it!). Confirm with the user and offer to immediately run `/reel` or `/edit` on their own footage using this newly cloned style.
+
+---
+
+## Fast-Track Mode — Copy Any Person's Editing Style (`extensions/copy-video-style/`, MIT)
+When the user pastes a single reference video (YouTube/Instagram/TikTok URL or local file) and says *"copy this person's editing style"*, *"steal this style"*, or *"make my video look like this"*:
+1. Run EditBro's bundled **`copy-video-style`** forensic kit (`extensions/copy-video-style/kit/style.mjs`, read `extensions/copy-video-style/SKILL.md`):
+   ```bash
+   node extensions/copy-video-style/kit/style.mjs init "<project>/copy_style"
+   node "<project>/copy_style/style.mjs" reference "<link_or_file>"
+   node "<project>/copy_style/style.mjs" cuts
+   node "<project>/copy_style/style.mjs" sheet
+   node "<project>/copy_style/style.mjs" colors
+   ```
+2. **Pick up to 3 signature moves** from the overview sheets, then pull a **12 fps close-up burst** on each entrance/exit (`node style.mjs sheet --from <t1> --to <t2> --fps 12` + `node style.mjs frames --at <peak_t>`) to measure exact timing in seconds, easing curve, typography, margins, and hex palette.
+3. Write the one-page **`style-card.md`** (real measured numbers, zero guesswork) and render an **original example video** in that style (new topic/words, never copying the reference's script or footage).
+4. **EditBro Full-Studio Advantage:** Unlike standalone sample skills, immediately offer to save the measured `style-card.md` into `~/.editbro/styles/<style_slug>/` AND apply it directly to the user's **own raw footage** via `scripts/viral_ugc_fusion.py` or `scripts/edit_pipeline.py --director pro` with full Premiere/AE/Resolve/CapCut export.
