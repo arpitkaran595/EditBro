@@ -110,6 +110,12 @@ import {
   renderBlueMuseThreeTierCaption,
   renderHollowOutlineGiantFigure,
   renderConcentricEditorialRings,
+  renderPosterBgSwap,
+  renderMarqueeWhipBehind,
+  renderFlutedOrbitArc,
+  renderSlateMetallicNode,
+  renderSpotlightStickerPolarity,
+  renderVelvetGlassOrb,
 } from '/__editbro_engines__/viral_talking_head_engine.js';
 
 const cv = document.getElementById('cv');
@@ -490,6 +496,98 @@ window.renderAt = function(localT) {
     });
     return;
   }
+
+  if (JOB.kind === 'poster_bg_swap') {
+    renderPosterBgSwap(ctx, localT, {
+      word: JOB.headline || 'FOCUS',
+      kicker: JOB.kicker || '',
+      variant: JOB.variant || 'cobalt',
+      startT: 0,
+      endT: dur,
+      width: W,
+      height: H,
+      yRatio: JOB.y_ratio || 0.24,
+      serifFamily: "'PlayfairItalic', Georgia, serif",
+      sansFamily: "'InterTight', sans-serif",
+    });
+    return;
+  }
+
+  if (JOB.kind === 'marquee_whip_behind') {
+    renderMarqueeWhipBehind(ctx, localT, {
+      word: JOB.headline || 'focus',
+      kicker: JOB.kicker || '',
+      hollow: Boolean(JOB.hollow),
+      startT: 0,
+      endT: dur,
+      width: W,
+      height: H,
+      yRatio: JOB.y_ratio || 0.24,
+      accent: JOB.accent || '#FACC15',
+      sansFamily: "'InterTight', sans-serif",
+    });
+    return;
+  }
+
+  if (JOB.kind === 'fluted_orbit_arc') {
+    renderFlutedOrbitArc(ctx, localT, {
+      headline: JOB.headline || 'key shift',
+      tags: JOB.tags || [],
+      startT: 0,
+      endT: dur,
+      width: W,
+      height: H,
+      sansFamily: "'InterTight', sans-serif",
+      serifFamily: "'PlayfairItalic', Georgia, serif",
+      monoFamily: "'JBMono', monospace",
+    });
+    return;
+  }
+
+  if (JOB.kind === 'slate_metallic_node') {
+    renderSlateMetallicNode(ctx, localT, {
+      word: JOB.headline || 'LIMITS',
+      kicker: JOB.kicker || '',
+      tags: JOB.tags || [],
+      startT: 0,
+      endT: dur,
+      width: W,
+      height: H,
+      sansFamily: "'InterTight', sans-serif",
+      monoFamily: "'JBMono', monospace",
+    });
+    return;
+  }
+
+  if (JOB.kind === 'spotlight_sticker_polarity') {
+    renderSpotlightStickerPolarity(ctx, localT, {
+      word: JOB.headline || 'BRAIN',
+      kicker: JOB.kicker || '',
+      variant: JOB.variant || 'cream_blob',
+      startT: 0,
+      endT: dur,
+      width: W,
+      height: H,
+      yRatio: JOB.y_ratio || 0.24,
+      sansFamily: "'InterTight', sans-serif",
+      serifFamily: "'PlayfairItalic', Georgia, serif",
+    });
+    return;
+  }
+
+  if (JOB.kind === 'velvet_glass_orb') {
+    renderVelvetGlassOrb(ctx, localT, {
+      word: JOB.headline || 'limits',
+      kicker: JOB.kicker || '',
+      tags: JOB.tags || [],
+      startT: 0,
+      endT: dur,
+      width: W,
+      height: H,
+      sansFamily: "'InterTight', sans-serif",
+    });
+    return;
+  }
 };
 </script>
 </body>
@@ -550,10 +648,20 @@ try {
     await document.fonts.ready;
   });
 
+  const OPAQUE_KINDS = new Set([
+    'polarity_cutaway',
+    'poster_bg_swap',
+    'marquee_whip_behind',
+    'spotlight_sticker_polarity',
+    'fluted_orbit_arc',
+    'slate_metallic_node',
+    'velvet_glass_orb',
+    'color_wall_marquee',
+  ]);
   for (const job of jobs) {
     const dur = Math.max(0.4, Number(job.duration || 2.2));
     const totalFrames = Math.max(2, Math.round(dur * FPS));
-    const isAlpha = job.kind !== 'polarity_cutaway';
+    const isAlpha = !OPAQUE_KINDS.has(job.kind);
     const outPath = path.resolve(job.out_path);
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
 

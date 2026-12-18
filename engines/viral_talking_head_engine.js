@@ -588,11 +588,581 @@ export function renderConcentricEditorialRings(ctx, t, cfg) {
 }
 
 function roundRect(ctx, x, y, w, h, r) {
+  const rr = Math.min(r, w / 2, h / 2);
   ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
   ctx.closePath();
+}
+
+/**
+ * 12. Rotoscoped Graphic Poster Background Swap (cobalt | target | grid)
+ * Composites behind foreground person matte so the entire room transforms into a Swiss/pop poster.
+ */
+export function renderPosterBgSwap(ctx, t, cfg) {
+  const {
+    word = "LIMITS",
+    kicker = "THEY SEE NO",
+    variant = "cobalt", // "cobalt" | "target" | "grid"
+    startT = 0,
+    endT = 2.4,
+    width = 1080,
+    height = 1920,
+    yRatio = 0.24,
+    serifFamily = "'Playfair Display', Georgia, serif",
+    sansFamily = "'Inter Tight', sans-serif",
+  } = cfg;
+
+  if (t < startT || t > endT) return;
+  const lt = t - startT;
+  const dur = Math.max(0.4, endT - startT);
+  const u = EASING.expoOut(lt / 0.26);
+  const blur = velocityBlurPx(lt, 0.22, 10);
+
+  ctx.save();
+  if (variant === "target") {
+    ctx.fillStyle = "#F5F2EA";
+    ctx.fillRect(0, 0, width, height);
+    const cx = width * 0.5;
+    const cy = height * 0.42;
+    const maxR = Math.hypot(width, height) * 0.85;
+    const ringW = Math.round(width * 0.088);
+    const pulse = 1 + 0.03 * Math.sin(lt * 3.0);
+    for (let r = maxR; r > 0; r -= ringW) {
+      const idx = Math.floor(r / ringW);
+      ctx.fillStyle = idx % 2 === 0 ? "#B91C1C" : "#F5F2EA";
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * pulse, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (variant === "grid") {
+    ctx.fillStyle = "#0D3B2B";
+    ctx.fillRect(0, 0, width, height);
+    ctx.strokeStyle = "rgba(245,242,234,0.14)";
+    ctx.lineWidth = 1.5;
+    const step = 48;
+    for (let x = 0; x <= width; x += step) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
+    }
+    for (let y = 0; y <= height; y += step) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+    }
+  } else {
+    const grad = ctx.createRadialGradient(width * 0.5, height * 0.38, 60, width * 0.5, height * 0.45, height * 0.72);
+    grad.addColorStop(0, "#1D4ED8");
+    grad.addColorStop(0.55, "#11256A");
+    grad.addColorStop(1, "#060D28");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, width, height);
+  }
+
+  // Tilted cream paper tape kicker strip at top-left
+  if (kicker) {
+    const ku = EASING.springPop(Math.min(1, lt / 0.28));
+    ctx.save();
+    ctx.translate(width * 0.07, height * 0.095);
+    ctx.rotate(-0.045);
+    ctx.scale(0.88 + 0.12 * ku, 0.88 + 0.12 * ku);
+    ctx.font = `700 ${Math.round(width * 0.028)}px ${sansFamily}`;
+    const kw = ctx.measureText(kicker.toLowerCase()).width;
+    const pw = kw + 38, ph = Math.round(width * 0.056);
+    ctx.fillStyle = "#E8E2D2";
+    roundRect(ctx, 0, 0, pw, ph, 6);
+    ctx.fill();
+    ctx.fillStyle = "#11131A";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(kicker.toLowerCase(), 19, ph * 0.52);
+    ctx.restore();
+  }
+
+  // Giant bold poster serif word behind speaker
+  const txt = String(word).toUpperCase().slice(0, 11);
+  let fs = Math.round(width * 0.215);
+  ctx.font = `900 ${fs}px ${serifFamily}`;
+  while (ctx.measureText(txt).width > width * 0.90 && fs > 72) {
+    fs -= 6;
+    ctx.font = `900 ${fs}px ${serifFamily}`;
+  }
+  const yC = Math.round(height * yRatio);
+  ctx.save();
+  ctx.translate(width / 2, yC + (1 - u) * 44);
+  const sc = (0.90 + 0.10 * u) * (1 + 0.025 * (lt / dur));
+  ctx.scale(sc, sc);
+  if (blur > 0.6) ctx.filter = `blur(${blur.toFixed(1)}px)`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = variant === "target" ? "#11131A" : "#F5F2EA";
+  ctx.shadowColor = variant === "target" ? "rgba(245,242,234,0.85)" : "rgba(0,0,0,0.45)";
+  ctx.shadowBlur = 18;
+  ctx.fillText(txt, 0, 0);
+  ctx.restore();
+  ctx.restore();
+}
+
+/**
+ * 13. Pure-Black Velocity-Blurred Marquee Behind Rotoscoped Speaker (solid or hollow outline)
+ */
+export function renderMarqueeWhipBehind(ctx, t, cfg) {
+  const {
+    word = "people",
+    kicker = "these",
+    hollow = false,
+    startT = 0,
+    endT = 2.3,
+    width = 1080,
+    height = 1920,
+    yRatio = 0.24,
+    accent = "#FACC15",
+    sansFamily = "'Inter Tight', sans-serif",
+  } = cfg;
+
+  if (t < startT || t > endT) return;
+  const lt = t - startT;
+  const dur = Math.max(0.4, endT - startT);
+  const u = EASING.expoOut(lt / 0.28);
+  const blur = velocityBlurPx(lt, 0.25, 16);
+  const exitFade = t > endT - 0.16 ? Math.max(0, (endT - t) / 0.16) : 1;
+
+  ctx.save();
+  ctx.fillStyle = "#000000";
+  ctx.fillRect(0, 0, width, height);
+
+  const txt = String(word).toLowerCase().slice(0, 12);
+  let fs = Math.round(width * 0.22);
+  ctx.font = `900 ${fs}px ${sansFamily}`;
+  while (ctx.measureText(txt).width > width * 0.90 && fs > 72) {
+    fs -= 6;
+    ctx.font = `900 ${fs}px ${sansFamily}`;
+  }
+  const yC = Math.round(height * yRatio);
+
+  if (kicker) {
+    ctx.save();
+    ctx.globalAlpha = exitFade * u * 0.85;
+    ctx.font = `500 ${Math.round(width * 0.036)}px ${sansFamily}`;
+    ctx.fillStyle = "#F5F2EA";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(kicker.toLowerCase(), width / 2, yC - fs * 0.62);
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.globalAlpha = exitFade;
+  const dx = (1 - u) * (width * 0.45);
+  ctx.translate(width / 2 + dx, yC);
+  ctx.scale(1 + 0.02 * (lt / dur), 1 + 0.02 * (lt / dur));
+  if (blur > 0.6) ctx.filter = `blur(${blur.toFixed(1)}px)`;
+  ctx.font = `900 ${fs}px ${sansFamily}`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  if (hollow) {
+    ctx.lineWidth = 4.5;
+    ctx.strokeStyle = accent;
+    ctx.strokeText(txt, 0, 0);
+  } else {
+    ctx.fillStyle = accent;
+    ctx.fillText(txt, 0, 0);
+  }
+  ctx.restore();
+  ctx.restore();
+}
+
+/**
+ * 14. Vertical Fluted Emerald Glass & Sweeping Orbital Arc Cutaway
+ */
+export function renderFlutedOrbitArc(ctx, t, cfg) {
+  const {
+    headline = "they see no limits",
+    tags = ["no limits", "no walls"],
+    startT = 0,
+    endT = 2.4,
+    width = 1080,
+    height = 1920,
+    sansFamily = "'Inter Tight', sans-serif",
+    serifFamily = "'Playfair Display', Georgia, serif",
+    monoFamily = "'JetBrains Mono', monospace",
+  } = cfg;
+
+  if (t < startT || t > endT) return;
+  const lt = t - startT;
+  const dur = Math.max(0.5, endT - startT);
+
+  ctx.save();
+  // Deep fluted emerald-glass ribs
+  const ribW = 28;
+  for (let x = 0; x < width; x += ribW) {
+    const g = ctx.createLinearGradient(x, 0, x + ribW, 0);
+    g.addColorStop(0, "#05140E");
+    g.addColorStop(0.45, "#0E3D2D");
+    g.addColorStop(0.55, "#15543E");
+    g.addColorStop(1, "#04110C");
+    ctx.fillStyle = g;
+    ctx.fillRect(x, 0, ribW, height);
+  }
+  // Soft center emerald radial lift
+  const glow = ctx.createRadialGradient(width * 0.5, height * 0.42, 40, width * 0.5, height * 0.42, width * 0.72);
+  glow.addColorStop(0, "rgba(52, 211, 153, 0.24)");
+  glow.addColorStop(1, "rgba(0, 0, 0, 0.45)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, width, height);
+
+  // Sweeping white orbital Bezier arc drawing smoothly
+  const arcP = EASING.expoOut(lt / 0.65);
+  ctx.save();
+  ctx.strokeStyle = "rgba(247, 245, 238, 0.88)";
+  ctx.lineWidth = 4;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  const steps = Math.max(2, Math.floor(48 * arcP));
+  for (let s = 0; s <= steps; s++) {
+    const p = s / 48;
+    const x = width * (0.12 + 0.72 * Math.sin(p * Math.PI));
+    const y = height * (0.20 + 0.34 * p);
+    if (s === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.restore();
+
+  // Stacking numbered white rounded tag cards along the arc
+  const cleanTags = (tags && tags.length ? tags : ["key shift", "next level"]).slice(0, 3);
+  cleanTags.forEach((tg, i) => {
+    const t0 = 0.28 + i * 0.36;
+    if (lt < t0) return;
+    const pu = EASING.springPop(Math.min(1, (lt - t0) / 0.28));
+    const tx = width * (0.34 + i * 0.08);
+    const ty = height * (0.48 - i * 0.085);
+    const cw = Math.round(width * 0.42);
+    const ch = 104;
+    ctx.save();
+    ctx.translate(tx + cw / 2, ty);
+    ctx.scale(0.84 + 0.16 * pu, 0.84 + 0.16 * pu);
+    ctx.globalAlpha = Math.min(1, pu * 1.4);
+    ctx.shadowColor = "rgba(0,0,0,0.36)";
+    ctx.shadowBlur = 26;
+    ctx.shadowOffsetY = 12;
+    ctx.fillStyle = "#F5F2EA";
+    roundRect(ctx, -cw / 2, -ch / 2, cw, ch, 18);
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.font = `700 20px ${monoFamily}`;
+    ctx.fillStyle = "#0F766E";
+    ctx.fillText(`0${i + 1}`, -cw / 2 + 24, -18);
+    ctx.font = `800 34px ${sansFamily}`;
+    ctx.fillStyle = "#11131A";
+    ctx.fillText(String(tg).slice(0, 18), -cw / 2 + 24, 18);
+    ctx.restore();
+  });
+
+  // Lower mixed serif headline + search pill caption
+  const parts = String(headline).trim().split(/\s+/);
+  const lastW = parts.length > 1 ? parts.pop() : "";
+  const lead = parts.join(" ");
+  const hu = EASING.expoOut(Math.min(1, (lt - 0.12) / 0.30));
+  ctx.save();
+  ctx.globalAlpha = hu;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = `700 62px ${sansFamily}`;
+  ctx.fillStyle = "#F5F2EA";
+  ctx.fillText(lead, width / 2, height * 0.69);
+  if (lastW) {
+    ctx.font = `italic 700 76px ${serifFamily}`;
+    ctx.fillStyle = "#6EE7B7";
+    ctx.fillText(lastW, width / 2, height * 0.745);
+  }
+
+  // Bottom frosted search-pill caption
+  const pw = Math.round(width * 0.72), ph = 64;
+  ctx.fillStyle = "#F5F2EA";
+  roundRect(ctx, (width - pw) / 2, height * 0.805, pw, ph, 32);
+  ctx.fill();
+  ctx.font = `600 26px ${sansFamily}`;
+  ctx.fillStyle = "#11131A";
+  ctx.fillText(`⌕  ${String(headline).slice(0, 34)}`, width / 2, height * 0.805 + ph / 2 + 1);
+  ctx.restore();
+  ctx.restore();
+}
+
+/**
+ * 15. Ribbed Charcoal Slate + Metallic Silver Monumental Type & Avatar Node Diagram
+ */
+export function renderSlateMetallicNode(ctx, t, cfg) {
+  const {
+    word = "LIMITS",
+    kicker = "THEY SEE NO",
+    tags = ["no limits", "no walls"],
+    startT = 0,
+    endT = 2.4,
+    width = 1080,
+    height = 1920,
+    sansFamily = "'Inter Tight', sans-serif",
+    monoFamily = "'JetBrains Mono', monospace",
+  } = cfg;
+
+  if (t < startT || t > endT) return;
+  const lt = t - startT;
+  const dur = Math.max(0.5, endT - startT);
+
+  ctx.save();
+  ctx.fillStyle = "#0A0C10";
+  ctx.fillRect(0, 0, width, height);
+  // Ribbed vertical architectural stripes
+  ctx.fillStyle = "rgba(255,255,255,0.035)";
+  for (let x = 0; x < width; x += 26) {
+    ctx.fillRect(x, 0, 12, height);
+  }
+
+  // Kicker + Metallic Silver Display Word
+  const u = EASING.expoOut(lt / 0.28);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = `600 28px ${monoFamily}`;
+  ctx.fillStyle = "rgba(245,242,234,0.62)";
+  ctx.fillText(String(kicker).toUpperCase(), width / 2, height * 0.21);
+
+  const txt = String(word).toUpperCase().slice(0, 11);
+  let fs = Math.round(width * 0.20);
+  ctx.font = `900 ${fs}px ${sansFamily}`;
+  while (ctx.measureText(txt).width > width * 0.88 && fs > 72) {
+    fs -= 6;
+    ctx.font = `900 ${fs}px ${sansFamily}`;
+  }
+  const metGrad = ctx.createLinearGradient(0, height * 0.26, 0, height * 0.38);
+  metGrad.addColorStop(0, "#FFFFFF");
+  metGrad.addColorStop(0.55, "#CBD5E1");
+  metGrad.addColorStop(1, "#475569");
+  ctx.save();
+  ctx.translate(width / 2, height * 0.315 + (1 - u) * 36);
+  ctx.fillStyle = metGrad;
+  ctx.fillText(txt, 0, 0);
+  ctx.restore();
+
+  // Centered circular avatar node + subtle pulse ring
+  const nu = EASING.springPop(Math.min(1, (lt - 0.15) / 0.32));
+  const ncx = width / 2, ncy = height * 0.56;
+  ctx.save();
+  ctx.translate(ncx, ncy);
+  ctx.scale(nu, nu);
+  ctx.strokeStyle = "rgba(255,255,255,0.18)";
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(0, 0, 108, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = "#171A23";
+  ctx.beginPath(); ctx.arc(0, 0, 72, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "#E2E8F0";
+  ctx.lineWidth = 3.5;
+  ctx.stroke();
+  // Clean vector person silhouette inside avatar node
+  ctx.fillStyle = "#F8FAFC";
+  ctx.beginPath(); ctx.arc(0, -14, 18, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, 32, 30, Math.PI, 0); ctx.fill();
+  ctx.restore();
+
+  // Radiating dark pill labels
+  const cleanTags = (tags && tags.length ? tags : ["clarity", "momentum"]).slice(0, 2);
+  cleanTags.forEach((tg, i) => {
+    const t0 = 0.34 + i * 0.32;
+    if (lt < t0) return;
+    const pu = EASING.springPop(Math.min(1, (lt - t0) / 0.28));
+    const px = i === 0 ? width * 0.24 : width * 0.76;
+    const py = height * 0.48;
+    const pw = 290, ph = 66;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.scale(0.86 + 0.14 * pu, 0.86 + 0.14 * pu);
+    ctx.fillStyle = "#1A1E29";
+    roundRect(ctx, -pw / 2, -ph / 2, pw, ph, 16);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.18)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.font = `700 28px ${sansFamily}`;
+    ctx.fillStyle = "#F8FAFC";
+    ctx.fillText(String(tg).slice(0, 16), 0, 2);
+    ctx.restore();
+  });
+
+  // Bottom 4-segment story progress bar
+  const segW = 140, gap = 18;
+  const totalW = segW * 4 + gap * 3;
+  const sx0 = (width - totalW) / 2;
+  const sy = height * 0.84;
+  const activeProg = (lt / dur) * 4;
+  for (let i = 0; i < 4; i++) {
+    ctx.fillStyle = "rgba(255,255,255,0.18)";
+    roundRect(ctx, sx0 + i * (segW + gap), sy, segW, 7, 3.5);
+    ctx.fill();
+    const fillFrac = Math.max(0, Math.min(1, activeProg - i));
+    if (fillFrac > 0) {
+      ctx.fillStyle = "#F8FAFC";
+      roundRect(ctx, sx0 + i * (segW + gap), sy, segW * fillFrac, 7, 3.5);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+/**
+ * 16. Spotlight Polarity Flip Behind Rotoscoped Speaker (cobalt | cream_blob | obsidian)
+ */
+export function renderSpotlightStickerPolarity(ctx, t, cfg) {
+  const {
+    word = "BRAIN",
+    kicker = "a billionaire",
+    variant = "cream_blob", // "cobalt" | "cream_blob" | "obsidian"
+    startT = 0,
+    endT = 2.3,
+    width = 1080,
+    height = 1920,
+    yRatio = 0.24,
+    sansFamily = "'Inter Tight', sans-serif",
+    serifFamily = "'Playfair Display', Georgia, serif",
+  } = cfg;
+
+  if (t < startT || t > endT) return;
+  const lt = t - startT;
+  const u = EASING.expoOut(lt / 0.25);
+  const blur = velocityBlurPx(lt, 0.22, 10);
+
+  ctx.save();
+  if (variant === "cream_blob") {
+    ctx.fillStyle = "#F5F2EA";
+    ctx.fillRect(0, 0, width, height);
+    // Bold electric-blue organic corner accent
+    ctx.fillStyle = "#1D4ED8";
+    ctx.beginPath();
+    ctx.ellipse(width * 0.16, height * 0.78, width * 0.34, height * 0.22, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (variant === "cobalt") {
+    const g = ctx.createRadialGradient(width * 0.5, height * 0.4, 80, width * 0.5, height * 0.45, height * 0.7);
+    g.addColorStop(0, "#2563EB");
+    g.addColorStop(1, "#091540");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, width, height);
+  } else {
+    ctx.fillStyle = "#08090D";
+    ctx.fillRect(0, 0, width, height);
+  }
+
+  const ink = variant === "cream_blob" ? "#11131A" : "#FFFFFF";
+  const yC = Math.round(height * yRatio);
+  if (kicker) {
+    ctx.font = `italic 700 ${Math.round(width * 0.044)}px ${serifFamily}`;
+    ctx.fillStyle = ink;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(kicker, width / 2, yC - width * 0.12);
+  }
+
+  const txt = String(word).toUpperCase().slice(0, 11);
+  let fs = Math.round(width * 0.22);
+  ctx.font = `900 ${fs}px ${sansFamily}`;
+  while (ctx.measureText(txt).width > width * 0.90 && fs > 72) {
+    fs -= 6;
+    ctx.font = `900 ${fs}px ${sansFamily}`;
+  }
+  ctx.save();
+  ctx.translate(width / 2, yC + (1 - u) * 38);
+  if (blur > 0.6) ctx.filter = `blur(${blur.toFixed(1)}px)`;
+  ctx.fillStyle = ink;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(txt, 0, 0);
+  ctx.restore();
+  ctx.restore();
+}
+
+/**
+ * 17. Velvet Luminous Golden Orb Cutaway with Minimal Floating Callouts
+ */
+export function renderVelvetGlassOrb(ctx, t, cfg) {
+  const {
+    word = "limits",
+    kicker = "they see no",
+    tags = ["no limits", "no walls"],
+    startT = 0,
+    endT = 2.4,
+    width = 1080,
+    height = 1920,
+    sansFamily = "'Inter Tight', sans-serif",
+  } = cfg;
+
+  if (t < startT || t > endT) return;
+  const lt = t - startT;
+  const dur = Math.max(0.5, endT - startT);
+
+  ctx.save();
+  const bg = ctx.createRadialGradient(width / 2, height * 0.42, 60, width / 2, height * 0.46, height * 0.68);
+  bg.addColorStop(0, "#6E5221");
+  bg.addColorStop(0.45, "#2C1E0B");
+  bg.addColorStop(1, "#0B0804");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, width, height);
+
+  // Luminous golden 3D-shaded sphere
+  const orbU = EASING.springPop(Math.min(1, lt / 0.42));
+  const floatY = Math.sin(lt * 2.4) * 14;
+  const orbR = Math.round(width * 0.165);
+  const ocx = width / 2, ocy = height * 0.42 + floatY;
+  ctx.save();
+  ctx.translate(ocx, ocy);
+  ctx.scale(orbU, orbU);
+  const halo = ctx.createRadialGradient(0, 0, orbR * 0.4, 0, 0, orbR * 2.2);
+  halo.addColorStop(0, "rgba(250, 204, 21, 0.42)");
+  halo.addColorStop(1, "rgba(250, 204, 21, 0)");
+  ctx.fillStyle = halo;
+  ctx.beginPath(); ctx.arc(0, 0, orbR * 2.2, 0, Math.PI * 2); ctx.fill();
+
+  const sph = ctx.createRadialGradient(-orbR * 0.28, -orbR * 0.30, orbR * 0.08, 0, 0, orbR);
+  sph.addColorStop(0, "#FEF3C7");
+  sph.addColorStop(0.45, "#EAB308");
+  sph.addColorStop(1, "#854D0E");
+  ctx.fillStyle = sph;
+  ctx.beginPath(); ctx.arc(0, 0, orbR, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // Minimal floating glass tags around orb
+  const cleanTags = (tags && tags.length ? tags : ["no limits", "no walls"]).slice(0, 2);
+  cleanTags.forEach((tg, i) => {
+    const t0 = 0.28 + i * 0.36;
+    if (lt < t0) return;
+    const pu = EASING.springPop(Math.min(1, (lt - t0) / 0.26));
+    const tx = i === 0 ? width * 0.74 : width * 0.56;
+    const ty = i === 0 ? height * 0.34 : height * 0.56;
+    const pw = 230, ph = 54;
+    ctx.save();
+    ctx.translate(tx, ty);
+    ctx.scale(0.86 + 0.14 * pu, 0.86 + 0.14 * pu);
+    ctx.fillStyle = "rgba(255,255,255,0.16)";
+    roundRect(ctx, -pw / 2, -ph / 2, pw, ph, 14);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.28)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.font = `700 24px ${sansFamily}`;
+    ctx.fillStyle = "#FEF9C3";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(tg).slice(0, 16), 0, 1);
+    ctx.restore();
+  });
+
+  // Lower bold lowercase word + caption
+  const tu = EASING.expoOut(lt / 0.30);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = `900 ${Math.round(width * 0.11)}px ${sansFamily}`;
+  ctx.fillStyle = "#F7F5EE";
+  ctx.fillText(String(word).toLowerCase().slice(0, 14), width / 2, height * 0.78 + (1 - tu) * 24);
+  ctx.font = `600 32px ${sansFamily}`;
+  ctx.fillStyle = "rgba(254, 243, 199, 0.72)";
+  ctx.fillText(String(kicker).toLowerCase(), width / 2, height * 0.835);
+  ctx.restore();
 }
