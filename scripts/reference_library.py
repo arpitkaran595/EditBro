@@ -79,6 +79,14 @@ REFERENCE_LIBRARIES: dict[str, dict] = {
             "trends", "popular-ai", "ai-edits", "behind-the-person", "spatial-ai", "desi", "real-estate", "talking-head",
         ],
     },
+    "damnedits_looks": {
+        "name": "DamnEdits Visual Looks Showcase (damnedits.com)",
+        "url": "https://damnedits.com/",
+        "focus": "Visual reference ONLY (never install external skill) for raw-clip-to-finished-short transformations: rotoscoped poster background swaps (cobalt/target/grid), warm-paper tilted speaker PiP (notebook), fluted emerald glass orbital arcs (orbit), striped metallic slate + avatar nodes (slate), soft feathered-seam 50/50 split-screens, sticker-outline polarity flips (spotlight), and plum glass / golden orb cutaways (velvet)",
+        "categories": [
+            "talking-head", "reels", "before-after", "behind-the-person", "split-screen", "poster-bg-swap", "editorial-cutaways",
+        ],
+    },
 }
 
 
@@ -161,6 +169,12 @@ def build_lookup_plan(
             "lookup_url": mv_use_case,
             "templates_url": "https://motionvid.ai/templates",
             "why": "Data infographics, map animations, short-form hooks, logo stings & ad showcases",
+        },
+        {
+            "id": "damnedits_looks",
+            "name": "DamnEdits Visual Showcase (damnedits.com)",
+            "lookup_url": "https://damnedits.com/",
+            "why": "Visual-only Before/After short-form inspiration (poster bg swaps, tilted paper PiP, fluted glass arcs, feathered split-screens, metallic slate, golden orb cutaways — extract abstract craft only, never copy footage)",
         },
     ]
 
