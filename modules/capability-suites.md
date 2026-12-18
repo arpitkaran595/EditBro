@@ -9,7 +9,7 @@ Instead of scanning 40+ overlapping skills, every EditBro task maps cleanly to *
 - **Zero-Token Pre-Step:** Run `python scripts/auto_classify_footage.py <raw_video>` first.
 - **Primary Built-In Engine:** `scripts/edit_pipeline.py --director pro` + `scripts/subject_matte.py` + `scripts/storyboard_studio.py`.
 - **Signature Style Packs:** `styles/moonshot-shortform-pro/` (8 reverse-engineered short-form archetypes: behind-speaker depth, golden-hour serif, video-through-text cutout, mixed-weight aura/swiss, liquid-glass pill, editorial paper index card, podcast sticker outline, spatial orbit & big figure), `styles/viral-talking-head-edits/`, `styles/hormozi-kinetic-pop/`, `styles/hinglish-creator-tech/`.
-- **Merged Companions (load only when specifically needed):** `sam-villaz-animations` (transcript-driven HTML overlays), `viral-talking-head-edits` (living pattern bank), `claude-video-effects` (behind-head VFX), `video-talkcraft`, `cut-video`, `subtitle-correction`.
+- **Merged Companions (load only when specifically needed):** `sam-villaz-animations` (transcript-driven HTML overlays), `viral-talking-head-edits` (living pattern bank), `video-use` (`browser-use/video-use`, MIT), `claude-video-effects` (behind-head VFX), `video-talkcraft`, `cut-video`, `subtitle-correction`.
 
 ## Suite 2 — Launch Film, SaaS & Kinetic Motion Suite
 - **Trigger:** Product launch videos, SaaS demos, kinetic typography, UI walkthroughs, bento dashboards, 60fps promos.
@@ -43,7 +43,7 @@ Instead of scanning 40+ overlapping skills, every EditBro task maps cleanly to *
 ## Suite 6 — Multi-NLE Zero-Lock-In Delivery & Packaging Suite
 - **Trigger:** Editable project exports, aspect reframing, thumbnails, Behance case studies, WhatsApp delivery.
 - **Primary Built-In Engine:** `scripts/export_project.py` (AE `.jsx`, Premiere/Resolve XML, FCPXML, CapCut draft, `tweak.html`), `scripts/reframe_safe.py` (`--max-mb`), `scripts/thumbnail_gen.py`, `scripts/behance_builder.py`.
-- **Merged Companions:** `video-shotcraft` (`Vincentwei1021/video-shotcraft` — 124 shot recipe cards, 150 motion previews, Motion Workbench, `render-stills-fast.mjs`, beat sync & JianYing/CapCut export via `scripts/shotcraft_bridge.py`), `opencut` (`opencut-app/opencut`, MIT open-source CapCut web NLE companion), `davinci-resolve-skills`.
+- **Merged Companions:** `video-shotcraft` (`Vincentwei1021/video-shotcraft` — 124 shot recipe cards, 150 motion previews, Motion Workbench, `render-stills-fast.mjs`, beat sync & JianYing/CapCut export via `scripts/shotcraft_bridge.py`), `opencut` (`opencut-app/opencut`, MIT open-source CapCut web NLE companion), `Monet` (`Monet-AI-Editor/Monet`, MIT terminal-native AI NLE/MCP companion), `OpenChatCut` (optional external AGPL-3.0 NLE), `buttercut` (optional external PolyForm Noncommercial FCPXML companion), `davinci-resolve-skills`.
 
 ---
 

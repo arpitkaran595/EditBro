@@ -296,6 +296,34 @@ TOOLS_META = {
         "subpath": "skills/openmontage-creative-director",
         "summary": "External AGPL-3.0 agentic video production system (auto-detected only if installed separately by the user; zero files bundled in EditBro)",
     },
+    "video-use": {
+        "repo": "https://github.com/browser-use/video-use",
+        "license": "MIT",
+        "skill_name": "video-use",
+        "subpath": ".",
+        "summary": "Coding-agent video editing skill (browser-use/video-use, MIT) for programmatic clip editing & multi-step video workflows",
+    },
+    "OpenChatCut": {
+        "repo": "https://github.com/0xsline/OpenChatCut",
+        "license": "AGPL-3.0",
+        "skill_name": "OpenChatCut",
+        "subpath": ".",
+        "summary": "External AGPL-3.0 local-first conversational AI NLE with multi-track timeline & MCP (not bundled in EditBro)",
+    },
+    "buttercut": {
+        "repo": "https://github.com/barefootford/buttercut",
+        "license": "PolyForm-Noncommercial-1.0.0 (+ Commercial Output)",
+        "skill_name": "buttercut",
+        "subpath": "skills",
+        "summary": "External PolyForm Noncommercial FCPXML/Claude Code video editing companion (Copyright 2025 TubeSalt LLC; zero files bundled in EditBro)",
+    },
+    "Monet": {
+        "repo": "https://github.com/Monet-AI-Editor/Monet",
+        "license": "MIT",
+        "skill_name": "Monet",
+        "subpath": ".",
+        "summary": "Terminal-native open-source AI desktop video editor with embedded PTY, editorctl CLI, MCP bridge & Monet Canvas",
+    },
 }
 
 
