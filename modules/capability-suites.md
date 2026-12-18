@@ -33,7 +33,7 @@ Instead of scanning 40+ overlapping skills, every EditBro task maps cleanly to *
 ## Suite 4 — Reference Forensics & Prompt Research Suite
 - **Trigger:** *"Clone this style"*, *"analyze this reel"*, *"find non-generic motion references"*.
 - **Primary Built-In Engine:** `scripts/watch_video.py` + `scripts/analyze_reference.py` (`VIDEO.md` 7-layer abstract tokens — never copies footage) + `scripts/reference_library.py` (5 curated libraries: `promptmotion.org`, `refs.video`, `createmotion.io`, `youmind.com`, `motionvid.ai`).
-- **Merged Companions:** `rea-video` (deep 7-layer decomposition), `reanimate` (frame-by-frame motion proof), `agent-reach` (web/social reader), `video-comparer`.
+- **Merged Companions:** `copy-video-style` (`extensions/copy-video-style/`, MIT — paste any video, 12 fps signature-move forensics, one-page `style-card.md` + original example render), `rea-video` (deep 7-layer decomposition), `reanimate` (frame-by-frame motion proof), `agent-reach` (web/social reader), `video-comparer`.
 
 ## Suite 5 — Voice, Hindi TTS, Sound & Broadcast Audio Suite
 - **Trigger:** Hindi/English voiceovers, voice auditions, sound design, music generation, speech ducking, LUFS mastering.

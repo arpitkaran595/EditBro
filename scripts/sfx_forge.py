@@ -27,16 +27,16 @@ SAMPLE_RATE = 48000
 REPO_SFX_CC0 = Path(__file__).resolve().parent.parent / "assets" / "sfx_cc0"
 
 LEGACY_TO_REAL_CC0: dict[str, str] = {
-    "whoosh_soft": "swipe_clean.ogg",
-    "whoosh_whip": "whoosh_quick.ogg",
-    "paper_slide": "whoosh_air.ogg",
-    "pop_bubble": "pop_in.ogg",
-    "ui_click": "tick_crisp.ogg",
-    "shutter_snap": "click_classic.ogg",
-    "digital_blip": "pop_drop2.ogg",
-    "sub_impact": "impact_soft.ogg",
-    "riser_tension": "riser_short.ogg",
-    "ui_chime": "chime_bell.ogg",
+    "whoosh_soft": "reel_card_swoosh_01.wav",
+    "whoosh_whip": "reel_whoosh_title_pop.wav",
+    "paper_slide": "reel_card_swoosh_01.wav",
+    "pop_bubble": "reel_select_ui.wav",
+    "ui_click": "reel_glass_ui_click_01.wav",
+    "shutter_snap": "reel_camera_shutter_01.wav",
+    "digital_blip": "reel_glitchy_button.wav",
+    "sub_impact": "reel_sub_impact_combo.wav",
+    "riser_tension": "reel_rip_bass_ocular.wav",
+    "ui_chime": "reel_orbit_chime_01.wav",
 }
 
 
@@ -339,9 +339,23 @@ def forge_all(out_dir: Path) -> dict[str, str]:
                 written[ogg.stem] = str(dst_wav)
             except subprocess.CalledProcessError:
                 continue
-        # Upgrade canonical legacy SFX slots directly to real curated CC0 recordings when available
-        for legacy_key, real_ogg in LEGACY_TO_REAL_CC0.items():
-            real_wav = out_dir / f"{Path(real_ogg).stem}.wav"
+        for wav_src in sorted(REPO_SFX_CC0.glob("*.wav")):
+            dst_wav = out_dir / wav_src.name
+            try:
+                subprocess.run(
+                    [
+                        ffmpeg, "-y", "-v", "error", "-i", str(wav_src),
+                        "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(dst_wav),
+                    ],
+                    check=True,
+                )
+                written[wav_src.stem] = str(dst_wav)
+            except subprocess.CalledProcessError:
+                shutil.copy2(wav_src, dst_wav)
+                written[wav_src.stem] = str(dst_wav)
+        # Upgrade canonical legacy SFX slots directly to real curated studio recordings when available
+        for legacy_key, real_file in LEGACY_TO_REAL_CC0.items():
+            real_wav = out_dir / f"{Path(real_file).stem}.wav"
             if real_wav.exists():
                 dst = out_dir / f"{legacy_key}.wav"
                 shutil.copy2(real_wav, dst)
@@ -367,25 +381,34 @@ def pick_variation(sfx_dir: Path, family: str, index: int = 0) -> Path:
     family = aliases.get(family, family)
     families = {
         "whoosh": [
+            "reel_whoosh_title_pop.wav", "reel_card_swoosh_01.wav",
             "swipe_clean.wav", "whoosh_quick.wav", "whoosh_air.wav", "whoosh_organic.wav",
             "whoosh_chop.wav", "whoosh_sweep.wav", "whoosh_satin_1.wav", "whoosh_satin_2.wav", "whoosh_satin_3.wav",
         ],
         "reverse": ["whoosh_reverse_1.wav", "whoosh_reverse_2.wav"],
         "chime": [
+            "reel_orbit_chime_01.wav", "reel_hook_shimmer_01.wav",
             "chime_crystal_1.wav", "chime_bell.wav", "chime_crystal_2.wav",
             "chime_triangle.wav", "chime_crystal_3.wav", "chime_crystal_4.wav",
         ],
-        "sparkle": ["sparkle_shimmer_1.wav", "sparkle_shimmer_2.wav", "sparkle_chord.wav"],
+        "sparkle": ["reel_hook_shimmer_01.wav", "sparkle_shimmer_1.wav", "sparkle_shimmer_2.wav", "sparkle_chord.wav"],
         "pop": [
+            "reel_select_ui.wav", "reel_glitchy_button.wav",
             "pop_in.wav", "pop_warm_2.wav", "pop_plop.wav", "pop_warm_3.wav",
             "pop_mouth.wav", "pop_drop1.wav", "pop_warm_4.wav", "pop_drop2.wav", "pop_soft.wav",
         ],
         "tap": [
-            "tick_crisp.wav", "select_1.wav", "tick_ui.wav", "click_classic.wav",
-            "select_2.wav", "tick_soft.wav", "ui_tap_1.wav", "ui_tap_2.wav",
+            "reel_glass_ui_click_01.wav", "reel_camera_shutter_01.wav", "reel_camera_shutter_02.wav",
+            "reel_typewriter_click_01.wav", "reel_typewriter_click_02.wav", "reel_typewriter_click_03.wav",
+            "reel_select_menu_ticking.wav", "tick_crisp.wav", "select_1.wav", "tick_ui.wav", "click_classic.wav",
         ],
-        "impact": ["impact_soft.wav", "sub_impact_1.wav", "impact_cine.wav", "sub_impact_2.wav"],
-        "riser": ["riser_short.wav", "riser_tension.wav", "riser_chromatic.wav"],
+        "shutter": ["reel_camera_shutter_01.wav", "reel_camera_shutter_02.wav", "click_classic.wav"],
+        "counter": ["reel_odometer_counter_roll.wav", "reel_select_menu_ticking.wav", "reel_mechanic_gear.wav"],
+        "gear": ["reel_mechanic_gear.wav", "reel_gun_spin_round.wav"],
+        "glitch": ["reel_glitchy_button.wav", "reel_rip_bass_ocular.wav"],
+        "typewriter": ["reel_typewriter_click_01.wav", "reel_typewriter_click_02.wav", "reel_typewriter_click_03.wav"],
+        "impact": ["reel_sub_impact_combo.wav", "reel_rip_bass_ocular.wav", "impact_soft.wav", "sub_impact_1.wav", "impact_cine.wav"],
+        "riser": ["reel_rip_bass_ocular.wav", "riser_short.wav", "riser_tension.wav", "riser_chromatic.wav"],
     }
     candidates = [sfx_dir / fn for fn in families.get(family, []) if (sfx_dir / fn).exists()]
     if candidates:
