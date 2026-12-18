@@ -38,8 +38,8 @@ Instead of scanning 40+ overlapping skills, every EditBro task maps cleanly to *
 
 ## Suite 5 — Voice, Hindi TTS, Sound & Broadcast Audio Suite
 - **Trigger:** Hindi/English voiceovers, voice auditions, sound design, music generation, speech ducking, LUFS mastering.
-- **Primary Built-In Engine:** `scripts/voice_engine.py` (`indic_parler -> indicf5 -> edge-tts -> offline`), `scripts/hindi_text_prep.py`, `scripts/music_bed.py`, `assets/sfx_cc0/` + `scripts/sfx_forge.py`, `scripts/beat_sync.py`, `scripts/audio_master.py` (`-17 dB` ducking, `-14.5 LUFS`, 4 WAV stems).
-- **Merged Companions:** `earshot` (`Leonxlnx/earshot` MIT — 922 CPU-only procedural SFX, `https://leonxlnx.github.io/earshot-site/` interactive catalog, `real-sound` film audio suite & MCP server), `librosa` (advanced beat/onset tracking).
+- **Primary Built-In Engine:** `scripts/voice_engine.py` (`elevenlabs [free 10k/mo if key set] -> indic_parler -> indicf5 -> edge-tts -> offline`), `scripts/hindi_text_prep.py`, `scripts/music_bed.py`, `assets/sfx_cc0/` + `scripts/sfx_forge.py`, `scripts/beat_sync.py`, `scripts/audio_master.py` (`-17 dB` ducking, `-14.5 LUFS`, 4 WAV stems).
+- **Merged Companions:** `elevenlabs-mcp` (`elevenlabs/elevenlabs-mcp` MIT — 1-command setup via `python scripts/setup_elevenlabs_mcp.py`; uses free 10k chars/mo tier and falls back automatically to free local/Edge TTS when exhausted), `earshot` (`Leonxlnx/earshot` MIT — 922 CPU-only procedural SFX, `https://leonxlnx.github.io/earshot-site/` interactive catalog, `real-sound` film audio suite & MCP server), `librosa` (advanced beat/onset tracking).
 
 ## Suite 6 — Multi-NLE Zero-Lock-In Delivery & Packaging Suite
 - **Trigger:** Editable project exports, aspect reframing, thumbnails, Behance case studies, WhatsApp delivery.

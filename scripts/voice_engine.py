@@ -4,7 +4,7 @@ Provides one clean interface:
     synthesize(text, voice_id, style, out_wav)
 
 Engine fallback order:
-    indic_parler -> indicf5 (if installed) -> edge-tts -> offline fallback
+    elevenlabs (if ELEVENLABS_API_KEY set & quota available) -> indic_parler -> indicf5 (if installed) -> edge-tts -> offline fallback
 
 Outputs strict mono 48 kHz PCM WAV compatible with audio_master.py 50 Hz ducking & LUFS mastering.
 """
@@ -20,6 +20,8 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.error
+import urllib.request
 import wave
 from pathlib import Path
 from typing import Any, Callable
@@ -100,7 +102,46 @@ STYLE_PROMPTS = {
     ),
 }
 
-ENGINE_ORDER = ("indic_parler", "indicf5", "edge-tts", "offline")
+ENGINE_ORDER = ("elevenlabs", "indic_parler", "indicf5", "edge-tts", "offline")
+
+# Default multilingual ElevenLabs voice ID (Rachel / multilingual_v2; user can override via ELEVENLABS_VOICE_ID or voice_id)
+DEFAULT_ELEVENLABS_VOICE_ID = "21m00Tcm4TlvDq8ikWAM"
+ELEVENLABS_NAMED_VOICES = {
+    "rachel": "21m00Tcm4TlvDq8ikWAM",
+    "adam": "pNInz6obpgDQGcFmaJgB",
+    "antoni": "ErXwobaYiN019PkySvjV",
+    "bella": "EXAVITQu4vr4xnSDxMaL",
+    "josh": "TxGEqnHWrfWFTfGW9XjX",
+}
+
+
+def get_elevenlabs_api_key() -> str | None:
+    key = (os.environ.get("ELEVENLABS_API_KEY") or "").strip()
+    return key or None
+
+
+def get_elevenlabs_quota(api_key: str | None = None, timeout: int = 8) -> dict[str, Any] | None:
+    """Query ElevenLabs remaining monthly character credits without exposing the key."""
+    key = api_key or get_elevenlabs_api_key()
+    if not key:
+        return None
+    req = urllib.request.Request(
+        "https://api.elevenlabs.io/v1/user/subscription",
+        headers={"xi-api-key": key, "Accept": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            data = json.loads(resp.read().decode("utf-8", errors="replace"))
+        used = int(data.get("character_count", 0))
+        limit = int(data.get("character_limit", 0))
+        return {
+            "tier": data.get("tier", "unknown"),
+            "character_count": used,
+            "character_limit": limit,
+            "remaining_characters": max(0, limit - used),
+        }
+    except Exception:
+        return None
 
 
 def _venv_python_for(venv_dir: Path) -> Path | None:
@@ -402,7 +443,82 @@ def _synth_offline(
         return {"engine": "offline", "backend": backend, "speaker": voice_id or "os", "style": style, "duration_sec": dur}
 
 
+def _synth_elevenlabs(
+    text: str,
+    voice_id: str,
+    style: str,
+    out_wav: Path,
+    *,
+    speed: float = 1.0,
+    **_: Any,
+) -> dict[str, Any]:
+    """Synthesize via ElevenLabs API (free 10k chars/month tier) and auto-fallback when quota is exhausted."""
+    api_key = get_elevenlabs_api_key()
+    if not api_key:
+        raise RuntimeError("ELEVENLABS_API_KEY not set")
+
+    needed_chars = len(text.strip())
+    quota = get_elevenlabs_quota(api_key)
+    if quota is not None and quota["character_limit"] > 0 and quota["remaining_characters"] < needed_chars:
+        raise RuntimeError(
+            f"ElevenLabs monthly quota exhausted (remaining {quota['remaining_characters']} < needed {needed_chars} chars)"
+        )
+
+    raw_vid = (voice_id or "").strip()
+    env_vid = (os.environ.get("ELEVENLABS_VOICE_ID") or "").strip()
+    if raw_vid.lower() in ELEVENLABS_NAMED_VOICES:
+        el_voice_id = ELEVENLABS_NAMED_VOICES[raw_vid.lower()]
+    elif len(raw_vid) >= 16 and raw_vid.isalnum():
+        el_voice_id = raw_vid
+    elif env_vid:
+        el_voice_id = env_vid
+    else:
+        el_voice_id = DEFAULT_ELEVENLABS_VOICE_ID
+
+    payload = json.dumps({
+        "text": text,
+        "model_id": os.environ.get("ELEVENLABS_MODEL_ID", "eleven_multilingual_v2"),
+        "voice_settings": {"stability": 0.5, "similarity_boost": 0.75},
+    }).encode("utf-8")
+
+    req = urllib.request.Request(
+        f"https://api.elevenlabs.io/v1/text-to-speech/{el_voice_id}",
+        data=payload,
+        headers={
+            "xi-api-key": api_key,
+            "Content-Type": "application/json",
+            "Accept": "audio/mpeg",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=45) as resp:
+            audio_bytes = resp.read()
+    except urllib.error.HTTPError as exc:
+        body = ""
+        try:
+            body = exc.read().decode("utf-8", errors="replace")[:200]
+        except Exception:
+            pass
+        raise RuntimeError(f"ElevenLabs HTTP {exc.code}: {body or exc.reason}") from exc
+
+    with tempfile.TemporaryDirectory(prefix="editbro_el_") as td:
+        raw_mp3 = Path(td) / "el.mp3"
+        raw_mp3.write_bytes(audio_bytes)
+        dur = _normalize_to_mono_48k_wav(raw_mp3, out_wav, speed=speed)
+        return {
+            "engine": "elevenlabs",
+            "speaker": el_voice_id,
+            "style": style,
+            "duration_sec": dur,
+            "remaining_characters": (
+                max(0, quota["remaining_characters"] - needed_chars) if quota else None
+            ),
+        }
+
+
 ENGINE_REGISTRY: dict[str, Callable[..., dict[str, Any]]] = {
+    "elevenlabs": _synth_elevenlabs,
     "indic_parler": _synth_indic_parler,
     "indicf5": _synth_indicf5,
     "edge-tts": _synth_edge_tts,
@@ -441,6 +557,8 @@ def synthesize(
     eff_engine = preferred_engine or cfg.get("engine")
 
     order = list(ENGINE_ORDER)
+    if eff_engine != "elevenlabs" and not get_elevenlabs_api_key() and "elevenlabs" in order:
+        order.remove("elevenlabs")
     if eff_engine and eff_engine in order:
         order.remove(eff_engine)
         order.insert(0, eff_engine)
@@ -579,6 +697,8 @@ def main() -> int:
     if args.status or not args.text:
         print(json.dumps({
             "engine_order": list(ENGINE_ORDER),
+            "elevenlabs_api_key_set": bool(get_elevenlabs_api_key()),
+            "elevenlabs_quota": get_elevenlabs_quota(),
             "indic_parler_installed": is_indic_parler_installed(),
             "indicf5_installed": is_indicf5_installed(),
             "parler_speakers": list(INDIC_PARLER_HINDI_SPEAKERS),
