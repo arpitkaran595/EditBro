@@ -15,6 +15,7 @@ python scripts/viral_ugc_fusion.py --input "<project>/raw/<video>" --project "<p
 Before designing any talking-head or UGC shot plan, ALWAYS check fresh real-world references instead of falling back to basic premade templates:
 - **`https://www.instagram.com/creativeedits.mov/`** — Latest viral talking-head motion graphics, rotoscope depth, smooth easing & 14-SFX rhythm.
 - **`https://makemoonshot.co/`** — Latest **`Trends` / `Popular AI` / `AI Edits` / `Behind the Person` / `Spatial AI` / `Desi`** showcase videos for zero-box editorial typography, rotoscope color-wall swaps, and 50/50 split-screen B-roll.
+- **`https://damnedits.com/`** — Visual Before/After short-form looks showcase (*visual reference only — never copy footage or install external skill*): rotoscoped poster background swaps (`poster`), tilted warm-paper speaker PiP (`notebook`), fluted-glass orbital arcs (`orbit`), metallic slate node diagrams (`slate`), feathered 50/50 split-screens, sticker-outline polarity flips (`spotlight`), and velvet/golden-orb cutaways (`velvet`).
 - Run `python scripts/reference_library.py --query "<topic/niche>" --category talking-head` (or inspect live) and blend fresh ideas into an **original, subtly tweaked variant** tailored to the user's exact script and lighting.
 
 ## Step 1: Preflight, Auto-Classify & Project Init
