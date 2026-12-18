@@ -324,6 +324,13 @@ TOOLS_META = {
         "subpath": ".",
         "summary": "Terminal-native open-source AI desktop video editor with embedded PTY, editorctl CLI, MCP bridge & Monet Canvas",
     },
+    "flow-mcp": {
+        "repo": "https://github.com/GTAI-1/flow-mcp",
+        "license": "ISC",
+        "skill_name": None,
+        "subpath": ".",
+        "summary": "Google Flow MCP server (Veo/Imagen AI video & B-roll generation using your Google AI subscription credits via local Chrome CDP; 1-command setup via scripts/setup_flow_mcp.py)",
+    },
 }
 
 
@@ -376,6 +383,11 @@ def status_report() -> dict[str, dict]:
         elif key == "agent-reach":
             local_ar = Path.home() / ".local" / "bin" / ("agent-reach.exe" if os.name == "nt" else "agent-reach")
             entry["cli_ready"] = bool(shutil.which("agent-reach") or shutil.which("agent-reach.exe") or local_ar.exists())
+        elif key == "flow-mcp":
+            flow_dist = Path.home() / ".editbro" / "flow-mcp" / "dist" / "index.js"
+            entry["installed"] = flow_dist.exists()
+            entry["path"] = str(flow_dist.parent.parent) if flow_dist.exists() else None
+            entry["setup_script"] = "scripts/setup_flow_mcp.py"
         report[key] = entry
     return report
 

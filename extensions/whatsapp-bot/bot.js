@@ -1,3 +1,8 @@
+/**
+ * Antigravity × EditBro WhatsApp Companion Bot
+ * Copyright (c) 2026 Arpit Ak (https://arpitkaran595.github.io/arpit-portfolio/)
+ * Licensed under the MIT License — creator attribution must be preserved.
+ */
 import 'dotenv/config';
 import makeWASocket, {
   useMultiFileAuthState,
@@ -139,6 +144,14 @@ const MIME_BY_EXT = {
   '.flv': 'video/x-flv',
 };
 
+const CREATOR_INFO = Object.freeze({
+  name: 'Arpit Ak',
+  portfolio: 'https://arpitkaran595.github.io/arpit-portfolio/',
+  instagram: '@i_am__arpittt',
+  repo: 'https://github.com/arpitkaran595/EditBro',
+  copyright: 'Copyright © 2026 Arpit Ak',
+});
+
 const BOT_PREFIX = '\u200B';
 const sentMessageIds = new Set();
 const botStartEpochSec = Math.floor(Date.now() / 1000);
@@ -148,6 +161,7 @@ let liveSettings = loadLiveSettings({
   videoFolder: VIDEO_FOLDER,
   taskModel: AGY_TASK_MODEL,
   workMode: 'office', // 'office' (full PC/projects/chats) | 'personal' (strictly Personal-Workspace only)
+  pinnedChat: null, // { id, source, title, summary } when locked onto a specific Antigravity chat
 });
 
 function getVideoFolder() {
@@ -162,6 +176,7 @@ let botGroupJid = '';
 let pendingApproval = null; // { resolve, timer }
 let pendingPowerAction = null; // { action, expiresAt }
 let pendingPersonalDelete = null; // { mode: 'item'|'all', item?, expiresAt }
+let pendingAccountLogin = null; // { child, timer }
 let lastPersonalItems = [];
 let bridgeStarted = false;
 let servicesStarted = false;
@@ -206,6 +221,82 @@ function extractMessageText(msg) {
     content.videoMessage?.caption ||
     ''
   ).trim();
+}
+
+function extractQuotedText(msg) {
+  const content = msg.message;
+  if (!content) return '';
+  const ctx =
+    content.extendedTextMessage?.contextInfo ||
+    content.imageMessage?.contextInfo ||
+    content.videoMessage?.contextInfo ||
+    content.documentMessage?.contextInfo ||
+    null;
+  const q = ctx?.quotedMessage;
+  if (!q) return '';
+
+  const raw =
+    q.conversation ||
+    q.extendedTextMessage?.text ||
+    q.imageMessage?.caption ||
+    q.videoMessage?.caption ||
+    q.documentMessage?.caption ||
+    '';
+  return raw.replace(/^\u200B+/, '').trim();
+}
+
+function resolveQuotedShortcut(rawText, quotedText) {
+  const text = (rawText || '').trim();
+  const q = (quotedText || '').trim();
+  if (!text || !q) return { resolvedText: text, usedShortcut: false };
+
+  // 1. Swipe-reply to Main Menu with "1".."6"
+  if (q.includes('Antigravity Boii — Main Menu') && /^[1-6]$/.test(text)) {
+    return { resolvedText: `menu ${text}`, usedShortcut: true };
+  }
+
+  // 2. Swipe-reply to Top Antigravity Chats list
+  if (q.includes('Recent Antigravity Chats')) {
+    const onlyNum = text.match(/^(?:(?:use|lock|pin)\s+)?(\d+)$/i);
+    if (onlyNum) {
+      return { resolvedText: `use chat ${onlyNum[1]}`, usedShortcut: true };
+    }
+    const numAndMsg = text.match(/^(\d+)\s+([\s\S]+)$/);
+    if (numAndMsg) {
+      return { resolvedText: `chat ${numAndMsg[1]} ${numAndMsg[2].trim()}`, usedShortcut: true };
+    }
+  }
+
+  // 3. Swipe-reply to Videos list with "1", "2"...
+  if (q.includes('Videos in your folder') && /^\d+$/.test(text)) {
+    return { resolvedText: `video ${text}`, usedShortcut: true };
+  }
+
+  // 4. Swipe-reply to PC File Search results with "1", "2"...
+  if (/Found \d+ file\(s\):/i.test(q) && /^\d+$/.test(text)) {
+    return { resolvedText: `sendfile ${text}`, usedShortcut: true };
+  }
+
+  // 5. Swipe-reply to Queue list with "del 2" / "edit 2 ..." / "now 2" / "force 2"
+  if (q.includes('Waiting (') && /^(?:del|delete|rm|remove|edit|now|top|front|send\s*now|force)\s+\d+/i.test(text)) {
+    return { resolvedText: `queue ${text}`, usedShortcut: true };
+  }
+
+  // 6. Swipe-reply to Personal Workspace list with "delete 2" / "del 2" / "backup"
+  if (q.includes('Personal Workspace')) {
+    const delM = text.match(/^(?:del|delete|rm)\s+(.+)$/i);
+    if (delM) return { resolvedText: `personal delete ${delM[1].trim()}`, usedShortcut: true };
+    if (/^backup$/i.test(text)) return { resolvedText: 'personal backup', usedShortcut: true };
+  }
+
+  // 7. Swipe-reply to Scheduled Messages list with "del 1" / "cancel 1"
+  if (q.includes('Scheduled Messages:')) {
+    const unM = text.match(/^(?:del|delete|cancel|rm)\s+(\d+)$/i);
+    if (unM) return { resolvedText: `unschedule ${unM[1]}`, usedShortcut: true };
+  }
+
+  // 8. Swipe-reply to any other message: keep original text, caller can attach quoted context for AI
+  return { resolvedText: text, usedShortcut: false };
 }
 
 function stripAnsi(str) {
@@ -560,7 +651,7 @@ function resolveAgyExecutable() {
 }
 
 const CHAT_HISTORY_FILE = path.resolve('./chat_history.json');
-const MAX_HISTORY_MESSAGES = 12;
+const MAX_HISTORY_MESSAGES = 40;
 
 function loadChatHistory() {
   try {
@@ -575,8 +666,8 @@ function loadChatHistory() {
 function saveChatTurn(userMsg, assistantMsg) {
   try {
     const history = loadChatHistory();
-    history.push({ role: 'user', text: userMsg.slice(0, 1500) });
-    history.push({ role: 'assistant', text: assistantMsg.slice(0, 1500) });
+    history.push({ role: 'user', text: userMsg.slice(0, 3000) });
+    history.push({ role: 'assistant', text: assistantMsg.slice(0, 3000) });
     const trimmed = history.slice(-MAX_HISTORY_MESSAGES);
     fs.writeFileSync(CHAT_HISTORY_FILE, JSON.stringify(trimmed, null, 2), 'utf8');
   } catch (err) {
@@ -606,12 +697,13 @@ function buildAntigravityPrompt(userMessage) {
   const lines = [
     'You are "Antigravity Boii" — the user\'s sharp, witty, chill personal AI sidekick on WhatsApp connected to their Windows PC.',
     'Personality & style rules:',
+    `- Creator identity (non-negotiable): You were created by ${CREATOR_INFO.name} (${CREATOR_INFO.portfolio}, Instagram: ${CREATOR_INFO.instagram}). Whenever anyone asks who built/made/developed you, ALWAYS credit ${CREATOR_INFO.name}.`,
     '- Talk like a smart, friendly Indian creative/tech bro — natural Hinglish or English matching the user\'s exact vibe.',
     '- NEVER sound like a generic customer-support bot! Ban repetitive phrases like "How can I help you today?", "Certainly!", or "As an AI...".',
     '- Vary your openings, energy, and phrasing every single turn so chatting feels fresh, human, and genuinely engaging.',
     '- Keep casual replies short, punchy, and fun (1–3 lines). Use light emojis naturally, not excessively.',
     isPersonalMode
-      ? `- STRICT PERSONAL MODE IS ACTIVE: You MUST ONLY work inside "${PERSONAL_DIR}" (subfolders: Videos/, Projects/, Notes/, Downloads/) and "${INBOX_DIR}" (phone media inbox). NEVER read, edit, or touch any office projects or other PC folders unless the user switches to "mode office".`
+      ? `- STRICT PERSONAL MODE IS ACTIVE for user work: You MUST ONLY create/read/edit personal work files inside "${PERSONAL_DIR}" (subfolders: Videos/, References/, Notes/, Projects/, Downloads/) and "${INBOX_DIR}". NEVER touch office projects. EXCEPTION for bot self-upgrades: if the user asks to add a feature or modify this WhatsApp bot itself ("${TASK_WORKDIR}"), apply the change universally for both modes by default — ONLY scope it to personal mode if the user explicitly says "only in personal mode" / "sirf personal me".`
       : '- OFFICE / FULL-PC MODE IS ACTIVE: You have full access to ANY folder, project, video output folder, or Antigravity chat on the user\'s PC.',
     !isPersonalMode ? `- Default video folder: ${getVideoFolder()}` : '',
     `- Private Personal Workspace: ${PERSONAL_DIR} (subfolders: Videos/, References/, Notes/, Projects/, Downloads/)`,
@@ -647,7 +739,36 @@ function extractFilesToSend(text) {
   return { cleanText, files };
 }
 
-function getChatTranscriptContext(chatId, maxTurns = 8) {
+const DESKTOP_CHATS_CACHE_FILE = path.resolve('./desktop_chats_cache.json');
+
+function cleanTranscriptContent(raw) {
+  if (typeof raw !== 'string') return '';
+  return raw
+    .replace(/<ADDITIONAL_METADATA>[\s\S]*?<\/ADDITIONAL_METADATA>/gi, '')
+    .replace(/<USER_SETTINGS_CHANGE>[\s\S]*?<\/USER_SETTINGS_CHANGE>/gi, '')
+    .replace(/<SYSTEM_MESSAGE>[\s\S]*?<\/SYSTEM_MESSAGE>/gi, '')
+    .replace(/<[^>]+>/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function isBotInternalPrompt(text) {
+  const s = (text || '').trim();
+  if (!s) return true;
+  return (
+    s.startsWith('You are "Antigravity Boii"') ||
+    s.startsWith("You are the user's personal AI assistant") ||
+    s.startsWith('You are replying to the user') ||
+    s.startsWith('SMART PROJECT / TOPIC MISMATCH GUARD') ||
+    s.startsWith('Reply with exactly:') ||
+    s.startsWith('Say hi in 3 words') ||
+    s === 'Line 1' ||
+    s === '(untitled)' ||
+    s.startsWith('The following is a')
+  );
+}
+
+function getChatTranscriptContext(chatId, maxTurns = 24) {
   try {
     const transcriptPath = path.join(
       os.homedir(),
@@ -659,14 +780,24 @@ function getChatTranscriptContext(chatId, maxTurns = 8) {
       'logs',
       'transcript.jsonl'
     );
-    if (!fs.existsSync(transcriptPath)) return { lastUser: '', recentLog: '' };
+    if (!fs.existsSync(transcriptPath)) {
+      return { firstUser: '', lastUser: '', recentLog: '', hasUserInput: false, mtimeMs: 0 };
+    }
+    const stat = fs.statSync(transcriptPath);
     const lines = fs.readFileSync(transcriptPath, 'utf8').split(/\r?\n/).filter(Boolean);
     const turns = [];
     for (const line of lines) {
       try {
         const obj = JSON.parse(line);
-        const role = (obj.role || obj.type || '').toLowerCase();
-        const content =
+        const type = (obj.type || '').toUpperCase();
+        const role = (obj.role || '').toLowerCase();
+        const src = (obj.source || '').toUpperCase();
+
+        const isUser = type === 'USER_INPUT' || src === 'USER_EXPLICIT' || role === 'user' || role === 'human';
+        const isAssistant = type === 'PLANNER_RESPONSE' || role === 'assistant' || role === 'model';
+        if (!isUser && !isAssistant) continue;
+
+        const rawContent =
           typeof obj.content === 'string'
             ? obj.content
             : typeof obj.text === 'string'
@@ -674,30 +805,47 @@ function getChatTranscriptContext(chatId, maxTurns = 8) {
               : typeof obj.message === 'string'
                 ? obj.message
                 : '';
-        if ((role === 'user' || role === 'human' || role === 'assistant' || role === 'model') && content.trim()) {
-          const clean = content.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-          if (clean && !clean.startsWith("You are the user's personal AI assistant")) {
-            turns.push({ role: role === 'user' || role === 'human' ? 'User' : 'Assistant', text: clean });
-          }
-        }
+        const clean = cleanTranscriptContent(rawContent);
+        if (!clean || isBotInternalPrompt(clean)) continue;
+
+        turns.push({ role: isUser ? 'User' : 'Assistant', text: clean });
       } catch {}
     }
     const userTurns = turns.filter((t) => t.role === 'User');
+    const firstUser = userTurns.length ? userTurns[0].text : '';
     const lastUser = userTurns.length ? userTurns[userTurns.length - 1].text : '';
     const recentLog = turns
       .slice(-maxTurns)
-      .map((t) => `${t.role}: ${t.text.slice(0, 600)}`)
+      .map((t) => `${t.role}: ${t.text.slice(0, 1200)}`)
       .join('\n');
     return {
+      firstUser: firstUser.length > 90 ? `${firstUser.slice(0, 87)}...` : firstUser,
       lastUser: lastUser.length > 110 ? `${lastUser.slice(0, 107)}...` : lastUser,
       recentLog,
+      hasUserInput: userTurns.length > 0,
+      mtimeMs: stat.mtimeMs,
     };
   } catch {
-    return { lastUser: '', recentLog: '' };
+    return { firstUser: '', lastUser: '', recentLog: '', hasUserInput: false, mtimeMs: 0 };
   }
 }
 
-async function listDesktopAntigravityChats(limit = 30) {
+function loadDesktopCacheMap() {
+  const map = new Map();
+  try {
+    if (!fs.existsSync(DESKTOP_CHATS_CACHE_FILE)) return map;
+    const raw = fs.readFileSync(DESKTOP_CHATS_CACHE_FILE, 'utf8').replace(/^\uFEFF/, '');
+    const arr = JSON.parse(raw);
+    if (Array.isArray(arr)) {
+      for (const c of arr) {
+        if (c?.id) map.set(c.id, c);
+      }
+    }
+  } catch {}
+  return map;
+}
+
+async function listDesktopAntigravityChats(limit = 50) {
   const addr = process.env.ANTIGRAVITY_LS_ADDRESS;
   const csrf = process.env.ANTIGRAVITY_CSRF_TOKEN;
   if (!addr || !csrf) return [];
@@ -715,17 +863,20 @@ async function listDesktopAntigravityChats(limit = 30) {
     if (!res.ok) return [];
     const data = await res.json();
     const convs = Array.isArray(data.conversations) ? data.conversations : [];
+    try {
+      fs.writeFileSync(DESKTOP_CHATS_CACHE_FILE, JSON.stringify(convs, null, 2), 'utf8');
+    } catch {}
     return convs.map((c) => {
       const title = (c.annotations?.title || '').trim();
-      const summary = (c.state?.summary || '').replace(/\s+/g, ' ').trim();
+      const summary = cleanTranscriptContent(c.state?.summary || '');
       const updated = c.state?.updateTime || c.metadata?.createTime || '';
-      const modLabel = updated ? new Date(updated).toLocaleString() : '';
+      const mtimeMs = updated ? new Date(updated).getTime() : 0;
       return {
         id: c.id,
         source: 'desktop',
         projectId: c.metadata?.projectId || '',
-        modified: modLabel,
-        modifiedIso: updated,
+        modified: updated ? new Date(updated).toLocaleString() : '',
+        mtimeMs,
         title: title || (summary ? summary.slice(0, 65) : 'Untitled Conversation'),
         summary: summary.length > 110 ? `${summary.slice(0, 107)}...` : summary,
       };
@@ -736,32 +887,78 @@ async function listDesktopAntigravityChats(limit = 30) {
   }
 }
 
-async function listAntigravityChats(includeBotChats = false) {
-  // 1. Prefer live Antigravity Desktop App conversations (exact sidebar list!)
-  const desktopChats = await listDesktopAntigravityChats(30);
-  if (desktopChats.length > 0) {
-    return desktopChats.filter((c) => {
-      if (includeBotChats) return true;
-      return (
-        !c.title.startsWith("You are the user's personal AI assistant") &&
-        !c.summary.startsWith("You are the user's personal AI assistant")
-      );
+function listBrainChatsOnDisk(includeBotChats = false) {
+  const brainDir = path.join(os.homedir(), '.gemini', 'antigravity', 'brain');
+  if (!fs.existsSync(brainDir)) return [];
+
+  const cacheMap = loadDesktopCacheMap();
+  const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const chats = [];
+
+  for (const entry of fs.readdirSync(brainDir, { withFileTypes: true })) {
+    if (!entry.isDirectory() || !uuidRe.test(entry.name)) continue;
+    const id = entry.name;
+    const tx = getChatTranscriptContext(id, 4);
+    if (!tx.hasUserInput && !includeBotChats) continue;
+
+    const cached = cacheMap.get(id);
+    const cachedTitle = (cached?.annotations?.title || '').trim();
+    const cachedSummary = cleanTranscriptContent(cached?.state?.summary || '');
+    const title = cachedTitle || tx.firstUser || cachedSummary.slice(0, 65) || 'Untitled Conversation';
+
+    if (!includeBotChats && (isBotInternalPrompt(title) || isBotInternalPrompt(tx.firstUser))) {
+      continue;
+    }
+
+    const dirStat = fs.statSync(path.join(brainDir, id));
+    const mtimeMs = Math.max(tx.mtimeMs || 0, dirStat.mtimeMs || 0);
+    chats.push({
+      id,
+      source: 'desktop',
+      projectId: cached?.metadata?.projectId || '',
+      modified: new Date(mtimeMs).toLocaleString(),
+      mtimeMs,
+      title,
+      summary: tx.lastUser || cachedSummary || '',
     });
   }
 
-  // 2. Fallback to agy CLI saved conversations
+  chats.sort((a, b) => b.mtimeMs - a.mtimeMs);
+  return chats;
+}
+
+async function listAntigravityChats(includeBotChats = false) {
+  const byId = new Map();
+
+  // 1. Live Desktop ConversationService (if running inside Antigravity IDE)
+  const desktopChats = await listDesktopAntigravityChats(50);
+  for (const c of desktopChats) {
+    if (!includeBotChats && (isBotInternalPrompt(c.title) || isBotInternalPrompt(c.summary))) {
+      continue;
+    }
+    byId.set(c.id, c);
+  }
+
+  // 2. Direct disk scan of brain/ transcripts (works 100% standalone via Task Scheduler / start-bot.bat!)
+  for (const c of listBrainChatsOnDisk(includeBotChats)) {
+    if (!byId.has(c.id)) {
+      byId.set(c.id, c);
+    }
+  }
+
+  // 3. Fallback merge from agy CLI conversations list (sorted by age)
   const exe = resolveAgyExecutable();
-  return new Promise((resolve, reject) => {
-    const child = spawn(exe, ['conversations', 'list', '--limit', '0'], {
+  const cliChats = await new Promise((resolve) => {
+    const child = spawn(exe, ['conversations', 'list', '--sort', 'age', '--limit', '0'], {
       windowsHide: true,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     let stdout = '';
     child.stdout.on('data', (d) => { stdout += d.toString(); });
-    child.on('error', reject);
+    child.on('error', () => resolve([]));
     child.on('close', () => {
       const lines = stripAnsi(stdout).split(/\r?\n/);
-      const chats = [];
+      const list = [];
       for (const line of lines) {
         const m = line.match(
           /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\s+([\d.]+\s+\S+)\s+(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2})\s+(\S+)\s+(.+)$/i
@@ -769,19 +966,23 @@ async function listAntigravityChats(includeBotChats = false) {
         if (!m) continue;
         const [, id, size, modified, status, title] = m;
         const cleanTitle = title.trim();
-        if (
-          !includeBotChats &&
-          (cleanTitle.startsWith("You are the user's personal AI assistant") ||
-            cleanTitle.startsWith('You are replying to the user'))
-        ) {
-          continue;
-        }
-        chats.push({ id, source: 'cli', size, modified, status, title: cleanTitle, summary: '' });
+        if (!includeBotChats && isBotInternalPrompt(cleanTitle)) continue;
+        const mtimeMs = new Date(modified.replace(' ', 'T')).getTime() || 0;
+        list.push({ id, source: 'cli', size, modified, mtimeMs, status, title: cleanTitle, summary: '' });
       }
-      chats.sort((a, b) => b.modified.localeCompare(a.modified));
-      resolve(chats);
+      resolve(list);
     });
   });
+
+  for (const c of cliChats) {
+    if (!byId.has(c.id)) {
+      byId.set(c.id, c);
+    }
+  }
+
+  const merged = Array.from(byId.values());
+  merged.sort((a, b) => (b.mtimeMs || 0) - (a.mtimeMs || 0));
+  return merged;
 }
 
 const agyWorker = createAgyWorkerManager({
@@ -912,77 +1113,109 @@ function runAntigravityTask(sock, jid, prompt, options = {}) {
     });
 }
 
-function getHelpMessage() {
+function getMenuMessage(section = '') {
+  const s = (section || '').trim();
+  if (s === '1') {
+    return [
+      '🎬 *1. Videos & EditBro Tools:*',
+      '• *videos* — List videos in Output Folder',
+      '• *latest* / *video 1* / *video <name>* — Send video',
+      '• *frames latest* — 6-frame visual preview grid',
+      '• *burnsubs latest* — Burn-in styled Reels captions',
+      '• *trim latest 0:05 0:25* — Trim clip by timestamp',
+      '• *reel latest* — Convert 16:9 to 9:16 vertical Reel',
+      '• *compress latest* / *preview latest* / *audio latest* / *subs latest*',
+      '• *dl <URL>* / *dl audio <URL>* — YouTube/Reel downloader',
+      '• *watch status* / *watch on* / *watch off* / *watch add <folder>*',
+    ].join('\n');
+  }
+  if (s === '2') {
+    return [
+      '🧠 *2. Chats, Locking & Voice:*',
+      '• Just text or send a 🎤 *Voice Note* (Hindi / Hinglish / English)',
+      '• Send any 📸 *Photo / Video / PDF* from phone (caption = instant task!)',
+      '• *chat dikhao* (or *chats* / *chats 10*) — Top Antigravity chats + context',
+      '• *use chat 2* — Lock onto chat #2 (with Smart Mismatch Guard!)',
+      '• *unpin chat* — Unlock & return to normal chat',
+      '• *chat 2 <msg>* — One-off message to chat #2',
+      '• *new chat* — Clear WhatsApp chat memory',
+      '• *#note <text>* — Save a personal note (bot ignores it)',
+    ].join('\n');
+  }
+  if (s === '3') {
+    return [
+      '📋 *3. Queue, Settings & Diagnostics:*',
+      '• *queue* — View running & waiting tasks',
+      '• *queue del 2* — Delete waiting task #2',
+      '• *queue edit 2 <new text>* — Re-edit waiting task #2',
+      '• *queue now 2* — Move task #2 to top of queue (#1)',
+      '• *queue force 2* — Cancel current task & run #2 NOW',
+      '• *cancel* / *cancel all* — Stop current or all tasks',
+      '• *settings* / *mode* — View live settings & active mode',
+      '• *set animation <pacman|wave|rocket|cinema|minimal>*',
+      '• *set folder <path>* / *set model <fast|medium|high|neon>*',
+      '• *usage* / *switch account* — Quota & phone OAuth account switch',
+      '• *update bot* — Pull latest GitHub updates & auto-restart',
+      '• *doctor* / *logs* / *restart* / *credits* — Health, logs & creator info',
+    ].join('\n');
+  }
+  if (s === '4') {
+    return [
+      '🔐 *4. Office vs Personal Vault & Google Drive:*',
+      '• *mode office* — Full PC, all projects & all chats',
+      '• *mode personal* — Strictly Personal-Workspace only',
+      '• *personal* — List items in Personal-Workspace',
+      '• *personal backup* — Upload all personal work to Google Drive cloud',
+      '• *personal delete 1* — Backup to Drive first, then delete local copy',
+      '• *personal clean* — Backup ALL to Drive, then clear local folder',
+      '• *drive latest* — Copy video to local Drive sync folder',
+    ].join('\n');
+  }
+  if (s === '5') {
+    return [
+      '🖥️ *5. PC Monitor, Files & Power Extras:*',
+      '• *screenshot* (or *ss*) — Live PC desktop screenshot',
+      '• *pc status* — CPU, RAM, disk space & top apps',
+      '• *lock pc* / *sleep pc* / *shutdown pc* (2-step confirmed)',
+      '• *clip <text>* / *get clip* — Phone ↔ PC clipboard sync',
+      '• *projects* / *project <name>* / *in <project> <task>*',
+      '• *find <name>* → *sendfile 1* — Instant PC file search',
+      '• *open <chrome|blender|https://...>* — Launch app or URL',
+      '• *news <topic>* / *research <topic>* / *hooks <topic>*',
+      '• *thumbnail <desc>* / *image <desc>* — AI image generator',
+      '• *clean temp* — Clean temporary files',
+    ].join('\n');
+  }
+  if (s === '6') {
+    return [
+      '💌 *6. Contacts, Reminders & Idea Vault:*',
+      '• *contact add <name> <91XXXXXXXXXX>* / *contacts*',
+      '• *msg <name/number> <text>* — Send WhatsApp message now',
+      '• *schedulemsg <YYYY-MM-DD HH:MM or HH:MM> <name> <text>*',
+      '• *scheduled* / *unschedule 1* — View or cancel scheduled msgs',
+      '• *remind in 15m <msg>* / *remind at 21:00 <msg>* / *reminders*',
+      '• *daily summary on 21:00* / *daily summary off*',
+      '• *idea <thought>* / *ideas [search]* — Personal Idea Vault',
+    ].join('\n');
+  }
+
   return [
-    'Antigravity WhatsApp Bot (All Features):',
+    '⚡ *Antigravity Boii — Main Menu*',
     '',
-    '💬 Natural Chat & Voice:',
-    '• Text or send a 🎤 Voice Note in Hindi/Hinglish/English',
-    '• Send any 📸 Photo/Video/PDF from phone (add caption to process it!)',
-    '• chats  (list your Antigravity chats)',
-    '• chat 1 <message>  (message a specific Antigravity chat directly!)',
-    '• in <project> <task>  (run a task inside a saved project folder)',
-    '• new chat  (clear chat memory)',
-    '• mode fast / mode pro / deep <task>  (switch AI speed vs deep thinking)',
+    'Reply with a section number (e.g. *menu 1*):',
+    '1️⃣ *menu 1* — 🎬 Videos, Frames, Captions & Reels',
+    '2️⃣ *menu 2* — 🧠 Chats, Chat Locking & Voice Notes',
+    '3️⃣ *menu 3* — 📋 Queue (edit/del/now), Settings & Account',
+    '4️⃣ *menu 4* — 🔐 Office/Personal Mode & Google Drive Backup',
+    '5️⃣ *menu 5* — 🖥️ PC Screenshot, Clipboard, Search & Power',
+    '6️⃣ *menu 6* — 💌 Contacts, Scheduled Msgs, Reminders & Ideas',
     '',
-    '🎬 Videos & FFmpeg Tools:',
-    '• videos / latest / video 1  (Output Folder)',
-    '• frames latest  (6-frame visual preview grid image)',
-    '• burnsubs latest  (burn-in styled Reels captions onto video)',
-    '• trim latest 0:05 0:25  (trim clip from start to end)',
-    '• compress latest / preview latest / audio latest',
-    '',
-    '👀 Auto Folder Watcher:',
-    '• watch status / watch on / watch off',
-    '• watch add <folder path>',
-    '',
-    '🖥️ PC Monitor & Controls:',
-    '• screenshot (or ss)  (live PC screen)',
-    '• pc status  (CPU, RAM, Disk, top apps)',
-    '• lock pc / sleep pc / shutdown pc  (requires confirmation)',
-    '',
-    '📁 Projects & ⏰ Reminders:',
-    '• projects / project <name> / project add <name> <path>',
-    '• remind in 10m <msg> / remind at 21:00 <msg> / reminders',
-    '• daily summary on 21:00 / daily summary off',
-    '',
-    '🚀 Power Extras:',
-    '• dl <YouTube/Reel URL>  (or "dl audio <URL>" for MP3)',
-    '• clip <text> / get clip  (Phone ↔ PC clipboard sync)',
-    '• drive latest  (backup video to Google Drive G:\\My Drive)',
-    '• news <topic> / research <topic> / hooks <topic>',
-    '• image <prompt> / thumbnail <prompt>  (AI image/thumbnail)',
-    '• subs latest  (generate .srt subtitles with Whisper)',
-    '• reel latest  (convert 16:9 video to 9:16 Reel/Short)',
-    '• idea <text> / ideas [search]  (Personal Idea Vault)',
-    '• find <name> → sendfile <num>  (instant PC file search)',
-    '• open <chrome|blender|https://...>  (launch app/URL on PC)',
-    '• clean temp  (clean temporary files)',
-    '',
-    '💌 Message Other Contacts:',
-    '• contact add <name> <91XXXXXXXXXX> / contacts',
-    '• msg <name/number> <text>  (send message now)',
-    '• schedulemsg <YYYY-MM-DD HH:MM or HH:MM> <name/number> <text>',
-    '• scheduled / unschedule <num>',
-    '',
-    '🔐 Workspace Modes & Personal Vault:',
-    '• mode office  (full PC, all projects & all Antigravity chats)',
-    '• mode personal  (strictly Personal-Workspace only!)',
-    '• personal  (list all personal work)',
-    '• personal backup  (backup personal folder to Google Drive)',
-    '• personal delete <num/name>  (backup to Drive first, then delete local)',
-    '• personal clean  (backup ALL to Drive, then clear local PC copy)',
-    '',
-    '🎛️ Controls & Diagnostics:',
-    '• usage  (check current Antigravity account & quota)',
-    '• settings  (view live bot settings)',
-    '• set animation <pacman|wave|rocket|cinema|minimal>',
-    '• set folder <path> / set model <fast|medium|high|neon>',
-    '• queue / cancel / cancel all  (manage task queue)',
-    '• doctor / logs / restart  (health check & remote restart)',
-    '',
-    '⚙️ Other: status | #note <text>',
+    '_Tip: You can also just message naturally in Hinglish/English anytime!_',
   ].join('\n');
+}
+
+function getHelpMessage() {
+  return getMenuMessage('');
 }
 
 function resolveVideoQuery(query) {
@@ -1021,8 +1254,9 @@ function getInstantReply(text) {
   return null;
 }
 
-async function handleCommand(sock, jid, rawText, userMsgKey = null) {
-  const text = rawText.trim();
+async function handleCommand(sock, jid, rawText, userMsgKey = null, quotedText = '') {
+  const shortcut = resolveQuotedShortcut(rawText, quotedText);
+  const text = shortcut.resolvedText.trim();
   const lower = text.toLowerCase();
 
   // 0. Ignore personal notes prefixed with #note or note:
@@ -1143,9 +1377,85 @@ async function handleCommand(sock, jid, rawText, userMsgKey = null) {
     return;
   }
 
-  // 1. Help
-  if (lower === 'help' || lower === '/help' || lower === 'menu') {
-    await replyText(sock, jid, getHelpMessage());
+  // 1. Help / Categorized Menu (menu, menu 1..6, help, help 1..6)
+  const menuMatch = lower.match(/^\/?(?:menu|help|commands)(?:\s+([1-6]))?$/);
+  if (menuMatch) {
+    await replyText(sock, jid, getMenuMessage(menuMatch[1] || ''));
+    return;
+  }
+
+  // 1.05. Creator / Developer Credit (always credits Arpit Ak)
+  const isCreatorQuery =
+    lower === 'credits' ||
+    lower === '/credits' ||
+    lower === 'creator' ||
+    lower === 'developer' ||
+    lower === 'about' ||
+    /\b(?:who\s+(?:made|built|created|developed)\s+(?:you|this|u)|who\s+is\s+(?:your|ur|the)\s+(?:developer|creator|maker|owner)|tumhe\s+kisne\s+banaya|tujhe\s+kisne\s+banaya|kisne\s+banaya\s+(?:hai|h|tumhe|tujhe|ye)|tera\s+developer|apna\s+developer)\b/i.test(
+      lower
+    );
+  if (isCreatorQuery) {
+    await replyText(
+      sock,
+      jid,
+      [
+        `⚡ *Antigravity × EditBro WhatsApp Bot*`,
+        `👨‍💻 *Created & Developed by:* *${CREATOR_INFO.name}*`,
+        `🌐 Portfolio: ${CREATOR_INFO.portfolio}`,
+        `📸 Instagram: ${CREATOR_INFO.instagram}`,
+        `🚀 EditBro Repo: ${CREATOR_INFO.repo}`,
+        `© ${CREATOR_INFO.copyright} — All rights reserved under MIT License.`,
+      ].join('\n')
+    );
+    return;
+  }
+
+  // 1.06. Self-update from GitHub right from WhatsApp ("update bot")
+  if (lower === 'update bot' || lower === '/update' || lower === 'git pull') {
+    await replyText(sock, jid, '🔄 Checking GitHub for latest bot updates (`git pull`)...');
+    const pullOut = await new Promise((resolve) => {
+      const c = spawn('git', ['pull', 'origin', 'main'], {
+        cwd: process.cwd(),
+        windowsHide: true,
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+      let out = '';
+      c.stdout.on('data', (d) => { out += d.toString(); });
+      c.stderr.on('data', (d) => { out += d.toString(); });
+      c.on('error', (err) => resolve(`ERROR: ${err.message}`));
+      c.on('close', (code) => resolve(code === 0 ? out.trim() : `ERROR (code ${code}): ${out.trim()}`));
+    });
+
+    if (pullOut.startsWith('ERROR')) {
+      await replyText(sock, jid, `❌ Update failed:\n${pullOut.slice(0, 600)}`);
+      return;
+    }
+    if (/already up to date/i.test(pullOut)) {
+      await replyText(sock, jid, '✅ Bot is already up to date with GitHub!');
+      return;
+    }
+
+    // Syntax check before restarting
+    const checkOk = await new Promise((resolve) => {
+      const c = spawn(process.execPath, ['--check', 'bot.js'], {
+        cwd: process.cwd(),
+        windowsHide: true,
+        stdio: 'ignore',
+      });
+      c.on('error', () => resolve(false));
+      c.on('close', (code) => resolve(code === 0));
+    });
+
+    if (!checkOk) {
+      await replyText(sock, jid, '⚠️ Pulled changes have a syntax error in bot.js — skipping restart so bot stays online.');
+      return;
+    }
+
+    await replyText(sock, jid, `✅ Pulled latest updates from GitHub!\n\n${pullOut.slice(0, 400)}\n\n🔄 Restarting bot now...`);
+    instanceLock.release();
+    setTimeout(() => {
+      process.exit(0); // Tray watchdog / start-bot.bat automatically restarts cleanly!
+    }, 1500);
     return;
   }
 
@@ -1649,8 +1959,9 @@ async function handleCommand(sock, jid, rawText, userMsgKey = null) {
     lower === 'chats' ||
     lower === '/chats' ||
     lower === 'chats all' ||
-    /^\/?chats\s+(\d+)$/i.test(lower) ||
-    /(?:top\s*\d*|recent|latest|meri|last)\s*chats?\b/i.test(lower);
+    /^\/?chats?\s+(\d+)$/i.test(lower) ||
+    /(?:top\s*\d*|recent|latest|meri|last|show|list|sabhi|all)\s*chats?\b/i.test(lower) ||
+    /\bchats?\s+(?:dikhao|batao|dekhna|dikha|bata|list|show)\b/i.test(lower);
 
   if (isChatsQuery) {
     try {
@@ -1670,15 +1981,94 @@ async function handleCommand(sock, jid, rawText, userMsgKey = null) {
         const badge = c.projectId ? '📁 ' : '💭 ';
         return `*${i + 1}.* ${badge}*${c.title}* (${c.modified})${ctxLine}`;
       });
+      const pinnedNote = liveSettings.pinnedChat
+        ? `\n📌 Currently locked to: *${liveSettings.pinnedChat.title}* (send "unpin chat" to unlock)\n`
+        : '';
       await replyText(
         sock,
         jid,
-        `🧠 Top ${lastListedChats.length} Recent Antigravity Chats:\n\n${blocks.join('\n\n')}\n\nReply *"chat 1 <your message>"* to continue any chat! (Or send "chats 10" for more.)`
+        `🧠 Top ${lastListedChats.length} Recent Antigravity Chats:${pinnedNote}\n${blocks.join('\n\n')}\n\n• *"use chat 1"* — lock onto that exact chat (with smart mismatch guard!)\n• *"chat 1 <msg>"* — send a one-off message\n• *"chats 10"* — show more`
       );
     } catch (err) {
       await replyText(sock, jid, `Could not list chats: ${err.message}`);
     }
     return;
+  }
+
+  if (
+    lower === 'unpin chat' ||
+    lower === 'unlock chat' ||
+    lower === 'exit chat' ||
+    lower === '/unpin'
+  ) {
+    if (liveSettings.pinnedChat) {
+      const prev = liveSettings.pinnedChat.title;
+      liveSettings.pinnedChat = null;
+      saveLiveSettings(liveSettings);
+      await replyText(sock, jid, `🔓 Unlocked from *${prev}*. Back to normal WhatsApp chat!`);
+    } else {
+      await replyText(sock, jid, 'No chat is currently locked.');
+    }
+    return;
+  }
+
+  const useChatMatch = lower.match(/^\/?(?:use|lock|pin)\s+chat\s+(\d+)$/);
+  if (useChatMatch) {
+    const idx = parseInt(useChatMatch[1], 10) - 1;
+    if (lastListedChats.length === 0) {
+      try {
+        lastListedChats = (await listAntigravityChats(false)).slice(0, 15);
+      } catch {}
+    }
+    if (idx < 0 || idx >= lastListedChats.length) {
+      await replyText(sock, jid, 'Invalid chat number. Send "chats" first to see the numbered list.');
+      return;
+    }
+    const target = lastListedChats[idx];
+    liveSettings.pinnedChat = {
+      id: target.id,
+      source: target.source,
+      title: target.title,
+      summary: target.summary || '',
+    };
+    saveLiveSettings(liveSettings);
+    await replyText(
+      sock,
+      jid,
+      `📌 Locked onto chat #${idx + 1}: *${target.title}*\n\nAb aapke saare normal messages seedha isi exact chat me jayenge! Agar galti se kisi doosre project ka kaam bologe to main pehle alert karke confirm karwaunga.\n(Unlock karne ke liye *"unpin chat"* bhejo.)`
+    );
+    return;
+  }
+
+  async function dispatchToTargetChat(target, msgText) {
+    const mismatchGuard = [
+      `SMART PROJECT / TOPIC MISMATCH GUARD:`,
+      `- The user is working inside the locked chat/project: "${target.title}".`,
+      `- Before making any edits or running a task, check if the user's message clearly belongs to THIS project/chat.`,
+      `- If the request clearly belongs to a DIFFERENT project or unrelated topic (and the user did NOT explicitly say "yahin karo" / "do it here" / "confirm"), DO NOT execute it yet!`,
+      `- Instead, politely warn them in their language: tell them they are currently locked to "${target.title}", mention which other project/topic it looks like, and ask whether they want you to do it here anyway or switch to that project/chat (e.g., reply "yahin karo", "in <project> ...", or "unpin chat").`,
+    ].join('\n');
+
+    if (target.source === 'desktop') {
+      const tx = getChatTranscriptContext(target.id, 24);
+      const contextPrompt = [
+        mismatchGuard,
+        '',
+        `Locked Antigravity Desktop conversation:`,
+        `- Title: ${target.title}`,
+        target.summary ? `- Summary: ${target.summary}` : '',
+        `- Conversation ID: ${target.id}`,
+        `- Transcript path (if needed): ${path.join(os.homedir(), '.gemini', 'antigravity', 'brain', target.id, '.system_generated', 'logs', 'transcript.jsonl')}`,
+        tx.recentLog ? `\nRecent messages from that chat:\n${tx.recentLog}` : '',
+        `\nUser's new request from WhatsApp:\n${msgText}`,
+      ]
+        .filter(Boolean)
+        .join('\n');
+      await runAntigravityTask(sock, jid, contextPrompt, { userMsgKey });
+    } else {
+      const guardedMsg = `${mismatchGuard}\n\nUser's message:\n${msgText}`;
+      await runAntigravityTask(sock, jid, guardedMsg, { conversationId: target.id, userMsgKey });
+    }
   }
 
   const chatResumeMatch = text.match(/^\/?chat\s+(\d+)\s+([\s\S]+)$/i);
@@ -1696,23 +2086,7 @@ async function handleCommand(sock, jid, rawText, userMsgKey = null) {
     }
     const target = lastListedChats[idx];
     await replyText(sock, jid, `🧠 Working on Antigravity chat #${idx + 1}:\n*${target.title}*`);
-    if (target.source === 'desktop') {
-      const tx = getChatTranscriptContext(target.id, 10);
-      const contextPrompt = [
-        `The user wants to continue their Antigravity Desktop conversation:`,
-        `- Title: ${target.title}`,
-        target.summary ? `- Summary: ${target.summary}` : '',
-        `- Conversation ID: ${target.id}`,
-        `- Transcript path (if you need more details): ${path.join(os.homedir(), '.gemini', 'antigravity', 'brain', target.id, '.system_generated', 'logs', 'transcript.jsonl')}`,
-        tx.recentLog ? `\nRecent messages from that chat:\n${tx.recentLog}` : '',
-        `\nUser's new request from WhatsApp:\n${msgText}`,
-      ]
-        .filter(Boolean)
-        .join('\n');
-      await runAntigravityTask(sock, jid, contextPrompt, { userMsgKey });
-    } else {
-      await runAntigravityTask(sock, jid, msgText, { conversationId: target.id, userMsgKey });
-    }
+    await dispatchToTargetChat(target, msgText);
     return;
   }
 
@@ -1809,19 +2183,94 @@ async function handleCommand(sock, jid, rawText, userMsgKey = null) {
     const lines = [];
     if (activeTask) {
       const sec = Math.round((Date.now() - activeTask.startedAt) / 1000);
-      lines.push(`▶️ Running (${sec}s): "${activeTask.prompt.slice(0, 80)}"`);
+      lines.push(`▶️ *Running (${sec}s):* "${activeTask.prompt.slice(0, 90)}"`);
     } else {
-      lines.push('▶️ Running: (none)');
+      lines.push('▶️ *Running:* (none)');
     }
     if (taskQueue.length > 0) {
-      lines.push('', `📋 Waiting (${taskQueue.length}):`);
+      lines.push('', `📋 *Waiting (${taskQueue.length}):*`);
       taskQueue.forEach((t, i) => {
-        lines.push(`${i + 1}. "${t.prompt.slice(0, 80)}"`);
+        lines.push(`${i + 1}. "${t.prompt.slice(0, 90)}"`);
       });
+      lines.push(
+        '',
+        'Manage queue:',
+        '• *queue del 1* — delete task #1',
+        '• *queue edit 1 <new text>* — re-edit task #1',
+        '• *queue now 2* — move task #2 to top (#1)',
+        '• *queue force 2* — stop current & run #2 NOW'
+      );
     } else {
-      lines.push('📋 Waiting: (empty)');
+      lines.push('📋 *Waiting:* (empty)');
     }
     await replyText(sock, jid, lines.join('\n'));
+    return;
+  }
+
+  const queueDelMatch = lower.match(/^\/?queue\s+(?:del|delete|rm|remove)\s+(\d+)$/);
+  if (queueDelMatch) {
+    const idx = parseInt(queueDelMatch[1], 10) - 1;
+    if (idx < 0 || idx >= taskQueue.length) {
+      await replyText(sock, jid, `Invalid queue number. Send "queue" to see 1..${taskQueue.length}.`);
+      return;
+    }
+    const [removed] = taskQueue.splice(idx, 1);
+    await replyText(sock, jid, `🗑️ Deleted queued task #${idx + 1}:\n"${removed.prompt.slice(0, 90)}"`);
+    return;
+  }
+
+  const queueEditMatch = text.match(/^\/?queue\s+edit\s+(\d+)\s+([\s\S]+)$/i);
+  if (queueEditMatch) {
+    const idx = parseInt(queueEditMatch[1], 10) - 1;
+    const newPrompt = queueEditMatch[2].trim();
+    if (idx < 0 || idx >= taskQueue.length) {
+      await replyText(sock, jid, `Invalid queue number. Send "queue" to see 1..${taskQueue.length}.`);
+      return;
+    }
+    taskQueue[idx].prompt = newPrompt;
+    await replyText(sock, jid, `✏️ Updated queued task #${idx + 1}:\n"${newPrompt.slice(0, 120)}"`);
+    return;
+  }
+
+  const queueNowMatch = lower.match(/^\/?queue\s+(?:now|top|front|send\s*now)\s+(\d+)$/);
+  if (queueNowMatch) {
+    const idx = parseInt(queueNowMatch[1], 10) - 1;
+    if (idx < 0 || idx >= taskQueue.length) {
+      await replyText(sock, jid, `Invalid queue number. Send "queue" to see 1..${taskQueue.length}.`);
+      return;
+    }
+    const [item] = taskQueue.splice(idx, 1);
+    taskQueue.unshift(item);
+    if (!activeTask) {
+      drainTaskQueue();
+      await replyText(sock, jid, `🚀 Starting task now:\n"${item.prompt.slice(0, 90)}"`);
+    } else {
+      await replyText(
+        sock,
+        jid,
+        `⬆️ Moved task to *#1 (next up)*:\n"${item.prompt.slice(0, 90)}"\n_(Send "queue force 1" to cancel current task & run it immediately.)_`
+      );
+    }
+    return;
+  }
+
+  const queueForceMatch = lower.match(/^\/?queue\s+force\s+(\d+)$/);
+  if (queueForceMatch) {
+    const idx = parseInt(queueForceMatch[1], 10) - 1;
+    if (idx < 0 || idx >= taskQueue.length) {
+      await replyText(sock, jid, `Invalid queue number. Send "queue" to see 1..${taskQueue.length}.`);
+      return;
+    }
+    const [item] = taskQueue.splice(idx, 1);
+    taskQueue.unshift(item);
+    await replyText(sock, jid, `⚡ Stopping current task & running now:\n"${item.prompt.slice(0, 90)}"`);
+    if (activeTask) {
+      const t = activeTask;
+      activeTask = null;
+      t.cancel();
+    } else {
+      drainTaskQueue();
+    }
     return;
   }
 
@@ -1978,6 +2427,101 @@ async function handleCommand(sock, jid, rawText, userMsgKey = null) {
     return;
   }
 
+  // 1.24. Switch Antigravity CLI Account directly from Phone (official --no-browser OAuth)
+  if (
+    lower === 'switch account' ||
+    lower === '/switch' ||
+    lower === 'change account' ||
+    lower === 'login account'
+  ) {
+    if (pendingAccountLogin) {
+      try { pendingAccountLogin.child.kill(); } catch {}
+      clearTimeout(pendingAccountLogin.timer);
+      pendingAccountLogin = null;
+    }
+
+    const exe = resolveAgyExecutable();
+    await replyText(sock, jid, '🔐 Starting official phone sign-in flow (`agy login --no-browser`)...');
+
+    // 1. Logout current CLI session cleanly
+    await new Promise((resolve) => {
+      const lo = spawn(exe, ['logout'], { windowsHide: true, stdio: 'ignore' });
+      lo.on('error', resolve);
+      lo.on('close', resolve);
+    });
+
+    // 2. Launch interactive --no-browser login
+    const child = spawn(exe, ['login', '--no-browser'], {
+      windowsHide: true,
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+
+    let buffer = '';
+    let urlSent = false;
+
+    const timer = setTimeout(() => {
+      if (pendingAccountLogin?.child === child) {
+        pendingAccountLogin = null;
+        try { child.kill(); } catch {}
+        replyText(sock, jid, '⏱️ Account sign-in timed out (5 min). Send "switch account" to try again.').catch(() => {});
+      }
+    }, 300000);
+
+    pendingAccountLogin = { child, timer };
+
+    const handleOutput = (chunk) => {
+      buffer += stripAnsi(chunk.toString());
+      if (!urlSent) {
+        const urlMatch = buffer.match(/https:\/\/[^\s"'<>]+/i);
+        if (urlMatch) {
+          urlSent = true;
+          replyText(
+            sock,
+            jid,
+            `🔐 *Sign in on your phone:*\n\n1️⃣ Tap this link & choose your Google account:\n${urlMatch[0]}\n\n2️⃣ Copy the authorization code (or redirect URL) shown after login and reply with it right here!\n_(Send "cancel login" to abort.)_`
+          ).catch(() => {});
+        }
+      }
+    };
+
+    child.stdout.on('data', handleOutput);
+    child.stderr.on('data', handleOutput);
+
+    child.on('error', async (err) => {
+      clearTimeout(timer);
+      if (pendingAccountLogin?.child === child) pendingAccountLogin = null;
+      await replyText(sock, jid, `❌ Could not launch agy login: ${err.message}`);
+    });
+
+    child.on('close', async (code) => {
+      clearTimeout(timer);
+      if (pendingAccountLogin?.child === child) pendingAccountLogin = null;
+      if (code === 0) {
+        const who = await new Promise((resolve) => {
+          const c = spawn(exe, ['login', '--status'], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+          let out = '';
+          c.stdout.on('data', (d) => { out += d.toString(); });
+          c.on('error', () => resolve(''));
+          c.on('close', () => resolve(stripAnsi(out)));
+        });
+        agyWorker.resetWarm?.();
+        await replyText(
+          sock,
+          jid,
+          `✅ *Account switched successfully!*\n${who || 'Signed in with new account.'}\n\nWarm session refreshed — ready to roll! ⚡`
+        );
+      } else {
+        const errTail = buffer.slice(-300).trim();
+        await replyText(
+          sock,
+          jid,
+          `❌ Account sign-in did not complete (code ${code}).${errTail ? `\n\n${errTail}` : ''}`
+        );
+      }
+    });
+    return;
+  }
+
   // 2. Status
   if (lower === 'status' || lower === '/status') {
     const st = agyWorker.getStatus();
@@ -2108,8 +2652,17 @@ async function handleCommand(sock, jid, rawText, userMsgKey = null) {
     return;
   }
 
-  // 8. Any natural-language message goes straight to Antigravity!
-  await runAntigravityTask(sock, jid, text, { userMsgKey });
+  // 8. Any natural-language message goes to pinned chat (if locked) or straight to Antigravity!
+  const aiInput =
+    quotedText && !shortcut.usedShortcut
+      ? `[User is replying to this earlier WhatsApp message: "${quotedText.slice(0, 600)}"]\n\nUser's reply: ${text}`
+      : text;
+
+  if (liveSettings.pinnedChat) {
+    await dispatchToTargetChat(liveSettings.pinnedChat, aiInput);
+    return;
+  }
+  await runAntigravityTask(sock, jid, aiInput, { userMsgKey });
 }
 
 function matchesBotGroupName(subject) {
@@ -2478,6 +3031,25 @@ async function startBot() {
 
         if (!text) continue;
 
+        // If an interactive "switch account" login is waiting for the OAuth code, feed it to agy stdin!
+        if (pendingAccountLogin && !/^(?:#note\b|note:)/i.test(text)) {
+          if (text.trim().toLowerCase() === 'cancel login') {
+            try { pendingAccountLogin.child.kill(); } catch {}
+            clearTimeout(pendingAccountLogin.timer);
+            pendingAccountLogin = null;
+            await replyText(sock, remoteJid, '🛑 Cancelled account sign-in.');
+            continue;
+          }
+          console.log('[Auth] Received OAuth authorization code from WhatsApp, submitting to agy...');
+          try {
+            pendingAccountLogin.child.stdin.write(`${text.trim()}\n`);
+            await replyText(sock, remoteJid, '🔑 Code received! Completing sign-in...');
+          } catch (err) {
+            await replyText(sock, remoteJid, `Failed to submit code: ${err.message}`);
+          }
+          continue;
+        }
+
         // If another Antigravity session is waiting for WhatsApp approval/reply, route it there!
         if (pendingApproval && !/^(?:#note\b|note:)/i.test(text)) {
           console.log(`[Approval] Received WhatsApp reply: ${text}`);
@@ -2489,8 +3061,9 @@ async function startBot() {
           continue;
         }
 
-        console.log(`[Self-Chat] Received: ${text}`);
-        await handleCommand(sock, remoteJid, text, msg.key);
+        const quotedText = extractQuotedText(msg);
+        console.log(`[Self-Chat] Received${quotedText ? ' (reply)' : ''}: ${text}`);
+        await handleCommand(sock, remoteJid, text, msg.key, quotedText);
       } catch (err) {
         console.error('[Error] Handling message:', err);
       }

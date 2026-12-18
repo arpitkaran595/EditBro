@@ -1,7 +1,7 @@
 {
-  "name": "my-whatsapp-bot",
-  "version": "1.0.0",
-  "description": "",
+  "name": "antigravity-whatsapp-bot",
+  "version": "2.0.0",
+  "description": "Local-first WhatsApp Companion Bot for Antigravity & EditBro — created by Arpit Ak.",
   "main": "bot.js",
   "type": "module",
   "scripts": {
@@ -9,9 +9,12 @@
     "login": "node login.js",
     "start": "node bot.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": ["whatsapp-bot", "antigravity", "editbro", "baileys"],
+  "author": {
+    "name": "Arpit Ak",
+    "url": "https://arpitkaran595.github.io/arpit-portfolio/"
+  },
+  "license": "MIT",
   "dependencies": {
     "@whiskeysockets/baileys": "^7.2.2",
     "dotenv": "^18.0.10",

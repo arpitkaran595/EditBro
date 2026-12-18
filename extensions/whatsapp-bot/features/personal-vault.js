@@ -138,10 +138,8 @@ function collectFilesRecursive(targetPath) {
 }
 
 export async function uploadSingleFileToPersonalDrive(filePath, categoryHint = '') {
-  const parentId = pickDriveParentId(filePath, categoryHint) || GDRIVE_FOLDERS.root;
-  const args = ['mutate', 'upload', filePath];
-  if (parentId) args.push('--parent', parentId);
-  await runGdrive(args);
+  const parentId = pickDriveParentId(filePath, categoryHint);
+  await runGdrive(['mutate', 'upload', filePath, '--parent', parentId]);
   return { filePath, parentId };
 }
 

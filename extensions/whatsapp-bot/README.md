@@ -1,5 +1,7 @@
 # EditBro WhatsApp Companion Bot 🤖🎬
 
+> **Created by [Arpit Ak](https://arpitkaran595.github.io/arpit-portfolio/)** (Instagram: [@i_am__arpittt](https://instagram.com/i_am__arpittt)) · **Copyright © 2026 Arpit Ak** · **MIT License** *(attribution required on all copies/forks)*
+
 Control **EditBro** and **Antigravity** directly from your phone on WhatsApp! Send voice notes, raw videos, reference Reels, or plain-language messages (English / Hindi / Hinglish) from anywhere, get rendered videos & 6-frame previews sent straight to WhatsApp, approve mood boards remotely, and back up personal work to Google Drive.
 
 > **100% Local & Private:** Everything runs on your own PC via WhatsApp Linked Devices (`@whiskeysockets/baileys`). No third-party cloud server ever sees your messages or files.
