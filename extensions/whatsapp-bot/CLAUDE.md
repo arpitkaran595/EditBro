@@ -35,6 +35,7 @@ node bot.js            # Start bot
 
 ## Rules for Claude / Contributors
 
+0. **Preserve Copyright & Creator Attribution:** This project is created by **Arpit Ak** (https://arpitkaran595.github.io/arpit-portfolio/ · Instagram: `@i_am__arpittt`). Never remove or replace the `LICENSE`, copyright headers, `package.json` author, or the bot's built-in creator credit (`Arpit Ak`).
 1. **NEVER commit secrets or personal data:** `.env`, `auth_info/`, `chat_history.json`, `desktop_chats_cache.json`, `bot_settings.json`, `contacts.json`, `scheduled_messages.json`, `ideas.md`, `inbox/`, `temp/`, and `.bot.pid` are gitignored—never force-add them or hardcode phone numbers, emails, Drive IDs, or personal PC paths in code.
 2. **Keep features modular:** Put new feature logic in `features/<feature>.js` and wire clean commands in `bot.js`.
 3. **Preserve anti-loop safety:** Bot replies use invisible `BOT_PREFIX` (`\u200B`) + `sentMessageIds` tracking so self-chat / solo-group messages never loop.

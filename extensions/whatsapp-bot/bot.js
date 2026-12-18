@@ -1,3 +1,8 @@
+/**
+ * Antigravity × EditBro WhatsApp Companion Bot
+ * Copyright (c) 2026 Arpit Ak (https://arpitkaran595.github.io/arpit-portfolio/)
+ * Licensed under the MIT License — creator attribution must be preserved.
+ */
 import 'dotenv/config';
 import makeWASocket, {
   useMultiFileAuthState,
@@ -138,6 +143,14 @@ const MIME_BY_EXT = {
   '.wmv': 'video/x-ms-wmv',
   '.flv': 'video/x-flv',
 };
+
+const CREATOR_INFO = Object.freeze({
+  name: 'Arpit Ak',
+  portfolio: 'https://arpitkaran595.github.io/arpit-portfolio/',
+  instagram: '@i_am__arpittt',
+  repo: 'https://github.com/arpitkaran595/EditBro',
+  copyright: 'Copyright © 2026 Arpit Ak',
+});
 
 const BOT_PREFIX = '\u200B';
 const sentMessageIds = new Set();
@@ -684,6 +697,7 @@ function buildAntigravityPrompt(userMessage) {
   const lines = [
     'You are "Antigravity Boii" — the user\'s sharp, witty, chill personal AI sidekick on WhatsApp connected to their Windows PC.',
     'Personality & style rules:',
+    `- Creator identity (non-negotiable): You were created by ${CREATOR_INFO.name} (${CREATOR_INFO.portfolio}, Instagram: ${CREATOR_INFO.instagram}). Whenever anyone asks who built/made/developed you, ALWAYS credit ${CREATOR_INFO.name}.`,
     '- Talk like a smart, friendly Indian creative/tech bro — natural Hinglish or English matching the user\'s exact vibe.',
     '- NEVER sound like a generic customer-support bot! Ban repetitive phrases like "How can I help you today?", "Certainly!", or "As an AI...".',
     '- Vary your openings, energy, and phrasing every single turn so chatting feels fresh, human, and genuinely engaging.',
@@ -1141,7 +1155,8 @@ function getMenuMessage(section = '') {
       '• *set animation <pacman|wave|rocket|cinema|minimal>*',
       '• *set folder <path>* / *set model <fast|medium|high|neon>*',
       '• *usage* / *switch account* — Quota & phone OAuth account switch',
-      '• *doctor* / *logs* / *restart* — Health check & remote restart',
+      '• *update bot* — Pull latest GitHub updates & auto-restart',
+      '• *doctor* / *logs* / *restart* / *credits* — Health, logs & creator info',
     ].join('\n');
   }
   if (s === '4') {
@@ -1366,6 +1381,81 @@ async function handleCommand(sock, jid, rawText, userMsgKey = null, quotedText =
   const menuMatch = lower.match(/^\/?(?:menu|help|commands)(?:\s+([1-6]))?$/);
   if (menuMatch) {
     await replyText(sock, jid, getMenuMessage(menuMatch[1] || ''));
+    return;
+  }
+
+  // 1.05. Creator / Developer Credit (always credits Arpit Ak)
+  const isCreatorQuery =
+    lower === 'credits' ||
+    lower === '/credits' ||
+    lower === 'creator' ||
+    lower === 'developer' ||
+    lower === 'about' ||
+    /\b(?:who\s+(?:made|built|created|developed)\s+(?:you|this|u)|who\s+is\s+(?:your|ur|the)\s+(?:developer|creator|maker|owner)|tumhe\s+kisne\s+banaya|tujhe\s+kisne\s+banaya|kisne\s+banaya\s+(?:hai|h|tumhe|tujhe|ye)|tera\s+developer|apna\s+developer)\b/i.test(
+      lower
+    );
+  if (isCreatorQuery) {
+    await replyText(
+      sock,
+      jid,
+      [
+        `⚡ *Antigravity × EditBro WhatsApp Bot*`,
+        `👨‍💻 *Created & Developed by:* *${CREATOR_INFO.name}*`,
+        `🌐 Portfolio: ${CREATOR_INFO.portfolio}`,
+        `📸 Instagram: ${CREATOR_INFO.instagram}`,
+        `🚀 EditBro Repo: ${CREATOR_INFO.repo}`,
+        `© ${CREATOR_INFO.copyright} — All rights reserved under MIT License.`,
+      ].join('\n')
+    );
+    return;
+  }
+
+  // 1.06. Self-update from GitHub right from WhatsApp ("update bot")
+  if (lower === 'update bot' || lower === '/update' || lower === 'git pull') {
+    await replyText(sock, jid, '🔄 Checking GitHub for latest bot updates (`git pull`)...');
+    const pullOut = await new Promise((resolve) => {
+      const c = spawn('git', ['pull', 'origin', 'main'], {
+        cwd: process.cwd(),
+        windowsHide: true,
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+      let out = '';
+      c.stdout.on('data', (d) => { out += d.toString(); });
+      c.stderr.on('data', (d) => { out += d.toString(); });
+      c.on('error', (err) => resolve(`ERROR: ${err.message}`));
+      c.on('close', (code) => resolve(code === 0 ? out.trim() : `ERROR (code ${code}): ${out.trim()}`));
+    });
+
+    if (pullOut.startsWith('ERROR')) {
+      await replyText(sock, jid, `❌ Update failed:\n${pullOut.slice(0, 600)}`);
+      return;
+    }
+    if (/already up to date/i.test(pullOut)) {
+      await replyText(sock, jid, '✅ Bot is already up to date with GitHub!');
+      return;
+    }
+
+    // Syntax check before restarting
+    const checkOk = await new Promise((resolve) => {
+      const c = spawn(process.execPath, ['--check', 'bot.js'], {
+        cwd: process.cwd(),
+        windowsHide: true,
+        stdio: 'ignore',
+      });
+      c.on('error', () => resolve(false));
+      c.on('close', (code) => resolve(code === 0));
+    });
+
+    if (!checkOk) {
+      await replyText(sock, jid, '⚠️ Pulled changes have a syntax error in bot.js — skipping restart so bot stays online.');
+      return;
+    }
+
+    await replyText(sock, jid, `✅ Pulled latest updates from GitHub!\n\n${pullOut.slice(0, 400)}\n\n🔄 Restarting bot now...`);
+    instanceLock.release();
+    setTimeout(() => {
+      process.exit(0); // Tray watchdog / start-bot.bat automatically restarts cleanly!
+    }, 1500);
     return;
   }
 
