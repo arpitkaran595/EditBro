@@ -29,6 +29,7 @@ Instead of scanning 40+ overlapping skills, every EditBro task maps cleanly to *
   - *32-style code-drawn 2D/3D illustrations & explainers:* `anidoodle` (`alexgreensh/anidoodle`), `papercraft`, plus locally-owned `master-animated-shorts` (vertical animated drama shorts in Remotion, auto-detected if installed locally).
   - *Gallery editorial & 15 quick motion templates:* `huashu-art-motion`, `mg-styles-15`, `rossark-motion-skill`.
   - *Math / CAD / Physics:* `manim`, `forma`, `rapier`, `pixelfx`, `blender-mcp`.
+  - *AI Video & Bespoke B-Roll Generation (Google Flow MCP):* `flow-mcp` (`GTAI-1/flow-mcp`, ISC) — 1-command setup via `python scripts/setup_flow_mcp.py` so EditBro can generate Veo/Imagen video clips directly into `<project>/assets/broll/` using the user's own Google AI credits (zero pay-per-use API).
 
 ## Suite 4 — Reference Forensics & Prompt Research Suite
 - **Trigger:** *"Clone this style"*, *"analyze this reel"*, *"find non-generic motion references"*.
