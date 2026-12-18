@@ -473,16 +473,17 @@ def generate_director_plan(
         "sfx": "whoosh_whip",
     })
 
-    # 2. 1.95s -> 4.45s: Rotoscoped Behind-Subject Kinetic Display Type
+    # 2. 1.95s -> 4.35s: Immediate Signature Rotoscoped Behind-Speaker Beat (Poster Background Swap!)
     if dur >= 2.4:
         t1 = 1.95
-        t2 = round(min(dur, 4.45), 2)
+        t2 = round(min(dur, 4.35), 2)
         hero_w, kicker_w = _extract_hero_word(words, t1, t2, used_heroes)
         beats.append({
             "id": "beat_behind_1",
-            "kind": "behind_subject",
+            "kind": "poster_bg_swap",
+            "variant": "cobalt",
             "headline": hero_w,
-            "kicker": kicker_w,
+            "kicker": kicker_w or "WATCH THIS",
             "in_sec": t1,
             "out_sec": t2,
             "color": auto_ink,
@@ -492,23 +493,55 @@ def generate_director_plan(
             "sfx": "sub_impact",
         })
 
-    # 3. Rhythmically alternate Kinetic Cards, Editorial Polarity Cutaways, Behind-Subject Type, and Zoom Reframes
-    pattern_cycle = ("kinetic_card", "polarity_cutaway", "zoom_punch", "behind_subject")
-    cur = 5.1
+    # 3. Auto-trigger rich zero-box studio presets populated with user's exact Whisper speech (zero manual prompting needed!)
+    behind_presets = (
+        ("marquee_whip_behind", {"hollow": False, "accent": "#FACC15"}),
+        ("poster_bg_swap", {"variant": "target"}),
+        ("spotlight_sticker_polarity", {"variant": "cream_blob"}),
+        ("poster_bg_swap", {"variant": "grid"}),
+        ("behind_subject", {}),
+    )
+    cutaway_presets = (
+        "fluted_orbit_arc",
+        "slate_metallic_node",
+        "velvet_glass_orb",
+        "polarity_cutaway",
+    )
+    pattern_cycle = ("cutaway_auto", "behind_auto", "zoom_punch")
+    cur = 5.0
     step_idx = 0
     cutaway_num = 1
+    behind_num = 0
     while cur + 1.4 < dur:
-        kind = pattern_cycle[step_idx % len(pattern_cycle)]
-        if kind == "polarity_cutaway" and words and (dur - cur) >= 2.2:
-            p0, p1, p_words, p_head = _extract_phrase_window(words, cur + 0.25, max_dur=2.1)
+        slot = pattern_cycle[step_idx % len(pattern_cycle)]
+        if slot == "cutaway_auto" and words and (dur - cur) >= 2.1:
+            p0, p1, p_words, p_head = _extract_phrase_window(words, cur + 0.20, max_dur=2.2)
             if p0 < cur - 0.35:
                 p0 = round(cur, 2)
-                p1 = round(min(dur - 0.3, p0 + 1.95), 2)
+                p1 = round(min(dur - 0.3, p0 + 2.05), 2)
+            ckind = cutaway_presets[(cutaway_num - 1) % len(cutaway_presets)]
+            # Build 2 punchy spoken tags on clean word boundaries (never slice mid-word!)
+            def _word_cap(txt: str, limit: int) -> str:
+                out_w: list[str] = []
+                for tok in txt.split():
+                    cand = " ".join(out_w + [tok])
+                    if len(cand) > limit and out_w:
+                        break
+                    out_w.append(tok)
+                return " ".join(out_w)
+
+            clean_ws = [re.sub(r"[^A-Za-z0-9' -]", "", w["text"]).strip() for w in p_words if w.get("text")]
+            clean_ws = [w for w in clean_ws if w]
+            mid_split = max(1, len(clean_ws) // 2)
+            tag1 = _word_cap(" ".join(clean_ws[:mid_split]), 18) or "key shift"
+            tag2 = _word_cap(" ".join(clean_ws[mid_split:]), 18) or _word_cap(p_head, 18)
+            hero_c, kick_c = _extract_hero_word(words, p0, p1, used_heroes)
             beats.append({
                 "id": f"beat_cutaway_{cutaway_num}",
-                "kind": "polarity_cutaway",
-                "headline": p_head[:44],
-                "kicker": f"0{cutaway_num} // KEY SHIFT",
+                "kind": ckind,
+                "headline": (hero_c if ckind in ("slate_metallic_node", "velvet_glass_orb") else _word_cap(p_head, 28)),
+                "kicker": kick_c or f"0{cutaway_num} // KEY SHIFT",
+                "tags": [tag1, tag2],
                 "words": p_words,
                 "theme": cutaway_theme if cutaway_num % 2 == 1 else ("paper" if cutaway_theme == "obsidian" else "obsidian"),
                 "accent": auto_accent,
@@ -518,13 +551,14 @@ def generate_director_plan(
             })
             cutaway_num += 1
             cur = round(p1 + 0.65, 2)
-        elif kind == "behind_subject":
+        elif slot == "behind_auto":
             t1 = round(cur, 2)
-            t2 = round(min(dur - 0.2, cur + 2.45), 2)
+            t2 = round(min(dur - 0.2, cur + 2.40), 2)
             hero_w, kicker_w = _extract_hero_word(words, t1, t2, used_heroes)
-            beats.append({
-                "id": f"beat_behind_{step_idx + 2}",
-                "kind": "behind_subject",
+            bkind, b_extra = behind_presets[behind_num % len(behind_presets)]
+            beat_obj = {
+                "id": f"beat_behind_{behind_num + 2}",
+                "kind": bkind,
                 "headline": hero_w,
                 "kicker": kicker_w,
                 "in_sec": t1,
@@ -534,29 +568,14 @@ def generate_director_plan(
                 "y_ratio": behind_y,
                 "behind_subject": True,
                 "sfx": "sub_impact",
-            })
-            cur = round(t2 + 0.65, 2)
-        elif kind == "kinetic_card":
-            t1 = round(cur, 2)
-            t2 = round(min(dur - 0.2, cur + 2.4), 2)
-            _, _, p_words, _ = _extract_phrase_window(words, t1 + 0.2, max_dur=1.7)
-            short_phrase = " ".join(w["text"].strip(",.?!") for w in p_words[:4]) or "Key Insight"
-            beats.append({
-                "id": f"beat_card_{step_idx + 1}",
-                "kind": "kinetic_card",
-                "headline": short_phrase[:32],
-                "kicker": "SPOTLIGHT",
-                "card_dark": is_bright_wall,
-                "accent": auto_accent,
-                "y_ratio": 0.075,
-                "in_sec": t1,
-                "out_sec": t2,
-                "sfx": "pop_bubble",
-            })
-            cur = round(t2 + 0.55, 2)
+            }
+            beat_obj.update(b_extra)
+            beats.append(beat_obj)
+            behind_num += 1
+            cur = round(t2 + 0.60, 2)
         else:
             t1 = round(cur, 2)
-            t2 = round(min(dur, cur + 2.1), 2)
+            t2 = round(min(dur, cur + 2.0), 2)
             beats.append({
                 "id": f"beat_zoom_{step_idx + 1}",
                 "kind": "zoom_punch",
@@ -597,21 +616,30 @@ def _render_browser_motion_clips(
     jobs: list[dict] = []
     out_map: dict[str, Path] = {}
 
+    opaque_kinds = {
+        "polarity_cutaway",
+        "poster_bg_swap",
+        "marquee_whip_behind",
+        "spotlight_sticker_polarity",
+        "fluted_orbit_arc",
+        "slate_metallic_node",
+        "velvet_glass_orb",
+        "color_wall_marquee",
+    }
+    supported_kinds = opaque_kinds | {
+        "behind_subject",
+        "kinetic_card",
+        "hollow_figure",
+        "concentric_rings",
+        "three_tier_caption",
+    }
     for i, b in enumerate(beats):
         kind = b.get("kind")
-        if kind not in (
-            "behind_subject",
-            "polarity_cutaway",
-            "kinetic_card",
-            "color_wall_marquee",
-            "hollow_figure",
-            "concentric_rings",
-            "three_tier_caption",
-        ):
+        if kind not in supported_kinds:
             continue
         bid = str(b.get("id", f"m_{i}"))
         dur = max(0.5, round(float(b["out_sec"]) - float(b["in_sec"]), 3))
-        ext = ".mp4" if kind == "polarity_cutaway" else ".mov"
+        ext = ".mp4" if kind in opaque_kinds else ".mov"
         out_p = clips_dir / f"{bid}{ext}"
         jobs.append({
             "id": bid,
@@ -620,13 +648,16 @@ def _render_browser_motion_clips(
             "duration": dur,
             "headline": b.get("headline", "FOCUS"),
             "kicker": b.get("kicker", ""),
+            "variant": b.get("variant", "cobalt"),
+            "hollow": bool(b.get("hollow", False)),
+            "tags": b.get("tags", []),
             "tier1": b.get("tier1", ""),
             "tier2": b.get("tier2", ""),
             "tier3": b.get("tier3", ""),
             "ink": b.get("color") or scene.get("auto_ink", "#14161E"),
             "kicker_color": scene.get("auto_kicker", "#52525B"),
             "accent": b.get("accent") or scene.get("auto_accent", "#D9381E"),
-            "y_ratio": float(b.get("y_ratio", scene.get("behind_y_ratio", 0.25) if kind == "behind_subject" else 0.08)),
+            "y_ratio": float(b.get("y_ratio", scene.get("behind_y_ratio", 0.25) if kind in ("behind_subject", "poster_bg_swap", "marquee_whip_behind", "spotlight_sticker_polarity") else 0.08)),
             "theme": b.get("theme", scene.get("cutaway_theme", "obsidian")),
             "card_dark": b.get("card_dark", bool(scene.get("is_bright_wall", True))),
             "words": b.get("words", []),
@@ -719,10 +750,28 @@ def render_edit(
     plan_file.write_text(json.dumps(director_plan, indent=2), encoding="utf-8")
 
     beats_all = director_plan.get("beats", [])
-    behind_beats = [b for b in beats_all if b.get("kind") in ("behind_subject", "color_wall_marquee", "concentric_rings") or b.get("behind_subject")]
+    behind_beats = [
+        b for b in beats_all
+        if b.get("kind") in (
+            "behind_subject",
+            "color_wall_marquee",
+            "concentric_rings",
+            "poster_bg_swap",
+            "marquee_whip_behind",
+            "spotlight_sticker_polarity",
+        ) or b.get("behind_subject")
+    ]
     split_beats = [b for b in beats_all if b.get("kind") == "split_screen"]
     zoom_beats = [b for b in beats_all if b.get("kind") == "zoom_punch"]
-    cutaway_beats = [b for b in beats_all if b.get("kind") == "polarity_cutaway"]
+    cutaway_beats = [
+        b for b in beats_all
+        if b.get("kind") in (
+            "polarity_cutaway",
+            "fluted_orbit_arc",
+            "slate_metallic_node",
+            "velvet_glass_orb",
+        )
+    ]
     card_beats = [b for b in beats_all if b.get("kind") in ("kinetic_card", "floating_card", "pip_card", "hollow_figure", "three_tier_caption") and not b.get("behind_subject")]
 
     # Suppress bottom ASS captions during full-screen editorial polarity cutaways so they never double-render
