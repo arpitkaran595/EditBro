@@ -1,7 +1,7 @@
 import { spawn } from 'child_process';
 import fs from 'fs';
 
-const DEFAULT_MAX_WARM_TURNS = 25;
+const DEFAULT_MAX_WARM_TURNS = 80;
 
 const TOOL_LABELS = {
   run_command: '⚡ Running command',

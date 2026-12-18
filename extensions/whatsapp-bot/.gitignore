@@ -2,6 +2,7 @@ node_modules/
 auth_info/
 inbox/
 temp/
+brag-output/
 .env
 chat_history.json
 watch_config.json
@@ -11,5 +12,7 @@ contacts.json
 scheduled_messages.json
 ideas.md
 bot_settings.json
+desktop_chats_cache.json
+send_filters.json
 .bot.pid
 *.log
