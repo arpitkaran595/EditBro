@@ -17,6 +17,8 @@ When EditBro invokes external open-source software on your machine, each tool re
 - **HyperFrames** — Check upstream HyperFrames package license and plan terms before commercial use.
 - **Blender** — GNU GPL v3.0.
 - **Forma (`wrong-nebula/forma` / `forma-3d`)** — GNU GPL v3.0-or-later. Invoked strictly via external standalone CLI/MCP (`scripts/forma_cad.py`).
+- **OpenMontage (`openmontageinc/openmontage`)** — GNU AGPL v3.0. EditBro bundles **zero** files from OpenMontage; `scripts/extended_tools_bridge.py` only auto-detects a user's separately installed local copy.
+- **OpenCut (`opencut-app/opencut`)** — MIT License (standalone open-source web NLE companion, not bundled).
 - **claude-video-effects (`Vibha-Ramprakash/claude-video-effects`)** — **PolyForm Noncommercial License 1.0.0** (Required Notice: `Copyright (c) 2026 Vibha Ramprakash`, strictly non-commercial / personal use unless licensed by `@vibha.in.progress`). EditBro does **not** bundle any files from `claude-video-effects`; `scripts/effects_bridge.py` optionally invokes the user's separately installed local copy via external subprocess.
 - **anything2explainer (`Vincentwei1021/anything2explainer`) & video-talkcraft (`Vincentwei1021/video-talkcraft`)** — **PolyForm Noncommercial License 1.0.0** (Required Notice: `Copyright (c) 2026 Vincent Wei`, non-commercial toolkit license). EditBro bundles zero files from these repositories; `scripts/motion_suites_bridge.py` routes to locally installed user copies cleanly.
 - **Manim Community Edition** — MIT License.

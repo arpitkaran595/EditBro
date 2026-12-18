@@ -282,6 +282,20 @@ TOOLS_META = {
         "subpath": "skills/anidoodle",
         "summary": "Code-drawn 2D/3D stills, films, explainers and web animations in 32 visual styles with deterministic scores & narration",
     },
+    "opencut": {
+        "repo": "https://github.com/opencut-app/opencut",
+        "license": "MIT",
+        "skill_name": "opencut",
+        "subpath": ".",
+        "summary": "Open-source CapCut alternative web NLE (external desktop/web editor companion for manual timeline polish)",
+    },
+    "openmontage": {
+        "repo": "https://github.com/openmontageinc/openmontage",
+        "license": "AGPL-3.0",
+        "skill_name": "openmontage-creative-director",
+        "subpath": "skills/openmontage-creative-director",
+        "summary": "External AGPL-3.0 agentic video production system (auto-detected only if installed separately by the user; zero files bundled in EditBro)",
+    },
 }
 
 
