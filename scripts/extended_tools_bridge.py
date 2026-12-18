@@ -331,6 +331,13 @@ TOOLS_META = {
         "subpath": ".",
         "summary": "Google Flow MCP server (Veo/Imagen AI video & B-roll generation using your Google AI subscription credits via local Chrome CDP; 1-command setup via scripts/setup_flow_mcp.py)",
     },
+    "elevenlabs-mcp": {
+        "repo": "https://github.com/elevenlabs/elevenlabs-mcp",
+        "license": "MIT",
+        "skill_name": None,
+        "subpath": ".",
+        "summary": "Official ElevenLabs MCP server (free 10k chars/month studio voices & SFX; auto-falls back to EditBro free TTS when credits exhaust; 1-command setup via scripts/setup_elevenlabs_mcp.py)",
+    },
 }
 
 
@@ -388,6 +395,11 @@ def status_report() -> dict[str, dict]:
             entry["installed"] = flow_dist.exists()
             entry["path"] = str(flow_dist.parent.parent) if flow_dist.exists() else None
             entry["setup_script"] = "scripts/setup_flow_mcp.py"
+        elif key == "elevenlabs-mcp":
+            el_venv = Path.home() / ".editbro" / "venvs" / "elevenlabs_mcp"
+            entry["installed"] = bool(shutil.which("uvx") or shutil.which("uvx.exe") or el_venv.exists())
+            entry["api_key_set"] = bool((os.environ.get("ELEVENLABS_API_KEY") or "").strip())
+            entry["setup_script"] = "scripts/setup_elevenlabs_mcp.py"
         report[key] = entry
     return report
 

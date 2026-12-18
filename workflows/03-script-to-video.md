@@ -19,7 +19,9 @@ Adapt the discovered shot rhythm, camera moves, typography contrast, and creativ
 
 ## Step 2: Generate Free Voiceover + Word Timestamps FIRST
 *Rule: Never time final animations before voiceover timings exist!*
-1. Generate clean local/free TTS (automatic offline OS speech / Piper fallback via `--offline` if internet is unavailable, or accept user's recorded MP3/WAV):
+1. Generate clean studio or free TTS:
+   - If the user has `ELEVENLABS_API_KEY` set (or connected `elevenlabs-mcp` via `python scripts/setup_elevenlabs_mcp.py`), `scripts/voice_engine.py` automatically uses their **free 10,000 credits/month ElevenLabs tier** first (always confirm estimated character count before generating!) and **automatically falls back** to free built-in TTS (`indic_parler -> indicf5 -> edge-tts -> offline`) as soon as monthly credits run out.
+   - Or run free/offline TTS directly via `tts_free.py` (or accept user's recorded MP3/WAV):
    ```bash
    python scripts/tts_free.py --text-file "<project>/work/script.txt" --lang "<lang>" --out "<project>/assets/audio/voiceover.wav"
    ```
