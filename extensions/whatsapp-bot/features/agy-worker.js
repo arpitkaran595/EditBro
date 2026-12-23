@@ -383,14 +383,19 @@ export function createAgyWorkerManager({
   function runOneOff({ prompt, cwd, conversationId, model, onTool, onDelta }) {
     const exe = getExecutable();
     const useModel = model || currentModel;
-    const args = buildArgs({ model: useModel, conversationId, streamInput: false });
-    args.push('-p', prompt);
+    // Pass prompt via stream-json stdin instead of -p CLI arg to avoid Windows 32KB ENAMETOOLONG limit!
+    const args = buildArgs({ model: useModel, conversationId, streamInput: true });
 
     const child = spawn(exe, args, {
       cwd: resolveCwd(cwd),
       windowsHide: true,
-      stdio: ['ignore', 'pipe', 'pipe'],
+      stdio: ['pipe', 'pipe', 'pipe'],
     });
+
+    try {
+      child.stdin.write(`${JSON.stringify({ prompt })}\n`);
+      child.stdin.end();
+    } catch {}
 
     let stdoutBuf = '';
     let stderrBuf = '';
