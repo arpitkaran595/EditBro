@@ -338,6 +338,34 @@ TOOLS_META = {
         "subpath": ".",
         "summary": "Official ElevenLabs MCP server (free 10k chars/month studio voices & SFX; auto-falls back to EditBro free TTS when credits exhaust; 1-command setup via scripts/setup_elevenlabs_mcp.py)",
     },
+    "stickman-video-director": {
+        "repo": "https://github.com/doorlessai/stickman-video-director",
+        "license": "MIT",
+        "skill_name": "directing-stickman-videos",
+        "subpath": "skills/directing-stickman-videos",
+        "summary": "Turn any script into animated stickman videos for faceless YouTube, Shorts & TikTok (20+ styles with VO, captions & SFX)",
+    },
+    "explainer-video": {
+        "repo": "https://github.com/doorlessai/explainer-video",
+        "license": "MIT",
+        "skill_name": "explainer-video",
+        "subpath": "skills/explainer-video",
+        "summary": "Recreate visual styles of 100+ viral YouTube 3D & animation channels (Vox, Kurzgesagt, Fern, 3Blue1Brown) in pure Three.js & Canvas code ($0 AI video cost)",
+    },
+    "motion-skills": {
+        "repo": "https://github.com/iart-ai/motion-skills",
+        "license": "MIT",
+        "skill_name": "animated-infographic",
+        "subpath": "skills",
+        "summary": "56 open-source motion-graphics, data-viz, explainer, WebGL & Manim skills (19 installable packs by iart.ai)",
+    },
+    "animate": {
+        "repo": "https://github.com/cth9191/animate",
+        "license": "MIT",
+        "skill_name": "animate",
+        "subpath": ".",
+        "summary": "Procedural single-file Canvas animation in any style (7 built-in styles or matched from references, beat-mapped music & real product screenshots)",
+    },
 }
 
 

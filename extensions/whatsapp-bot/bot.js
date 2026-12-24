@@ -82,13 +82,34 @@ if (!instanceLock.acquired) {
   process.exit(0);
 }
 
+// Global crash guards so transient WhatsApp/network errors never silently kill the bot
+process.on('uncaughtException', (err) => {
+  console.error('[CrashGuard] uncaughtException:', err?.stack || err?.message || err);
+});
+process.on('unhandledRejection', (reason) => {
+  console.error('[CrashGuard] unhandledRejection:', reason?.stack || reason?.message || reason);
+});
+
+// Sleep/wake detector: if system clock jumps >90s (PC woke from sleep), exit cleanly so Tray watchdog reconnects fresh
+let lastHeartbeatAt = Date.now();
+setInterval(() => {
+  const now = Date.now();
+  const gapSec = (now - lastHeartbeatAt) / 1000;
+  lastHeartbeatAt = now;
+  if (gapSec > 90) {
+    console.log(`[WakeWatchdog] Detected PC sleep/wake gap (${Math.round(gapSec)}s). Recycling bot for fresh WhatsApp connection...`);
+    instanceLock.release();
+    process.exit(0);
+  }
+}, 20000);
+
 // --- Configuration from .env ---
 const MY_NUMBER = (process.env.MY_WHATSAPP_NUMBER || '').replace(/\D/g, '');
 const BOT_GROUP_NAME = (process.env.BOT_GROUP_NAME || '').trim();
 const VIDEO_FOLDER = process.env.VIDEO_FOLDER || '';
 const AUTH_FOLDER = path.resolve(process.env.AUTH_FOLDER || './auth_info');
 const AGY_COMMAND = process.env.AGY_COMMAND || 'agy';
-const AGY_MODEL = (process.env.AGY_MODEL || 'gemini-4-hydrogen-low').trim();
+const AGY_MODEL = (process.env.AGY_MODEL || 'gemini-4-neon-medium').trim();
 const AGY_TASK_MODEL = (process.env.AGY_TASK_MODEL || 'gemini-4-neon-medium').trim();
 const AGY_TASK_FALLBACK_MODELS = (
   process.env.AGY_TASK_FALLBACK_MODELS || 'gemini-4-hydrogen-high,gemini-4-hydrogen-medium'
@@ -96,7 +117,9 @@ const AGY_TASK_FALLBACK_MODELS = (
   .split(',')
   .map((s) => s.trim())
   .filter(Boolean);
-const AGY_DEEP_MODEL = (process.env.AGY_DEEP_MODEL || 'gemini-4-neon-medium').trim();
+const AGY_DEEP_MODEL = (process.env.AGY_DEEP_MODEL || 'gemini-4-neon-high').trim();
+const AGY_XHIGH_MODEL = (process.env.AGY_XHIGH_MODEL || 'gemini-4-neon-xhigh').trim();
+const AGY_CARBON_MODEL = (process.env.AGY_CARBON_MODEL || 'gemini-4-carbon-medium').trim();
 const AGY_SKIP_PERMISSIONS = (process.env.AGY_SKIP_PERMISSIONS || 'true').toLowerCase() === 'true';
 const TASK_TIMEOUT_MS = Number(process.env.TASK_TIMEOUT_MS || 300000);
 const TASK_WORKDIR = process.env.TASK_WORKDIR || process.cwd();
@@ -104,13 +127,58 @@ const INLINE_VIDEO_MAX_MB = Number(process.env.INLINE_VIDEO_MAX_MB || 16);
 const BRIDGE_PORT = Number(process.env.BRIDGE_PORT || 3847);
 
 const MODEL_MODES = {
-  fast: { model: 'gemini-4-hydrogen-low', label: 'Fast Chat (Gemini 4 Hydrogen Low)' },
-  ultra: { model: 'gemini-4-hydrogen-low', label: 'Ultra-Light (Gemini 4 Hydrogen Low)' },
-  pro: { model: AGY_TASK_MODEL, label: `Task Max (${AGY_TASK_MODEL})` },
-  deep: { model: AGY_TASK_MODEL, label: `Task Max (${AGY_TASK_MODEL})` },
+  fast: { model: 'gemini-4-neon-medium', label: 'Neon Medium (Fast Warm Default)' },
+  neon: { model: 'gemini-4-neon-medium', label: 'Neon Medium' },
+  pro: { model: 'gemini-4-neon-high', label: 'Neon High (Heavy Tasks)' },
+  deep: { model: 'gemini-4-neon-high', label: 'Neon High (Heavy Tasks)' },
+  xhigh: { model: 'gemini-4-neon-xhigh', label: 'Neon Extra High' },
+  carbon: { model: 'gemini-4-carbon-medium', label: 'Carbon Medium' },
   medium: { model: 'gemini-4-hydrogen-medium', label: 'Hydrogen Medium' },
   high: { model: 'gemini-4-hydrogen-high', label: 'Hydrogen High' },
+  ultra: { model: 'gemini-4-hydrogen-low', label: 'Hydrogen Low' },
 };
+
+let detectedModelsCache = {
+  hasNeon: true,
+  primaryModel: AGY_MODEL,
+  deepModel: AGY_DEEP_MODEL,
+  xhighModel: AGY_XHIGH_MODEL,
+  carbonModel: AGY_CARBON_MODEL,
+  checkedAt: 0,
+};
+
+function detectAccountModels() {
+  const exe = resolveAgyExecutable();
+  return new Promise((resolve) => {
+    const c = spawn(exe, ['models'], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+    let out = '';
+    c.stdout.on('data', (d) => { out += d.toString(); });
+    c.on('error', () => resolve(detectedModelsCache));
+    c.on('close', () => {
+      const text = stripAnsi(out);
+      const hasNeonMed = /\bgemini-4-neon-medium\b/i.test(text);
+      const hasNeonHigh = /\bgemini-4-neon-high\b/i.test(text);
+      const hasNeonXHigh = /\bgemini-4-neon-xhigh\b/i.test(text);
+      const hasCarbonMed = /\bgemini-4-carbon-medium\b/i.test(text);
+
+      detectedModelsCache = {
+        hasNeon: hasNeonMed,
+        primaryModel: hasNeonMed ? 'gemini-4-neon-medium' : 'gemini-4-hydrogen-medium',
+        deepModel: hasNeonHigh ? 'gemini-4-neon-high' : 'gemini-4-hydrogen-high',
+        xhighModel: hasNeonXHigh ? 'gemini-4-neon-xhigh' : hasNeonHigh ? 'gemini-4-neon-high' : 'gemini-4-hydrogen-high',
+        carbonModel: hasCarbonMed ? 'gemini-4-carbon-medium' : hasNeonMed ? 'gemini-4-neon-medium' : 'gemini-4-hydrogen-medium',
+        checkedAt: Date.now(),
+      };
+      console.log(
+        `[Models] Auto-detected: hasNeon=${detectedModelsCache.hasNeon}, primary=${detectedModelsCache.primaryModel}, deep=${detectedModelsCache.deepModel}`
+      );
+      if (agyWorker.getModel() !== detectedModelsCache.primaryModel) {
+        agyWorker.setModel(detectedModelsCache.primaryModel);
+      }
+      resolve(detectedModelsCache);
+    });
+  });
+}
 
 function isComplexTaskPrompt(text) {
   const s = (text || '').trim();
@@ -255,8 +323,8 @@ function resolveQuotedShortcut(rawText, quotedText) {
     return { resolvedText: `menu ${text}`, usedShortcut: true };
   }
 
-  // 2. Swipe-reply to Top Antigravity Chats list
-  if (q.includes('Recent Antigravity Chats')) {
+  // 2. Swipe-reply to Top Antigravity Chats list (or project-filtered chats list)
+  if (q.includes('Recent Antigravity Chats') || q.includes('Chats matching')) {
     const onlyNum = text.match(/^(?:(?:use|lock|pin)\s+)?(\d+)$/i);
     if (onlyNum) {
       return { resolvedText: `use chat ${onlyNum[1]}`, usedShortcut: true };
@@ -1010,22 +1078,22 @@ function runAntigravityTask(sock, jid, prompt, options = {}) {
   }
 
   const isResume = Boolean(options.conversationId);
-  const effectiveTaskModel = liveSettings.taskModel || AGY_TASK_MODEL;
-  const autoTask = !options.model && (isResume || Boolean(options.cwd) || isComplexTaskPrompt(prompt));
-  const selectedModel = options.model || (autoTask ? effectiveTaskModel : null);
+  const selectedModel = options.model || null;
+  // Use the pre-warmed persistent session by default (zero 10s cold boot!)
+  // Only spawn a one-off process when explicitly requesting a different model, cwd, or CLI conversationId
   const useOneOff = Boolean(isResume || options.cwd || selectedModel);
-  const fallbackQueue = autoTask || selectedModel === effectiveTaskModel ? [...AGY_TASK_FALLBACK_MODELS] : [];
+  const fallbackQueue = [...AGY_TASK_FALLBACK_MODELS];
   const t0 = Date.now();
 
   console.log(
-    `[Task] Starting Antigravity (${useOneOff ? `task ${selectedModel || agyWorker.getModel()}` : `warm chat ${agyWorker.getModel()}`}): ${prompt.slice(0, 120)}`
+    `[Task] Starting Antigravity (${useOneOff ? `one-off ${selectedModel || agyWorker.getModel()}` : `warm ${agyWorker.getModel()}`}): ${prompt.slice(0, 120)}`
   );
 
   // Start instant live typing bubble + ⚡ reaction + native presence
   const bubble = createTypingBubble(sock, jid, options.userMsgKey || null);
 
-  function startAttempt(modelToTry) {
-    if (useOneOff) {
+  function startAttempt(modelToTry, forceOneOff = false) {
+    if (useOneOff || forceOneOff) {
       const finalPrompt = isResume
         ? `${prompt}\n\n(Note: User is messaging from WhatsApp. Reply concisely. If they asked for any video/image/file to be sent to WhatsApp, include [[SEND_FILE: <full_path>]] at the end.)`
         : buildAntigravityPrompt(prompt);
@@ -1047,7 +1115,7 @@ function runAntigravityTask(sock, jid, prompt, options = {}) {
     });
   }
 
-  let currentRunner = startAttempt(selectedModel);
+  let currentRunner = startAttempt(selectedModel, false);
 
   activeTask = {
     prompt,
@@ -1062,7 +1130,7 @@ function runAntigravityTask(sock, jid, prompt, options = {}) {
       const nextModel = fallbackQueue.shift();
       console.warn(`[Task] Primary model failed (${res.error}). Falling back to ${nextModel}...`);
       bubble.setTool(`Switching to ${nextModel}`);
-      currentRunner = startAttempt(nextModel);
+      currentRunner = startAttempt(nextModel, true);
       res = await currentRunner.promise;
     }
     return res;
@@ -1361,17 +1429,35 @@ async function handleCommand(sock, jid, rawText, userMsgKey = null, quotedText =
     );
     return;
   }
-  const modeMatch = lower.match(/^\/?mode\s+(fast|ultra|pro|deep|medium|high)$/);
+  const modeMatch = lower.match(/^\/?mode\s+(fast|neon|ultra|pro|deep|xhigh|carbon|medium|high)$/);
   if (modeMatch) {
     const chosen = MODEL_MODES[modeMatch[1]];
     agyWorker.setModel(chosen.model);
-    await replyText(sock, jid, `⚡ Switched to *${chosen.label}* — pre-warming session now!`);
+    liveSettings.taskModel = chosen.model;
+    saveLiveSettings(liveSettings);
+    await replyText(sock, jid, `⚡ Switched warm engine to *${chosen.label}* (\`${chosen.model}\`)!`);
     return;
   }
   const deepTaskMatch = text.match(/^\/?(?:deep|pro)\s+([\s\S]+)$/i);
   if (deepTaskMatch) {
     await runAntigravityTask(sock, jid, deepTaskMatch[1].trim(), {
-      model: AGY_DEEP_MODEL,
+      model: detectedModelsCache.deepModel || AGY_DEEP_MODEL,
+      userMsgKey,
+    });
+    return;
+  }
+  const xhighTaskMatch = text.match(/^\/?xhigh\s+([\s\S]+)$/i);
+  if (xhighTaskMatch) {
+    await runAntigravityTask(sock, jid, xhighTaskMatch[1].trim(), {
+      model: detectedModelsCache.xhighModel || AGY_XHIGH_MODEL,
+      userMsgKey,
+    });
+    return;
+  }
+  const carbonTaskMatch = text.match(/^\/?carbon\s+([\s\S]+)$/i);
+  if (carbonTaskMatch) {
+    await runAntigravityTask(sock, jid, carbonTaskMatch[1].trim(), {
+      model: detectedModelsCache.carbonModel || AGY_CARBON_MODEL,
       userMsgKey,
     });
     return;
@@ -1954,8 +2040,15 @@ async function handleCommand(sock, jid, rawText, userMsgKey = null, quotedText =
     return;
   }
 
-  // 1.20. Control ANY Antigravity Chat or Project directly
+  // 1.20. Control ANY Antigravity Chat or Project directly (supports "chats", "chats 10", "chats editbro", "chat dikhao")
+  const chatsFilterMatch = text.match(/^\/?chats\s+([a-zA-Z0-9_-]{2,})$/i);
+  const filterKeyword =
+    chatsFilterMatch && !/^(?:all|\d+)$/i.test(chatsFilterMatch[1])
+      ? chatsFilterMatch[1].trim().toLowerCase()
+      : '';
+
   const isChatsQuery =
+    Boolean(filterKeyword) ||
     lower === 'chats' ||
     lower === '/chats' ||
     lower === 'chats all' ||
@@ -1966,12 +2059,26 @@ async function handleCommand(sock, jid, rawText, userMsgKey = null, quotedText =
   if (isChatsQuery) {
     try {
       const includeAll = lower === 'chats all';
-      const numMatch = lower.match(/\b(\d+)\b/);
-      const limit = includeAll ? 15 : numMatch ? Math.min(20, Math.max(1, parseInt(numMatch[1], 10))) : 5;
-      const chats = await listAntigravityChats(includeAll);
+      const numMatch = !filterKeyword ? lower.match(/\b(\d+)\b/) : null;
+      const limit = includeAll ? 15 : filterKeyword ? 10 : numMatch ? Math.min(20, Math.max(1, parseInt(numMatch[1], 10))) : 5;
+      let chats = await listAntigravityChats(includeAll);
+      if (filterKeyword) {
+        chats = chats.filter((c) => {
+          const hay = `${c.title} ${c.summary || ''}`.toLowerCase();
+          if (hay.includes(filterKeyword)) return true;
+          const tx = getChatTranscriptContext(c.id, 6);
+          return `${tx.firstUser} ${tx.lastUser}`.toLowerCase().includes(filterKeyword);
+        });
+      }
       lastListedChats = chats.slice(0, limit);
       if (lastListedChats.length === 0) {
-        await replyText(sock, jid, 'No Antigravity chats found.');
+        await replyText(
+          sock,
+          jid,
+          filterKeyword
+            ? `No Antigravity chats found matching *"${filterKeyword}"*. Try "chats 15".`
+            : 'No Antigravity chats found.'
+        );
         return;
       }
       const blocks = lastListedChats.map((c, i) => {
@@ -1984,10 +2091,13 @@ async function handleCommand(sock, jid, rawText, userMsgKey = null, quotedText =
       const pinnedNote = liveSettings.pinnedChat
         ? `\n📌 Currently locked to: *${liveSettings.pinnedChat.title}* (send "unpin chat" to unlock)\n`
         : '';
+      const heading = filterKeyword
+        ? `🧠 Chats matching *"${filterKeyword}"* (${lastListedChats.length} found):`
+        : `🧠 Top ${lastListedChats.length} Recent Antigravity Chats:`;
       await replyText(
         sock,
         jid,
-        `🧠 Top ${lastListedChats.length} Recent Antigravity Chats:${pinnedNote}\n${blocks.join('\n\n')}\n\n• *"use chat 1"* — lock onto that exact chat (with smart mismatch guard!)\n• *"chat 1 <msg>"* — send a one-off message\n• *"chats 10"* — show more`
+        `${heading}${pinnedNote}\n${blocks.join('\n\n')}\n\n• *Swipe-reply "1"* (or *"use chat 1"*) — lock onto that chat\n• *Swipe-reply "1 <msg>"* — one-off message\n• *"chats <project>"* — filter by project (e.g. "chats editbro")`
       );
     } catch (err) {
       await replyText(sock, jid, `Could not list chats: ${err.message}`);
@@ -2505,10 +2615,11 @@ async function handleCommand(sock, jid, rawText, userMsgKey = null, quotedText =
           c.on('close', () => resolve(stripAnsi(out)));
         });
         agyWorker.resetWarm?.();
+        await detectAccountModels();
         await replyText(
           sock,
           jid,
-          `✅ *Account switched successfully!*\n${who || 'Signed in with new account.'}\n\nWarm session refreshed — ready to roll! ⚡`
+          `✅ *Account switched successfully!*\n${who || 'Signed in with new account.'}\n🧠 Auto-selected model: *${detectedModelsCache.primaryModel}* (heavy: ${detectedModelsCache.deepModel})\n\nWarm session refreshed — ready to roll! ⚡`
         );
       } else {
         const errTail = buffer.slice(-300).trim();
@@ -2822,6 +2933,7 @@ function startBackgroundServices() {
   servicesStarted = true;
 
   ensurePersonalWorkspace();
+  detectAccountModels().catch(() => {});
 
   folderWatcher = createFolderWatcher({
     defaultFolder: VIDEO_FOLDER,

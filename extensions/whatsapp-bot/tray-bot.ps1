@@ -118,12 +118,14 @@ $exitItem.Add_Click({
 
 $tray.ContextMenuStrip = $menu
 
-# Health & auto-restart watchdog every 8 seconds
+# Health & auto-restart watchdog every 8 seconds (recovers from crashes, sleep/wake & Wi-Fi drops)
+$script:unhealthyTicks = 0
 $timer = New-Object System.Windows.Forms.Timer
 $timer.Interval = 8000
 $timer.Add_Tick({
   if ($script:exiting) { return }
   if (-not $script:botProc -or $script:botProc.HasExited) {
+    $script:unhealthyTicks = 0
     $statusItem.Text = "Status: Auto-restarting..."
     $tray.Text = "Antigravity WhatsApp Bot (Restarting)"
     Start-BotProcess
@@ -132,14 +134,25 @@ $timer.Add_Tick({
   try {
     $h = Invoke-RestMethod -Uri "http://127.0.0.1:3847/health" -TimeoutSec 2
     if ($h.connected) {
+      $script:unhealthyTicks = 0
       $statusItem.Text = "Status: Online ✅"
       $tray.Text = "Antigravity WhatsApp Bot (Online)"
     } else {
-      $statusItem.Text = "Status: Connecting..."
+      $script:unhealthyTicks += 1
+      $statusItem.Text = "Status: Connecting... ($($script:unhealthyTicks))"
       $tray.Text = "Antigravity WhatsApp Bot (Connecting)"
     }
   } catch {
-    $statusItem.Text = "Status: Starting..."
+    $script:unhealthyTicks += 1
+    $statusItem.Text = "Status: Starting... ($($script:unhealthyTicks))"
+  }
+
+  # If disconnected/unreachable for ~64s (8 ticks), auto-restart cleanly
+  if ($script:unhealthyTicks -ge 8) {
+    $script:unhealthyTicks = 0
+    $statusItem.Text = "Status: Reconnecting..."
+    $tray.Text = "Antigravity WhatsApp Bot (Reconnecting)"
+    Start-BotProcess
   }
 })
 
